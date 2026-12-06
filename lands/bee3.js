@@ -7,7 +7,7 @@ const ABC='abcdefghijklmnopqrstuvwxyz';
 const ABCW=['apple','bear','cat','dog','egg','fish','goat','hat','igloo','jam','kite','lion','moon','nest','owl','pig','queen','rabbit','sun','tiger','umbrella','van','web','yak','zebra'];
 const ERT=['quick','fast','small','tall','long','short','old','soft','cold','high','slow','loud','bright','deep','kind','smart','fresh','dark','light','sweet'];
 const TCH=['catch','fetch','kitchen','match','hutch','stretch','have','live','give','love','glove','bank','think','pink','sunk','honk','kit','skin','kitten','sketch','happy','funny','party','family','very','sunny'];
-const COMP=[['foot','ball'],['play','ground'],['farm','yard'],['bed','room'],['black','berry'],['sun','flower'],['rain','bow'],['snow','man'],['tooth','brush'],['butter','fly'],['class','room'],['bath','room'],['cup','cake'],['star','fish'],['lady','bird'],['tea','pot'],['white','board'],['super','man']];
+const COMP=[['foot','ball'],['play','ground'],['farm','yard'],['bed','room'],['black','berry'],['sun','flower'],['rain','bow'],['snow','man'],['tooth','brush'],['butter','fly'],['class','room'],['bath','room'],['cup','cake'],['star','fish'],['lady','bird'],['tea','pot'],['white','board'],['sun','shine']];
 const SOFTC=['race','ice','cell','city','fancy','face','mice','rice','place','pencil','dance','space','nice'];
 const WAR=['want','watch','wander','squash','swan','word','work','worm','world','worth','war','warm','towards'];
 const OEY=['other','mother','brother','nothing','key','donkey','monkey','chimney','valley','all','ball','call','walk','talk','always','treasure','usual','television'];
@@ -23,7 +23,7 @@ addB(0,'Reception tricky words',{name:'Alphabet order',y:1,gen:()=>{const k=rnd(
 addB(0,'Adding ing, ed, er',{name:'Adding er and est',y:1,gen:()=>{const w=pick(ERT);return spellQ(w+pick(['er','est']))}});
 addB(0,'Magic e: make, like, home',{name:'tch, ve, nk, k and y',y:1,gen:()=>spellQ(pick(TCH))});
 addB(0,'un- words',{name:'Compound words',y:1,gen:()=>{const[a,b]=pick(COMP),w=a+b;if(Math.random()<.5)return spellQ(w);
- const o=[`${a} + ${b}`,...shuffle(COMP.filter(x=>x[0]!==a)).slice(0,2).map(x=>`${a} + ${x[1]}`)];return mcQ(w,`Which two words join to make ${w}?`,o[0],o.slice(1),'A compound word is two words joined together. Each part is spelt the same as on its own.',`${a} and ${b} make ${w}!`)}});
+ const o=[`${a} + ${b}`,...shuffle([...new Set(COMP.filter(x=>x[0]!==a&&x[1]!==b).map(x=>x[1]))]).slice(0,2).map(t=>`${a} + ${t}`)];return mcQ(w,`Which two words join to make ${w}?`,o[0],o.slice(1),'A compound word is two words joined together. Each part is spelt the same as on its own.',`${a} and ${b} make ${w}!`)}});
 addB(0,'dge and ge',{name:'Soft c: ice, city',y:2,gen:()=>spellQ(pick(SOFTC))});
 addB(0,'kn, gn and wr',{name:'After w: want, word, war',y:2,gen:()=>spellQ(pick(WAR))});
 addB(0,'After w: want, word, war',{name:'mother, key, ball, treasure',y:2,gen:()=>spellQ(pick(OEY))});
