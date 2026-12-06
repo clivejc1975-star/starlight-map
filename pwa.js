@@ -1,6 +1,6 @@
 /* Standalone iPad build only: offline app, grown-up gate, name, backup and restore. Loaded last. */
 (function(){
- var APPV='sm-733a8a689c';
+ var APPV='sm-722144c39e';
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   navigator.serviceWorker.register('sw.js').catch(function(){})}
  var persisted=null;
@@ -35,12 +35,15 @@
     '<h3>Name</h3><p><input type="text" id="kn" maxlength="20" autocomplete="off"> <button class="big" id="kns">Save name</button></p>'+
     '<h3>Backup</h3><p>'+(lb?('Last backup: '+(days===0?'today':days===1?'yesterday':days+' days ago')+'.'):'<b>Never backed up.</b>')+' A backup is one small file. Keep it in Files or AirDrop it to your laptop. If the iPad is reset, restore it here.</p>'+
     '<p><button class="big go" id="kbk">Back up progress</button> <label class="big" style="display:inline-block;cursor:pointer"><input type="file" id="kre" accept=".json,application/json" hidden><span class="btnlike">Restore from a backup</span></label></p><p class="note" id="kmsg"></p>'+
+    '<h3>Transfer code</h3><p>If you were given a transfer code, type it here to bring progress across from another device. It replaces the progress on this iPad.</p><p><input type="text" id="kcode" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"> <button class="big" id="ktc">Bring progress across</button></p>'+
     '<p class="note">App version '+APPV+'. It updates itself the next time it opens with internet.</p>';
    var app=document.getElementById('app')||document.body;app.appendChild(s);
    var kn=s.querySelector('#kn');kn.value=localStorage.getItem('kid-name')||'';
    var msg=function(t){s.querySelector('#kmsg').textContent=t};
    s.querySelector('#kns').onclick=function(){var v=kn.value.trim().replace(/[{}<>]/g,'');if(!v)return;localStorage.setItem('kid-name',v);KIDNAME=v;msg('Saved. Reloading…');setTimeout(function(){location.reload()},600)};
    s.querySelector('#kbk').onclick=function(){backup(msg)};
+   s.querySelector('#ktc').onclick=async function(){var c=(s.querySelector('#kcode').value||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length<6){msg('Type the code exactly as given.');return}
+    msg('Fetching…');try{var r=await fetch('transfer/'+c+'.json',{cache:'no-store'});if(!r.ok)throw 0;restore(new Blob([await r.text()]),msg)}catch(e){msg(navigator.onLine?'No transfer found for that code.':'You need the internet for a transfer code.')}};
    s.querySelector('#kre').onchange=function(e){var f=e.target.files&&e.target.files[0];if(f)restore(f,msg)};
   }catch(e){}return out};
 })();
