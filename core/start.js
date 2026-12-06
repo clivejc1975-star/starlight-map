@@ -1,0 +1,1 @@
+hud();go('splash');

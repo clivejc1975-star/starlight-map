@@ -1,0 +1,7 @@
+/* Self-hosted so the app works with no network. Fonts: Fredoka and Baloo 2, SIL Open Font License (via Fontsource). */
+@font-face{font-family:'Fredoka';font-style:normal;font-display:swap;font-weight:400;src:url(fredoka-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-style:normal;font-display:swap;font-weight:500;src:url(fredoka-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-style:normal;font-display:swap;font-weight:600;src:url(fredoka-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-style:normal;font-display:swap;font-weight:700;src:url(fredoka-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-style:normal;font-display:swap;font-weight:600;src:url(baloo-2-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-style:normal;font-display:swap;font-weight:800;src:url(baloo-2-latin-800-normal.woff2) format('woff2')}

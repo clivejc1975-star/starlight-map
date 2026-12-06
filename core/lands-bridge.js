@@ -1,0 +1,39 @@
+/* six-lands bridge: wires the six new lands (window.LK modules) into the Starlight Map. Lives inside the map's main block. */
+WORLDS.isl={name:'Adventure Isles',what:'Adventures',icon:'isl',disc:'#19b5a6',ring:'#c4fff6',sign:'✨'};
+GROUNDS.isl=['#1d6b74','#134a55'];
+const LVOX={fr:null};
+function pickFr(){try{const vs=speechSynthesis.getVoices();const fr=vs.filter(v=>/^fr[-_]FR/i.test(v.lang));
+ for(const n of['thomas','audrey','aurélie','amélie','marie','denise','vivienne','eloise','henri','google français']){const v=fr.find(v=>v.name.toLowerCase().includes(n));if(v){LVOX.fr=v;return}}
+ LVOX.fr=fr[0]||vs.find(v=>/^fr/i.test(v.lang))||null}catch(e){}}
+if('speechSynthesis' in window){pickFr();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',pickFr)}
+const inLand=()=>VIEW==='lands'||VIEW==='land';
+function frSay(text){return new Promise(res=>{if(!S.voice||!text||!('speechSynthesis' in window))return res();const g=setTimeout(res,2500+text.length*110);
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.85;u.pitch=1.05;if(LVOX.fr)u.voice=LVOX.fr;u.onend=u.onerror=()=>{clearTimeout(g);res()};speechSynthesis.speak(u)}catch(e){clearTimeout(g);res()}})}
+window.H={get S(){return S},save,
+ say:(t,o={})=>inLand()?(o.lang==='fr'?frSay(t):say(t)):Promise.resolve(),
+ stop:stopTalk,right:chime,wrong:boop,fanfare,
+ addStar(n=1){S.stars+=n;hud();save()},
+ home(){go('lands')},
+ audio(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC},
+ voiceFor:l=>l==='fr'?LVOX.fr:ukVoice};
+const ROOMS={pal:['clinic','maproom','time','animals'],lab:['green']};
+const LNDS=()=>window.LK?Object.values(LK.LANDS).filter(L=>!L.hidden):[];
+const lSkills=L=>{const ids=[];const walk=X=>X.STEPS.forEach(st=>st.skills.forEach(id=>ids.push([X.id,id])));walk(L);(ROOMS[L.id]||[]).forEach(r=>LK.LANDS[r]&&walk(LK.LANDS[r]));return ids};
+const allSk=()=>window.LK?Object.values(LK.LANDS).flatMap(L=>L.STEPS.flatMap(st=>st.skills.map(id=>[L.id,id]))):[];
+const LTOTAL=()=>allSk().length, LDONE=()=>allSk().filter(([l,id])=>LK.sk(l,id).done).length;
+function landsHub(){setGround('isl');const Ls=LNDS();
+ app.innerHTML=`<section class="band"><h2>✨ Adventure Isles</h2><p class="lede">Six islands to explore. Tap one!</p><div class="isles">${Ls.map(L=>{const sk=lSkills(L),d=sk.filter(([l,id])=>LK.sk(l,id).done).length;
+  return `<button class="isle" data-l="${L.id}"><span class="ie">${L.icon}</span><span class="in">${L.name}</span><span class="iw">${L.what}</span><span class="meter"><i style="width:${sk.length?d/sk.length*100:0}%"></i></span></button>`}).join('')}</div></section>`;
+ app.querySelectorAll('.isle').forEach(b=>b.onclick=()=>{const L=LK.LANDS[b.dataset.l];go('land',L.id)})}  /* the land's own home says its welcome: no second announcement */
+function landOpen(id){const L=window.LK&&LK.LANDS[id];if(!L)return go('lands');setGround('isl');app.innerHTML='';L.open(app)}
+{const _go=go,_world=world,_wp=worldProg;
+ go=function(v,a){if(v==='lands'||v==='land'){stopTalk();endRounds();R=null;VIEW=v;ARG=a;document.body.dataset.v=v;window.scrollTo(0,0);hud();return v==='lands'?landsHub():landOpen(a)}return _go(v,a)};
+ world=function(w){if(w==='isl'){VIEW='lands';document.body.dataset.v='lands';return landsHub()}return _world(w)};
+ worldProg=function(w){return w==='isl'?[LDONE(),LTOTAL()]:_wp(w)};}
+$('#homeBtn').onclick=()=>go(VIEW==='land'?'lands':VIEW==='splash'?'splash':'home');
+/* Today's adventure hook: start the next unmastered step of a ladder subject's land. Returns false if there is nothing to start. */
+const LSTART={fre:['lapin','#lpGo']};
+window.__LANDSTART=row=>{const e=LSTART[row];const L=e&&window.LK&&LK.LANDS[e[0]];if(!L)return false;if(L.STEPS.every((st,i)=>LK.stepDone(L,i)))return false;
+ go('land',L.id);const b=app.querySelector(e[1]);if(!b)return false;b.click();return true};
+window.__ISLES={landsHub,landOpen,LDONE,LTOTAL,go:(v,a)=>go(v,a)};
+
