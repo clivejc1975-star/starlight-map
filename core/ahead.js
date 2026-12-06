@@ -40,7 +40,7 @@ function tableUnits(){const out=[];for(const k of ORDER){const t=TB('mul',k),d=T
  DSTG.forEach((st,s)=>{const c2=d.c||[];const ok=!!(c2[s]||s<d.done);out.push({y:ty,name:`Sharing by ${k}: ${st.name}`,sec:ok,pas:ok})})}return out}
 const WY=[0,1,2,3,3];
 function writeUnits(){const out=[];try{WSTG.forEach((g,s)=>g.items.forEach((it,i)=>{const ok=!!S.wri.t[wkey(s,i)]?.d;out.push({y:WY[s]??3,name:g.name,sec:ok,pas:ok})}))}catch(e){}return out}
-function readUnits(){try{if(typeof window.__READ!=='function')return null;const yi={'Reception':0,'Year 1':1,'Year 2':2,'Year 3':3};return window.__READ().map(r=>({y:yi[r.yr]??0,name:r.name,strand:r.strand,sec:!!r.done,pas:!!r.done,part:r.n?r.known/r.n:0}))}catch(e){return null}}
+function readUnits(){try{if(typeof window.__READ!=='function')return null;const yi={'Reception':0,'Year 1':1,'Year 2':2,'Year 3':3,'Year 4':4,'Year 5':5,'Year 6':6};return window.__READ().map(r=>({y:yi[r.yr]??0,name:r.name,strand:r.strand,sec:!!r.done,pas:!!r.done,part:r.n?r.known/r.n:0}))}catch(e){return null}}
 function subjects(){const subs=[{id:'add',n:'Adding',u:ladUnits('add')},{id:'sub',n:'Taking away',u:ladUnits('sub')},{id:'mul',n:'Times tables and sharing',u:tableUnits()}];
  if(typeof FAIR!=='undefined')STALLS.forEach(f=>subs.push({id:'fair:'+f.id,n:f.name,u:fairUnits(f.id)}));
  const r=readUnits();if(r)subs.push({id:'read',n:'Reading',u:r});subs.push({id:'wri',n:'Handwriting',u:writeUnits()});

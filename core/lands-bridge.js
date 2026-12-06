@@ -22,7 +22,7 @@ const lSkills=L=>{const ids=[];const walk=X=>X.STEPS.forEach(st=>st.skills.forEa
 const allSk=()=>window.LK?Object.values(LK.LANDS).flatMap(L=>L.STEPS.flatMap(st=>st.skills.map(id=>[L.id,id]))):[];
 const LTOTAL=()=>allSk().length, LDONE=()=>allSk().filter(([l,id])=>LK.sk(l,id).done).length;
 function landsHub(){setGround('isl');const Ls=LNDS();
- app.innerHTML=`<section class="band"><h2>✨ Adventure Isles</h2><p class="lede">Six islands to explore. Tap one!</p><div class="isles">${Ls.map(L=>{const sk=lSkills(L),d=sk.filter(([l,id])=>LK.sk(l,id).done).length;
+ app.innerHTML=`<section class="band"><h2>✨ Adventure Isles</h2><p class="lede">${['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][Ls.length]||Ls.length} islands to explore. Tap one!</p><div class="isles">${Ls.map(L=>{const sk=lSkills(L),d=sk.filter(([l,id])=>LK.sk(l,id).done).length;
   return `<button class="isle" data-l="${L.id}"><span class="ie">${L.icon}</span><span class="in">${L.name}</span><span class="iw">${L.what}</span><span class="meter"><i style="width:${sk.length?d/sk.length*100:0}%"></i></span></button>`}).join('')}</div></section>`;
  app.querySelectorAll('.isle').forEach(b=>b.onclick=()=>{const L=LK.LANDS[b.dataset.l];go('land',L.id)})}  /* the land's own home says its welcome: no second announcement */
 function landOpen(id){const L=window.LK&&LK.LANDS[id];if(!L)return go('lands');setGround('isl');app.innerHTML='';L.open(app)}
@@ -32,8 +32,9 @@ function landOpen(id){const L=window.LK&&LK.LANDS[id];if(!L)return go('lands');s
  worldProg=function(w){return w==='isl'?[LDONE(),LTOTAL()]:_wp(w)};}
 $('#homeBtn').onclick=()=>go(VIEW==='land'?'lands':VIEW==='splash'?'splash':'home');
 /* Today's adventure hook: start the next unmastered step of a ladder subject's land. Returns false if there is nothing to start. */
-const LSTART={fre:['lapin','#lpGo']};
-window.__LANDSTART=row=>{const e=LSTART[row];const L=e&&window.LK&&LK.LANDS[e[0]];if(!L)return false;if(L.STEPS.every((st,i)=>LK.stepDone(L,i)))return false;
- go('land',L.id);const b=app.querySelector(e[1]);if(!b)return false;b.click();return true};
+/* each row lists its lands in ladder order: the first with an unfinished step starts (French: Lapin, then the Year 5/6 Grammar Café) */
+const LSTART={fre:[['lapin','#lpGo'],['lapin2','#lcGo']]};
+window.__LANDSTART=row=>{for(const e of LSTART[row]||[]){const L=window.LK&&LK.LANDS[e[0]];if(!L)continue;if(L.STEPS.every((st,i)=>(LK.stepPassed||LK.stepDone)(L,i)))continue;
+ go('land',L.id);const b=app.querySelector(e[1]);if(!b)return false;b.click();return true}return false};
 window.__ISLES={landsHub,landOpen,LDONE,LTOTAL,go:(v,a)=>go(v,a)};
 

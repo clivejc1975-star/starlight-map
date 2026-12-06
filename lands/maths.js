@@ -169,6 +169,7 @@ function wParent(){setGround(null);const esc=s=>String(s).replace(/[&<>"']/g,c=>
  const tricky=(w,k)=>{const f=TB(w,k).f;return range(12).map(i=>i+1).filter(n=>(f['n'+n]?.bad||0)>0).sort((a,b)=>f['n'+b].bad-f['n'+a].bad).slice(0,4).map(n=>w==='mul'?`${n}×${k}`:`${n*k}÷${k}`).join(', ')};
  const tb=w=>ORDER.map(k=>`<tr><td>${k}</td><td class="n">${TB(w,k).done} / ${w==='mul'?3:2}</td><td class="n">${known(w,k)} / 12</td><td>${tricky(w,k)}</td></tr>`).join('');
  app.innerHTML=`<section class="band parent dashw">${dashHTML()}</section><section class="band parent"><h2>Grown-ups</h2>
+ <div id="apMount"></div>
  <p>{KID} has <b>${S.stars}</b> stars and <b>${S.stickers.length}</b> of ${TOTAL+WSTG.length+RSTG.length+STORY.length+STALLS.reduce((s,f)=>s+f.steps.length,0)} stickers. ${esc(syncNote)}</p>
  <h3>Voice</h3><p ${ukOK()?'':'class="vwarn"'}>${ukOK()?`Playing in: <b>${esc(ukVoice.name)}</b> (British).${/premium|enhanced|natural/i.test(ukVoice.name)?'':' A clearer version of this voice can be downloaded: on an iPad go to Settings, Accessibility, Spoken Content, Voices, English, and pick the Enhanced Serena or Kate.'}`:`<b>No British voice on this computer.</b> ${TTS&&S.engine!=='laptop'?'The Claude voice is used instead, and its accent is not RP.':`Using ${ukVoice?esc(ukVoice.name):'no voice'}, which is not British.`} On an iPad, the British voices are Serena, Kate and Daniel: download the Enhanced one in the iPad Settings, Accessibility, Spoken Content, Voices, English. On Windows, Microsoft Edge has Sonia and Libby built in.`}</p>
  <h3>Settings</h3>
@@ -188,6 +189,7 @@ function wParent(){setGround(null);const esc=s=>String(s).replace(/[&<>"']/g,c=>
  <p class="note">Understanding questions in the Year 2 and 3 books, right first time: ${['retrieve','infer','sequence','predict','main','theme','record'].map(k=>{const q=(S.rea.q||{})[k]||{ok:0,bad:0},n=q.ok+q.bad;return `${{retrieve:'finding facts',infer:'working out why (inference)',sequence:'putting events in order',predict:'predicting what happens next',main:'main ideas',theme:'the message of a story (theme)',record:'filling in a fact file'}[k]} ${n?q.ok+' of '+n:'not tried yet'}`}).join(' · ')}.</p>
  <h3>Sound check</h3><p class="note">Tap a sound to hear how the voice says it. Laptop voices are made for whole words, so some single sounds come out wrong (for example "kuh" instead of a short k). If one sounds wrong, type a better spelling in its box and tap the sound again.</p>${rSoundsHTML()}
  <h3>Recent questions she needed help with</h3><p>${S.miss.length?S.miss.slice(0,15).map(esc).join(' · '):'None yet.'}</p></section>`;
+ {const m=$('#apMount');if(m&&window.__APPROVALS)window.__APPROVALS.render(m)}
  $('#cv').onclick=()=>{S.voice=!S.voice;save();wParent()};
  $('#rband').onclick=()=>{S.rea.band=BANDS[(BANDS.indexOf(S.rea.band)+1)%BANDS.length];save();wParent()};rBindSounds();
  $('#ce').onclick=()=>{S.engine={auto:'claude',claude:'laptop',laptop:'auto'}[S.engine]||'auto';save();wParent();say('Hello {KID}!')};

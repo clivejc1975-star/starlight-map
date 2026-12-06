@@ -1,0 +1,1 @@
+for(const [id,steps] of Object.entries(Y5E)){const f=BEE.find(x=>x.id===id);if(!f)throw new Error('no Bee stall '+id);for(const s of steps){if(f.steps.some(x=>x.name===s.name))throw new Error('duplicate step name '+id+' '+s.name);f.steps.push(s)}}

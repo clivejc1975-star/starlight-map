@@ -78,7 +78,7 @@ const rShown=s=>rWordsDone(s)?RSTG[s].items.length:rKnownN(s);
 const RTOTAL=RSTG.reduce((n,g)=>n+g.items.length,0)+STORY.length;
 const rAllDone=()=>RSTG.reduce((n,_,s)=>n+rShown(s),0)+STORY.filter((_,b)=>S.rea.st[b]).length;
 const rStageOpen=s=>S.unlockAll||s<=(BANDOPEN[S.rea.band]??1)||rWordsDone(s-1);
-const rStoryOpen=b=>S.unlockAll||rWordsDone(STORY[b].after);
+const rStoryOpen=b=>S.unlockAll||(rWordsDone(STORY[b].after)&&(STORY[b].prev==null||!!S.rea.st[STORY[b].prev]));
 const rLabel=(s,i)=>{const it=RSTG[s].items[i];return it.w||it.s};
 const clean=w=>w.toLowerCase().replace(/[^a-z']/g,'');
 const isTricky=w=>TRICKY.includes(clean(w));
@@ -175,7 +175,7 @@ function rCheckWords(){const bad=[];const ok=w=>{const c=clean(w);if(!c||isTrick
 window.__RWPM=()=>{const a=[...(S.rea.wpm||[])].sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};
 window.__READQ=()=>JSON.parse(JSON.stringify(S.rea.q||{}));
 window.__READCOVER={'read accurately and fluently':'words to Year 3, timed page reading (no read-aloud check)','suffixes':'Word endings (Y2), Word parts (Y3)','Year 2 common exception words':'Tricky words 4','inference':'why/how questions in Year 2 and 3 books','sequence events':'first/next/last questions in Year 2 and 3 books'};
-window.__READ=()=>RSTG.map((g,s)=>({id:g.id,name:g.name,lw:g.ph,yr:g.yr,strand:g.kind==='sent'?'meaning':'word',open:rStageOpen(s),done:rWordsDone(s),known:rShown(s),n:g.items.length})).concat(STORY.map((b,i)=>({id:'book'+i,name:b.t,lw:'storybook',yr:RSTG[b.after].yr,strand:'meaning',open:rStoryOpen(i),done:!!S.rea.st[i],known:S.rea.st[i]?1:0,n:1})));
+window.__READ=()=>RSTG.map((g,s)=>({id:g.id,name:g.name,lw:g.ph,yr:g.yr,strand:g.kind==='sent'?'meaning':'word',open:rStageOpen(s),done:rWordsDone(s),known:rShown(s),n:g.items.length})).concat(STORY.map((b,i)=>({id:'book'+i,name:b.t,lw:'storybook',yr:b.yr||RSTG[b.after].yr,strand:'meaning',open:rStoryOpen(i),done:!!S.rea.st[i],known:S.rea.st[i]?1:0,n:1})));
 window.__RD={RSTG,STORY,gsplitE,gsplit,rStart,rStory,rCheckWords,EMO};
 
 window.__W={WSTG,build,wStart,LOW,CAP,CUR};try{Object.defineProperty(window,'__R',{get:()=>R,configurable:true})}catch(e){}

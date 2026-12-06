@@ -30,8 +30,13 @@ K.recCheck=(land,id,ok)=>{const s=K.sk(land,id);if(!s.chk)return;s.chk.r.push(ok
  H.save()};
 K.stepDone=(L,i)=>L.STEPS[i].skills.every(id=>K.sk(L.id,id).done);
 /* 6 Dec: a step she has already started stays open when a new step is slotted in before it */
-K.stepOpen=(L,i)=>H.S.unlockAll||i===0||K.stepDone(L,i-1)||L.STEPS[i].skills.some(id=>K.sk(L.id,id).h.length>0);
-K.curStep=L=>{let i=0;while(i<L.STEPS.length-1&&K.stepDone(L,i))i++;return i};
+/* parent rule 6 Dec 2026: content opens on competency only, never on age, school year or the calendar. The next step opens as soon as
+   every skill of this one is PASSED (9 of the last 10 right first time), the same rule as the maths ladders. The later-day check still
+   comes, to make a skill secure, but it no longer holds the next step back. */
+K.skPassed=(land,id)=>{const k=K.sk(land,id);return !!(k.done||k.chk)};
+K.stepPassed=(L,i)=>L.STEPS[i].skills.every(id=>K.skPassed(L.id,id));
+K.stepOpen=(L,i)=>H.S.unlockAll||i===0||K.stepPassed(L,i-1)||L.STEPS[i].skills.some(id=>K.sk(L.id,id).h.length>0);
+K.curStep=L=>{let i=0;while(i<L.STEPS.length-1&&K.stepPassed(L,i))i++;return i};
 K.skillLabel=(land,id)=>{const s=K.sk(land,id);if(s.done)return 'mastered';if(s.chk)return 'check '+(K.today()>=s.chk.due?'today':'tomorrow');return s.h.reduce((a,b)=>a+b,0)+' of last '+s.h.length};
 /* feed for the grown-ups' progress page: one row per step, with its school year */
 window.__LANDS=()=>Object.values(K.LANDS).map(L=>({id:L.id,name:L.name,covers:L.covers,notCovered:L.notCovered||'',steps:L.STEPS.map((st,i)=>({id:st.id,name:st.name,yr:st.yr,open:K.stepOpen(L,i),skills:st.skills.length,mastered:st.skills.filter(id=>K.sk(L.id,id).done).length}))}));
@@ -94,7 +99,7 @@ K.stepCards=(L,skillNames)=>`<div class="lk-steps">${L.STEPS.map((s,i)=>{const o
  return `<button class="lk-step ${open?'open':'lock'}" data-step="${i}"><div class="yr">${s.yr}</div><h3>${open?'':'🔒 '}${s.name}</h3><div style="font-size:16px;color:#c8c6ff">${m} of ${s.skills.length} mastered</div><div class="sk">${s.skills.map(id=>{const k=K.sk(L.id,id);return `<span class="${k.done?'m':k.chk?'c':''}">${k.done?'✓ ':k.chk?'⏳ ':''}${skillNames(id)}</span>`}).join('')}</div></button>`}).join('')}</div>`;
 
 /* pick the skill to practise next inside a step: due checks first, then weakest */
-K.plan=(land,skills,n)=>{const out=[];const due=skills.filter(id=>K.checkDue(land,id));
+K.plan=(land,skills,n)=>{const out=[];const L0=K.LANDS[land];const all=L0?[...new Set(skills.concat(L0.STEPS.flatMap(x=>x.skills)))]:skills;/* a check that is due comes up wherever she is in the land */const due=skills.filter(id=>K.checkDue(land,id)).concat(all.filter(id=>!skills.includes(id)&&K.checkDue(land,id)));
  if(due.length){const id=due[0];for(let i=0;i<3;i++)out.push({id,check:true})}
  const todo=skills.filter(id=>!K.sk(land,id).done&&!K.sk(land,id).chk);const pool=todo.length?todo:skills;
  const sc=id=>{const h=K.sk(land,id).h;return h.length?h.reduce((a,b)=>a+b,0)/h.length:0};

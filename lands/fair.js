@@ -199,6 +199,6 @@ function askC(ans,ch,wide,onRight,onWrong){const box=$('#choices');const idx=ch.
   if(i===idx){R.lock=true;b.classList.add('yes');chime();box.querySelectorAll('.bub').forEach(x=>{if(x!==b)x.classList.add('gone')});onRight(R.first)}
   else{b.classList.add('no');b.disabled=true;boop();R.first=false;onWrong&&onWrong(b)}})}
 function fairWorld(){setGround('base');const tiles=FAIR.map((f,i)=>{const w='f-'+f.id,n=LADS[w].length,d=nPassed(w),c=RB[(i*3)%7];return `<button class="tile" style="--c:${c}" data-f="${f.id}">${d>=n?spr('crown','sp cr'):''}${spr(f.icon)}<span class="nm">${f.name}</span><span class="nm" style="font-size:16px;opacity:.8">${f.what}</span><span class="meter"><i style="width:${d/n*100}%"></i></span></button>`}).join('');
- app.innerHTML=`<section class="band"><h2>Rainbow Fair ✦</h2><p class="lede">Seven stalls of maths magic. Pick one!</p><div class="tiles">${tiles}</div></section>`;
+ app.innerHTML=`<section class="band"><h2>Rainbow Fair ✦</h2><p class="lede">${['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'][FAIR.length]||FAIR.length} stalls of maths magic. Pick one!</p><div class="tiles">${tiles}</div></section>`;
  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const f=STALLS.find(x=>x.id===b.dataset.f);go('world','f-'+f.id);say(`${f.name}! ${f.what}.`)})}
 

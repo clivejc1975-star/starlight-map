@@ -1,0 +1,80 @@
+/* NC lines found missing at merge (6 Dec 2026): Year 4 working scientifically, and the KS2 British history theme beyond 1066.
+   Skill ids are permanent: never rename or reuse. */
+ACAD.topic('a-sci',{id:'s4-work',name:'Working like a scientist',y:4,skills:{
+ s4fair:{name:'⚖️ Fair tests',items:[
+  ['{KID} tests which ball bounces highest. What must stay the same for a fair test?','the height she drops them from',['the kind of ball','which ball wins','the colour of the floor']],
+  ['She tests which paper towel soaks up most water. What does she change?','the kind of paper towel',['the amount of water','the size of the towel','the bowl']],
+  ['She tests which paper towel soaks up most water. What does she measure?','how much water each towel soaks up',['the colour of each towel','the price','the size of the bowl']],
+  ['A plant test: one plant gets light, one is kept in the dark. What should be the same?','the water, soil and pot',['the amount of light','nothing at all','the plant names']],
+  ['Why do scientists repeat a test?','to check the result is reliable',['to make it last longer','because the first was boring','to change the answer']],
+  ['Which is a prediction?','I think the metal spoon will get hot fastest',['The metal spoon got hot fastest','Spoons are in the drawer','I like metal spoons']],
+  ['What is the thing you change in a test called?','the variable you change',['the conclusion','the prediction','the equipment']],
+  ['Which tool measures how hot water is?','a thermometer',['a ruler','a stopwatch','a magnet']],
+  ['Which tool times how long ice takes to melt?','a stopwatch',['a thermometer','a ruler','a hand lens']],
+  ['Which tool helps you look closely at a tiny insect?','a hand lens',['a stopwatch','a thermometer','a force meter']],
+  ['Which tool measures a pull in newtons?','a force meter',['a ruler','a thermometer','a stopwatch']],
+  ['Toy cars roll down ramps of different heights. Which must stay the same?','the car',['the ramp height','the result','the distance it goes']],
+  ['What is a conclusion?','what the results show',['what you guess before','the list of equipment','the title']],
+  ['A result is very different from all the others. What should you do?','repeat that test',['ignore every result','change the question','give up']]]},
+ s4results:{name:'📊 Reading results',items:[
+  ['Shadow lengths: 9 am 80 cm, 12 noon 20 cm, 3 pm 60 cm. When was the shadow shortest?','12 noon',['9 am','3 pm','they were all the same']],
+  ['Shadow lengths: 9 am 80 cm, 12 noon 20 cm, 3 pm 60 cm. When was the shadow longest?','9 am',['12 noon','3 pm','they were all the same']],
+  ['Ice melted in: sun 5 min, shade 15 min, fridge 60 min. Where did it melt fastest?','in the sun',['in the shade','in the fridge','they were all the same']],
+  ['Ice melted in: sun 5 min, shade 15 min, fridge 60 min. How much longer did the shade take than the sun?','10 minutes',['5 minutes','15 minutes','20 minutes']],
+  ['Bounce heights: rubber 60 cm, tennis 45 cm, foam 10 cm. Which bounced highest?','rubber',['tennis','foam','they were the same']],
+  ['Bounce heights: rubber 60 cm, tennis 45 cm, foam 10 cm. Which bounced lowest?','foam',['rubber','tennis','they were the same']],
+  ['Plant heights after a week: window 12 cm, cupboard 3 cm. What does this suggest?','plants grow better with light',['plants grow better in the dark','light does not matter','cupboards are warmer']],
+  ['Water left after a day: covered cup 200 ml, open cup 150 ml. Why is there less in the open cup?','some water evaporated',['the cup leaked','water froze','someone drank it']],
+  ['Water left after a day: covered cup 200 ml, open cup 150 ml. How much evaporated from the open cup?','50 ml',['150 ml','200 ml','350 ml']],
+  ['A bar chart shows how many birds came each day. What does the tallest bar show?','the day the most birds came',['the day the fewest birds came','the first day','the biggest bird']],
+  ['A line graph of temperature goes up all morning. What happened to the temperature?','it got warmer',['it got colder','it stayed the same','it went up then down']],
+  ['Magnets: A picked up 12 clips, B picked up 4, C picked up 8. Order them from strongest.','A, C, B',['B, C, A','A, B, C','C, A, B']],
+  ['Sound tests: a drum was heard 30 m away, a whistle 50 m, a clap 10 m. Which could be heard furthest away?','the whistle',['the drum','the clap','they were all the same']]]}}});
+
+ACAD.topic('a-his',{id:'h6-power',name:'Kings, queens and Parliament since 1066',y:6,skills:{
+ h6crown:{name:'👑 Monarchs since 1066',items:[
+  ['Who won the Battle of Hastings in 1066?','William the Conqueror',['Harold Godwinson','Alfred the Great','Henry VIII']],
+  ['Which king ordered the Domesday Book, a great survey of England?','William the Conqueror',['King John','Henry VIII','Charles I']],
+  ['Which king was made to agree to Magna Carta in 1215?','King John',['William the Conqueror','Henry VIII','Elizabeth I']],
+  ['What did Magna Carta say about the king?','even the king must obey the law',['the king can do anything','there should be no king','the king must live in London']],
+  ['Which king broke away from the Pope and started the Church of England?','Henry VIII',['King John','Charles I','William the Conqueror']],
+  ['Who was the last Tudor monarch?','Elizabeth I',['Henry VIII','Victoria','Mary, Queen of Scots']],
+  ['Which king was executed in 1649 after losing the Civil War?','Charles I',['Henry VIII','King John','Charles II']],
+  ['Who ruled England as Lord Protector after the Civil War?','Oliver Cromwell',['Guy Fawkes','Charles II','Simon de Montfort']],
+  ['Which queen reigned for 63 years and gave her name to an age?','Victoria',['Elizabeth I','Anne','Mary I']],
+  ['Who is the longest-reigning British monarch, at 70 years?','Elizabeth II',['Victoria','George III','Elizabeth I']],
+  ['Put these in order, earliest first.','Magna Carta, Henry VIII, Queen Victoria',['Henry VIII, Magna Carta, Queen Victoria','Queen Victoria, Henry VIII, Magna Carta','Magna Carta, Queen Victoria, Henry VIII']],
+  ['Which royal family did Henry VIII and Elizabeth I belong to?','the Tudors',['the Normans','the Stuarts','the Windsors']],
+  ['Which family ruled during the Civil War?','the Stuarts',['the Tudors','the Normans','the Victorians']]]},
+ h6parl:{name:'🏛️ How Parliament grew',items:[
+  ['What are the two Houses of Parliament?','the House of Commons and the House of Lords',['the Palace and the Tower','the Church and the Court','the North and the South']],
+  ['In the Civil War, who fought against King Charles I?','Parliament',['the Romans','the Vikings','the Normans']],
+  ['What did Guy Fawkes plot to blow up in 1605?','the Houses of Parliament',['the Tower of London','St Paul\'s Cathedral','London Bridge']],
+  ['Why do we light bonfires on 5 November?','to remember the failed Gunpowder Plot',['to welcome winter','for the Battle of Hastings','for the king\'s birthday']],
+  ['After 1688, the Bill of Rights meant the monarch...','had to rule with Parliament',['could close Parliament forever','chose every MP','could ignore the law']],
+  ['Who is usually called the first Prime Minister?','Robert Walpole',['Winston Churchill','Oliver Cromwell','Simon de Montfort']],
+  ['Who runs the government today?','the Prime Minister',['the King','the Archbishop','the Mayor of London']],
+  ['Who are elected to sit in the House of Commons?','Members of Parliament (MPs)',['lords and bishops','judges','kings and queens']],
+  ['In which year could some women first vote in a UK general election?','1918',['1066','1215','1649']],
+  ['Who campaigned for women to get the vote?','the suffragettes',['the Roundheads','the Normans','the Tudors']],
+  ['In 1265, who called a parliament that included people from towns?','Simon de Montfort',['Henry VIII','Robert Walpole','Guy Fawkes']],
+  ['What do we call government where people choose who makes the laws?','democracy',['monarchy','empire','dictatorship']],
+  ['Which side wore long hair and fine clothes in the Civil War?','the Cavaliers (the king\'s side)',['the Roundheads','the suffragettes','the Normans']]]}}});
+
+ACAD.topic('a-sci',{id:'s5-props',name:'Properties of materials',y:5,skills:{
+ s5props:{name:'🧱 Comparing materials',items:[
+  ['Which material is transparent?','glass',['wood','metal','brick']],
+  ['Which material is a good conductor of electricity?','copper',['plastic','wood','rubber']],
+  ['Which would keep a drink hot for longest?','a woolly cover',['a thin metal tin','a thin plastic bag','no cover']],
+  ['Which material is attracted to a magnet?','iron',['copper','aluminium','plastic']],
+  ['Why are pan handles often made of plastic or wood?','they are poor conductors of heat',['they are shiny','they are magnetic','they are transparent']],
+  ['Why are electrical wires covered in plastic?','plastic is an electrical insulator',['plastic conducts electricity','plastic is magnetic','plastic is heavy']],
+  ['A material that lets no light through is...','opaque',['transparent','translucent','flexible']],
+  ['Frosted glass lets some light through, but you cannot see clearly through it. It is...','translucent',['transparent','opaque','magnetic']],
+  ['Which of these is the hardest?','diamond',['chalk','wax','rubber']],
+  ['Which material is flexible?','rubber',['glass','brick','stone']],
+  ['Which of these dissolves in water?','sugar',['sand','chalk','iron filings']],
+  ['Why are windows made of glass?','it is transparent and waterproof',['it is soft and bendy','it is magnetic','it soaks up water']],
+  ['Which is the best material for a raincoat?','waterproof plastic',['cotton','paper','wool']],
+  ['Why are saucepans made of metal?','metal conducts heat well',['metal is see-through','metal dissolves','metal is a good insulator']],
+  ['Which object would a magnet pick up?','a steel paperclip',['an aluminium can','a gold ring','a wooden peg']]]}}});

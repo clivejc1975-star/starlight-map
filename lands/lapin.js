@@ -112,7 +112,8 @@ const G2={};Object.keys(G).forEach(k=>{G2[k]=()=>{const q=G[k]();const m=q.mount
   const ans=f=>{done=true;answer(f)};if(m)m.call(me,box,ans);else K.ask(box,me,ans)};return q}});
 L.open=app=>{const ci=K.curStep(L);
  app.innerHTML=`<div class="lk"><div class="lk-row"><span style="font-size:96px">🐰</span><div><h2>Chats with Lapin</h2><p class="lede" style="margin:0">Lapin only speaks French. Can you understand?</p></div></div>
- <div style="margin:14px 0"><button class="lk-big" id="lpGo">💬 Chat with Lapin</button></div>${K.stepCards(L,NAME)}</div>`;
+ <div style="margin:14px 0"><button class="lk-big" id="lpGo">💬 Chat with Lapin</button>${window.__CAFE?` <button class="lk-pill" id="lpCafe">☕ Grammar Café${window.__CAFE.lapDone()?'':' 🔒'}</button>`:''}</div>${K.stepCards(L,NAME)}</div>`;
+ const cafe=K.$('#lpCafe');if(cafe)cafe.onclick=()=>{H.stop();app.innerHTML='';LK.LANDS.lapin2.open(app)};
  K.$('#lpGo').onclick=()=>K.round(app,L,ci,{...cfg(app),G:G2},plan(ci));
  K.$$('.lk-step',app).forEach(b=>b.onclick=()=>{const i=+b.dataset.step;if(!K.stepOpen(L,i)){H.say('Finish the one before first!');return}K.round(app,L,i,{...cfg(app),G:G2},plan(i))});
  H.say('Lapin is waiting to chat with you!').then(()=>fr('Bonjour {KID} !'))};
