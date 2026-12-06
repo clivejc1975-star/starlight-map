@@ -15,7 +15,10 @@
   app.style.transformOrigin='50% 0';app.style.transform=s<1?`scale(${s.toFixed(3)})`:'';
   app.style.marginBottom=s<1?`${-(need*(1-s)).toFixed(0)}px`:''}
  const ask=()=>{if(!raf)raf=requestAnimationFrame(fit)};
- new MutationObserver(ask).observe(app,{childList:true,subtree:true});
+ // 6 Dec: fit in the same microtask as the change (not a frame later), so a question with a picture is never painted
+ // or tappable at full size first; and re-fit when a picture finishes loading.
+ new MutationObserver(()=>{if(raf){cancelAnimationFrame(raf);raf=0}fit()}).observe(app,{childList:true,subtree:true});
+ app.addEventListener('load',()=>{if(raf){cancelAnimationFrame(raf);raf=0}fit()},true);
  addEventListener('resize',ask);addEventListener('orientationchange',ask);
  window.__fit=()=>{fit();return cur};
 })();
