@@ -73,11 +73,11 @@ const rTested=s=>{if(!below(s))return false;const h=(S.rea.h&&S.rea.h[s]||[]).sl
 const rkey=(s,i)=>s+'-'+i, RK=(s,i)=>S.rea.k[rkey(s,i)]||(S.rea.k[rkey(s,i)]={ok:0,bad:0});
 const rKnown=(s,i)=>(S.rea.k[rkey(s,i)]?.ok||0)>=2;
 const rKnownN=s=>RSTG[s].items.filter((_,i)=>rKnown(s,i)).length;
-const rWordsDone=s=>rTested(s)||rKnownN(s)>=RSTG[s].items.length;
+const rWordsDone=s=>rTested(s)||rKnownN(s)>=RSTG[s].items.length||!!(S.rea.pl&&S.rea.pl[s]);/* placement check (core/place.js): 6 right first time on the spot */
 const rShown=s=>rWordsDone(s)?RSTG[s].items.length:rKnownN(s);
 const RTOTAL=RSTG.reduce((n,g)=>n+g.items.length,0)+STORY.length;
 const rAllDone=()=>RSTG.reduce((n,_,s)=>n+rShown(s),0)+STORY.filter((_,b)=>S.rea.st[b]).length;
-const rStageOpen=s=>S.unlockAll||s<=(BANDOPEN[S.rea.band]??1)||rWordsDone(s-1);
+const rStageOpen=s=>S.unlockAll||s<=1||rWordsDone(s-1);/* the parent 6 Dec: competency only. Her school colour no longer opens stages; the placement check does that by testing her. */
 const rStoryOpen=b=>S.unlockAll||(rWordsDone(STORY[b].after)&&(STORY[b].prev==null||!!S.rea.st[STORY[b].prev]));
 const rLabel=(s,i)=>{const it=RSTG[s].items[i];return it.w||it.s};
 const clean=w=>w.toLowerCase().replace(/[^a-z']/g,'');

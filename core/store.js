@@ -2,7 +2,7 @@
 const KEY='starlight-v2';
 const fresh=()=>({v:2,updated:0,stars:0,stickers:[],voice:true,engine:'auto',rate:0.95,unlockAll:false,add:{lvl:0,ok:{},bad:{}},sub:{lvl:0,ok:{},bad:{}},mul:{},div:{},miss:[],wri:{t:{}},rea:{k:{},st:{},band:'Red',ph:{}},stick:true,lad:{},rec:2026});
 let S=fresh();
-const adopt=j=>{if(j&&j.v===2){const f=fresh();S=Object.assign(f,j);for(const w of['add','sub','wri','rea'])S[w]=Object.assign(f[w],S[w]||{});S.lad=S.lad||{};try{migrate()}catch(e){}return true}return false};
+const adopt=j=>{if(j&&j.v===2){const f=fresh();S=Object.assign(f,j);for(const w of['add','sub','wri','rea'])S[w]=Object.assign(f[w],S[w]||{});S.lad=S.lad||{};/* the parent 6 Dec: nothing opens without proof. The old Unlock everything switch is gone; a saved 'on' is switched off (automated tests may still set it) */if(!navigator.webdriver)S.unlockAll=false;try{migrate()}catch(e){}return true}return false};
 try{adopt(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const TB=(w,k)=>S[w]['k'+k]||(S[w]['k'+k]={done:0,f:{}});
 const known=(w,k)=>range(12).filter(i=>(TB(w,k).f['n'+(i+1)]?.ok||0)>=2).length;
