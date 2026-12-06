@@ -1,0 +1,152 @@
+{
+ "brunel": {
+  "file": "brunel.jpg",
+  "w": 657,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:Robert_Howlett_-_Isambard_Kingdom_Brunel_and_the_launching_chains_of_the_Great_Eastern_-_Google_Art_Project.jpg",
+  "title": "File:Robert Howlett - Isambard Kingdom Brunel and the launching chains of the Great Eastern - Google Art Project.jpg",
+  "author": "Robert Howlett",
+  "licence": "Public domain",
+  "licence_url": "https://commons.wikimedia.org/wiki/Help:Public_domain"
+ },
+ "baird": {
+  "file": "baird.jpg",
+  "w": 581,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:John_Logie_Baird_in_1917.jpg",
+  "title": "File:John Logie Baird in 1917.jpg",
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": "https://commons.wikimedia.org/wiki/Help:Public_domain"
+ },
+ "lovelace": {
+  "file": "lovelace.jpg",
+  "w": 557,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:Ada_Lovelace_portrait.jpg",
+  "title": "File:Ada Lovelace portrait.jpg",
+  "author": "Alfred Edward Chalon",
+  "licence": "Public domain",
+  "licence_url": "https://commons.wikimedia.org/wiki/Help:Public_domain"
+ },
+ "swan": {
+  "file": "swan.jpg",
+  "w": 358,
+  "h": 450,
+  "page": "https://commons.wikimedia.org/wiki/File:WP_Joseph_Wilson_Swan.jpg",
+  "title": "File:WP Joseph Wilson Swan.jpg",
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": "https://commons.wikimedia.org/wiki/Help:Public_domain"
+ },
+ "bernerslee": {
+  "file": "bernerslee.jpg",
+  "w": 580,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:Tim_Berners-Lee_April_2009.jpg",
+  "title": "File:Tim Berners-Lee April 2009.jpg",
+  "author": "Enrique Dans from Madrid, Spain",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "dyson": {
+  "file": "dyson.jpg",
+  "w": 533,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:Sir_James_Dyson_CBE_FREng_FRS.jpg",
+  "title": "File:Sir James Dyson CBE FREng FRS.jpg",
+  "author": "Royal Society uploader",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "calvert": {
+  "file": "calvert.jpg",
+  "w": 600,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:Margaret_Calvert_in_2019_(cropped).jpg",
+  "title": "File:Margaret Calvert in 2019 (cropped).jpg",
+  "author": "Ben Terrett",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "kwolek": {
+  "file": "kwolek.jpg",
+  "w": 662,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:Stephanie_Kwolek_by_Harry_Kalish.png",
+  "title": "File:Stephanie Kwolek by Harry Kalish.png",
+  "author": "Chemical Heritage Foundation",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "cochrane": {
+  "file": "cochrane.jpg",
+  "w": 511,
+  "h": 683,
+  "page": "https://commons.wikimedia.org/wiki/File:Josephine_Garis_Cochrane.png",
+  "title": "File:Josephine Garis Cochrane.png",
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": "https://commons.wikimedia.org/wiki/Help:Public_domain"
+ },
+ "anderson": {
+  "file": "anderson.jpg",
+  "w": 655,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:MaryAnderson(inventora).jpg",
+  "title": "File:MaryAnderson(inventora).jpg",
+  "author": "Unknown author",
+  "licence": "Public domain",
+  "licence_url": "https://commons.wikimedia.org/wiki/Help:Public_domain"
+ },
+ "issigonis": {
+  "file": "issigonis.jpg",
+  "w": 800,
+  "h": 532,
+  "page": "https://commons.wikimedia.org/wiki/File:Thinktank_Birmingham_-_Issigonis_A.jpg",
+  "title": "File:Thinktank Birmingham - Issigonis A.jpg",
+  "author": "Birmingham Museums Trust",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "baylis": {
+  "file": "baylis.jpg",
+  "w": 638,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:TrevorBaylis_Jan2006.jpg",
+  "title": "File:TrevorBaylis Jan2006.jpg",
+  "author": "User:Euchiasmus",
+  "licence": "Public domain",
+  "licence_url": "https://commons.wikimedia.org/wiki/Help:Public_domain"
+ },
+ "wmorris": {
+  "file": "wmorris.jpg",
+  "w": 636,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:William_Morris_age_53.jpg",
+  "title": "File:William Morris age 53.jpg",
+  "author": "Frederick Hollyer",
+  "licence": "Public domain",
+  "licence_url": "https://commons.wikimedia.org/wiki/Help:Public_domain"
+ },
+ "bell": {
+  "file": "bell.jpg",
+  "w": 540,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:Alexander_Graham_Bell_1895_NPG_77_363.jpg",
+  "title": "File:Alexander Graham Bell 1895 NPG 77 363.jpg",
+  "author": "Unknown author",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "heatherwick": {
+  "file": "heatherwick.jpg",
+  "w": 687,
+  "h": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:141008_03_HR_ThomasHeatherwick_CREDIT_ElenaHeatherwick.jpg",
+  "title": "File:141008 03 HR ThomasHeatherwick CREDIT ElenaHeatherwick.jpg",
+  "author": "Elena Heatherwick",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ }
+}
