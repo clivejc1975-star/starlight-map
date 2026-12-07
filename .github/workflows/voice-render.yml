@@ -1,0 +1,56 @@
+name: voice-render
+# Records the Starlight Map narrator's lines (Kokoro bf_emma) in 20 parallel shards and attaches the clip stores to a
+# pre-release. Work files only: the app itself is deployed separately to main by deploy.sh.
+on:
+  push:
+    branches: [claude/project-thread-5s3f9f]
+    paths: ['voice-render/shards/**', '.github/workflows/voice-render.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.t.outputs.tag }}
+    steps:
+      - id: t
+        run: |
+          echo "tag=voice-r${{ github.run_number }}" >> $GITHUB_OUTPUT
+          gh release create voice-r${{ github.run_number }} -R ${{ github.repository }} --target ${{ github.sha }} --prerelease -n "Narrator recordings (work files, not the app)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+  rec:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: voice-render
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: install
+        run: |
+          pip install -q kokoro-onnx==0.6.1 onnxruntime==1.29.0 misaki==0.7.4 num2words==0.5.6 phonemizer==3.6.0 espeakng-loader==0.2.4 lameenc==1.9.0 onnx soundfile numpy==2.5.3 addict regex
+          pip install -q --only-binary=:all: spacy==3.8.18
+          pip install -q https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+          pip list 2>/dev/null | grep -i "kokoro\|misaki\|onnxruntime\|spacy\|numpy\|lameenc\|phonemizer"
+      - name: model
+        run: |
+          curl -sL -o k.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          curl -sL -o voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          echo "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  k.onnx" | sha256sum -c
+          echo "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin" | sha256sum -c
+          python voice-render/add_dur.py k.onnx kokoro-dur.onnx
+      - name: record
+        run: |
+          S=$(printf %02d ${{ matrix.shard }})
+          KMODEL=$PWD/kokoro-dur.onnx KVOICES=$PWD/voices-v1.0.bin python voice-render/render.py voice-render/shards/shard-$S.json.gz shard-$S.sqlite --workers 4
+          gh release upload ${{ needs.release.outputs.tag }} shard-$S.sqlite -R ${{ github.repository }} --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
