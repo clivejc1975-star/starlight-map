@@ -1,0 +1,68 @@
+[
+ {
+  "file": "En-uk-a.ogg",
+  "title": "File:En-uk-a.ogg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:En-uk-a.ogg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "artist": "No machine-readable author provided. Chris Melville assumed (based on copyright claims).",
+  "description": "The word \"a\" (stressed) - said with a standard Received Pronunciation English accent.",
+  "duration_s": 0.579047619047619,
+  "kind": "word"
+ },
+ {
+  "file": "En-uk-I.ogg",
+  "title": "File:En-uk-I.ogg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:En-uk-I.ogg",
+  "licence": "CC BY 3.0 us",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+  "artist": "Association Shtooka, Judith Franck",
+  "description": "Pronunciation of word \"I\" in English language. Female voice. Speaker from London, England.",
+  "duration_s": 1.2,
+  "kind": "word"
+ },
+ {
+  "file": "En-uk-bed.ogg",
+  "title": "File:En-uk-bed.ogg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:En-uk-bed.ogg",
+  "licence": "CC BY 3.0 us",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+  "artist": "Association Shtooka, Judith Franck",
+  "description": "Pronunciation of word \"bed\" in English language. Female voice. Speaker from London, England.",
+  "duration_s": 1.05,
+  "kind": "word"
+ },
+ {
+  "file": "En-uk-book.ogg",
+  "title": "File:En-uk-book.ogg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:En-uk-book.ogg",
+  "licence": "CC BY 3.0 us",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+  "artist": "Association Shtooka, Judith Franck",
+  "description": "Pronunciation of word \"book\" in English language. Female voice. Speaker from London, England.",
+  "duration_s": 1.2,
+  "kind": "word"
+ },
+ {
+  "file": "En-uk-hat.ogg",
+  "title": "File:En-uk-hat.ogg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:En-uk-hat.ogg",
+  "licence": "CC BY 3.0 us",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+  "artist": "Association Shtooka, Judith Franck",
+  "description": "Pronunciation of word \"hat\" in English language. Female voice. Speaker from London, England.",
+  "duration_s": 1.15,
+  "kind": "word"
+ },
+ {
+  "file": "En-uk-moon.ogg",
+  "title": "File:En-uk-moon.ogg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:En-uk-moon.ogg",
+  "licence": "CC BY 3.0 us",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+  "artist": "Association Shtooka, Judith Franck",
+  "description": "Pronunciation of word \"moon\" in English language. Female voice. Speaker from London, England.",
+  "duration_s": 1.2,
+  "kind": "word"
+ }
+]
