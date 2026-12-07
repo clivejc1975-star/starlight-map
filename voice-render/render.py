@@ -11,7 +11,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 VOICE_EN, VOICE_FR, SPEED = 'bf_emma', 'ff_siwis', 0.92
-ENGINE = 'k1.0-misaki-norm4'      # bump when the text rules change, so changed lines are recorded again
+ENGINE = 'k1.0-misaki-norm5'      # bump when the text rules change, so changed lines are recorded again
 MODEL = os.environ.get('KMODEL', '/tmp/kk/kokoro-dur.onnx')
 VOICES = os.environ.get('KVOICES', '/tmp/kk/voices-v1.0.bin')
 CARRIER_NAME = 'Amelia'            # stands in for the child's name when a sentence with the name is recorded; cut out again
@@ -127,17 +127,28 @@ def phon_en(text_parts):
     text = ''.join(text_parts)
     bounds = np.cumsum([0] + [len(p) for p in text_parts])
     seg_of = lambda c: int(np.searchsorted(bounds, c, side='right') - 1)
-    ps, toks = _K['G'](text)
-    ids, sidx, pos, phs = [], [], 0, []
-    for t in toks:
-        j = text.find(t.text, pos)
-        if j < 0: j = pos
-        s = seg_of(min(j, len(text) - 1)) if text else 0
-        pos = j + len(t.text)
-        ph = (t.phonemes or '') + (' ' if t.whitespace else '')
+    ids, sidx, phs = [], [], []
+    def add(ph, s):
         for c in ph:
             if c in _K['vocab']: ids.append(_K['vocab'][c]); sidx.append(s)
         phs.append(ph)
+    # French words (norm.py marks them ⟪ ⟫) get French sounds from espeak fr-fr, said by the same English voice
+    for m in re.finditer(r'⟪([^⟫]*)⟫|[^⟪]+', text):
+        if m.group(1) is not None:
+            ph = _K['fr'].phonemize([m.group(1)], strip=True)[0].replace('-', ' ')
+            add(ph + (' ' if text[m.end():m.end() + 1].isspace() else ''), seg_of(m.start()))
+            continue
+        run, off = m.group(0), m.start()
+        if not run.strip():
+            continue
+        ps, toks = _K['G'](run)
+        pos = 0
+        for t in toks:
+            j = run.find(t.text, pos)
+            if j < 0: j = pos
+            s = seg_of(min(off + j, len(text) - 1)) if text else 0
+            pos = j + len(t.text)
+            add((t.phonemes or '') + (' ' if t.whitespace else ''), s)
     return ids, sidx, ''.join(phs)
 
 def record_en(segs):
@@ -200,6 +211,11 @@ def work(job):
         return job, {'err': repr(e)}
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--one":
+        init()
+        for i, t in enumerate(sys.argv[2:]):
+            w, c, info = record_en([("p", t)]); print(info.get("ps")); open(f"/tmp/one{i}.mp3", "wb").write(enc(w))
+        return
     jobs_f, db_f = sys.argv[1], sys.argv[2]
     W = int(sys.argv[sys.argv.index('--workers') + 1]) if '--workers' in sys.argv else 4
     import gzip

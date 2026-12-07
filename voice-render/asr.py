@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import norm
 
 def words(t):
-    t = norm.norm(t).lower().replace('-', ' ')
+    t = re.sub(r'⟪[^⟫]*⟫', ' ', norm.norm(t)).lower().replace('-', ' ')
     t = re.sub(r"[^a-z' ]", ' ', t)
     return [w.strip("'") for w in t.split() if w.strip("'")]
 
@@ -48,6 +48,7 @@ def main():
         a = decode(whole); a = np.concatenate([np.zeros(4000, np.float32), a, np.zeros(4000, np.float32)])
         s = rec.create_stream(); s.accept_waveform(16000, a); rec.decode_stream(s)
         heard = s.result.text.strip()
+        if '⟪' in norm.norm(text): heard += ' [French words not checked]'
         f.write(json.dumps({'k': k, 'text': text, 'heard': heard, 'wer': round(wer(words(text), words(heard)), 3)}) + '\n'); n += 1
         if n % 200 == 0: f.flush(); print(n, flush=True)
     f.close()

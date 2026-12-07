@@ -96,15 +96,132 @@ def letters(t):
 
 NUMRE = r'\d{1,3}(?:,\d{3})+|\d+'
 
+import os, json
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_LEX = None
+def lex():
+    """English words misaki knows (British gold + silver lexicon), lower case"""
+    global _LEX
+    if _LEX is None:
+        import misaki   # must be there: without it the readings (and so the recording keys) would silently differ
+        d = os.path.join(os.path.dirname(misaki.__file__), 'data')
+        _LEX = set(k.lower() for f in ('gb_gold.json', 'gb_silver.json') for k in json.load(open(os.path.join(d, f), encoding='utf-8')))
+    return _LEX
+
+# words of the French lessons (frvocab.txt: every French line and every « » quote, made by voice-update.sh)
+_FRV = None
+def frv():
+    global _FRV
+    if _FRV is None:
+        p = os.path.join(_HERE, 'frvocab.txt')
+        _FRV = set(l.strip() for l in open(p, encoding='utf-8') if l.strip())   # must exist (mkfrvocab.py)
+    return _FRV
+FRW = r"[A-Za-zÀ-ÿœŒ]+(?:'[A-Za-zÀ-ÿœŒ]+)?"
+FR_ALWAYS = {'nous', 'vous', 'ils', 'elles', 'je', 'tu', 'il', 'elle', 'le', 'les', 'une', 'des', 'du', 'est', 'sont', 'suis', 'avoir', 'être', 'aller', 'au', 'aux', 'va', 'vas'}
+FR_ART = {'le', 'la', 'les', 'un', 'une', 'des', 'du', 'mon', 'ma', 'mes', 'ton', 'ta', 'tes', 'son', 'sa', 'ses', 'au', 'aux', 'de', 'et', 'en'}
+ACCENT = re.compile(r'[àâçéèêëîïôûùüÿœæ]', re.I)
+def frspans(t):
+    """character spans of French: inside « », words with French accents, French-lesson words that English doesn't have,
+    and French-lesson words joined to a French word ("le chat"). Merged into runs."""
+    F, E = frv(), lex()
+    toks = [(m.start(), m.end(), m.group(0)) for m in re.finditer(FRW, t)]
+    quotes = [(q.start(1), q.end(1)) for q in re.finditer(r'«([^»]*)»', t)]
+    fr = []
+    for a, b, w in toks:
+        lw = w.lower()
+        base = lw.split("'")[-1]
+        inq = any(a >= x and b <= y for x, y in quotes)
+        spelling = lw in GRAPH or re.search(SPELL_CUE + r'\s+$', t[:a]) is not None
+        fr.append(inq or (not spelling and (bool(ACCENT.search(w)) or lw in FR_ALWAYS or (lw in F and lw not in E and len(lw) > 2) or
+                  (bool(re.match(r"^(?:j|n|l|d|c|qu|s|m|t)'", lw)) and base in F))))
+    glue = lambda i, j: re.fullmatch(r"[ '-]*", t[toks[i][1]:toks[j][0]]) is not None
+    for _ in range(3):
+        for i in range(len(toks)):
+            lw = toks[i][2].lower()
+            if fr[i] or lw not in F: continue
+            if (i > 0 and fr[i - 1] and glue(i - 1, i)) or (lw in FR_ART and i + 1 < len(toks) and fr[i + 1] and glue(i, i + 1)): fr[i] = True
+    spans = []
+    for i, (a, b, w) in enumerate(toks):
+        if not fr[i]: continue
+        if spans and i > 0 and fr[i - 1] and glue(i - 1, i): spans[-1][1] = b
+        else: spans.append([a, b])
+    # a whole « » quote is one French run (numbers in it are said in French too)
+    for x, y in quotes:
+        seg = t[x:y]; x += len(seg) - len(seg.lstrip()); y -= len(seg) - len(seg.rstrip())
+        if y > x and re.search(r'\w', t[x:y]): spans.append([x, y])
+    spans.sort(); out = []
+    for a, b in spans:
+        if out and a <= out[-1][1]: out[-1][1] = max(out[-1][1], b)
+        else: out.append([a, b])
+    return out
+
+ACRO = {'uk', 'usa', 'bbc', 'dna', 'nhs', 'tv', 'cd', 'dvd', 'pe', 're', 'ok', 'am', 'pm', 'bc', 'ad', 'bce', 'ce', 'ict', 'dt', 'pshe', 'eu', 'un', 'us', 'id', 'pin', 'sos', 'ufo', 'hq', 'mp', 'diy', 'gps', 'led', 'cpu', 'pc', 'ram', 'rom', 'url', 'www', 'abc', 'ks', 'sats', 'lcm', 'hcf', 'gcse', 'iii', 'ii', 'iv', 'vi', 'vii', 'viii', 'ix', 'xi', 'xii'}
+def allcaps(t):
+    """shouted words (TWIN-KLE, STOP, PALS) are read as words when English knows them; acronyms stay as letters"""
+    E = lex()
+    def f(m):
+        w = m.group(0); lw = w.lower()
+        if lw in ACRO or len(lw.replace('-', '')) < 3: return w
+        if lw.replace('-', '') in E or all(p in E for p in lw.split('-')): return lw
+        return w
+    return re.sub(r"(?<![\w'])[A-Z]{2,}(?:-[A-Z]+)*(?![\w'])", f, t)
+
+def plural_num(n):
+    w = num(n)
+    if re.fullmatch(r'one (hundred|thousand|million)', w): w = w[4:]
+    if w.endswith('y'): return w[:-1] + 'ies'
+    if w.endswith('x'): return w + 'es'
+    return w + 's'
+
+SPELL_CUE = r'(?:ends? in|ending in|ending|spelt|spelled|starts? with|begins? with|[Bb]efore|[Aa]fter|the letters|letter team)'
+NONWORD_OK = {'hmm', 'shh', 'sh', 'psst', 'brr', 'zzz', 'mm', 'tsk', 'grr', 'hm', 'pfft', 'mmm', 'nth', 'tch', 'ck', 'ng', 'ff', 'll', 'ss', 'zz', 'th', 'ch', 'wh', 'ph'}
+def fragments(t):
+    """spelling fragments (st, ce, cious) are spelt out letter by letter, the way a teacher says them"""
+    E = lex()
+    def cue(m):
+        w = m.group(2)
+        if w in E or w in GRAPH: return m.group(0)
+        return m.group(1) + spell(w)
+    t = re.sub(r'(' + SPELL_CUE + r'\s+)([a-z]{2,5})(?![\w\'-])', cue, t)
+    t = re.sub(r"(?<![\w'-])([b-df-hj-np-tv-xz]{2,4})(?![\w'-])", lambda m: m.group(1) if m.group(1) in NONWORD_OK else spell(m.group(1)), t)
+    t = re.sub(r"(?<![\w'-])([aeiou])-e(?![\w'-])", lambda m: LNAME[m.group(1)] + ' ee', t)
+    # syllables split for clapping (twin-kle): say the whole word, a lone "kle" can't be said
+    def syl(m):
+        a, b = m.group(1), m.group(2)
+        if (a + b).lower() in E and not (a.lower() in E and b.lower() in E):
+            return a + b if not (a + b)[1:].lower() != (a + b)[1:] else (a + b).lower()
+        return m.group(0)
+    t = re.sub(r"(?<![\w'-])([A-Za-z]+)-([A-Za-z]+)(?![\w'-])", syl, t)
+    return t
+
 def norm(t):
     t = t.replace(' ', ' ').replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"')
+    # French words are set aside (render.py says them with French sounds) and put back at the end inside ⟪ ⟫
+    FRK = []
+    for a, b in reversed(frspans(t)):
+        FRK.insert(0, t[a:b]); t = t[:a] + '' + t[b:]
+    cnt = iter(range(len(FRK)))
+    t = re.sub('', lambda m: '' + chr(0xE100 + next(cnt)) + '', t)
+    t = re.sub(r'»\s*=\s*', '» means ', t)
     t = re.sub(r'[«»"]', '', t)
+    t = allcaps(t)
+    # music rhythm names: ti-ti ta
+    if re.search(r'\bti-ti\b|\bta-a\b', t):
+        t = re.sub(r'\bti\b', 'tee', t); t = re.sub(r'\bta\b', 'tah', t); t = re.sub(r'\btah-a\b', 'tah-ah', t)
+    t = re.sub(r'\s\+\s', ' plus ', t)
+    # runs of spaced capitals (Roman numerals M D C C, letter codes) and cell names (C2) are read as letter names
+    t = re.sub(r"(?<![\w'])[A-Z](?:\s+[A-Z])+(?![\w'])", lambda m: ' '.join(LNAME[c.lower()] for c in m.group(0).split()), t)
+    t = re.sub(r'\b([A-Z])(\d{1,2})\b', lambda m: LNAME[m.group(1).lower()] + ' ' + m.group(2), t)
+    t = re.sub(r"(?<![\w'])([A-HJ-Z])(?=\s+\d)", lambda m: LNAME[m.group(1).lower()], t)
+    t = re.sub(r"(?<=[:,] )I(?=\s+\d)", 'eye', t)
+    # number plurals: count in 3s, the 10s column (not decades, done below)
+    t = re.sub(r"\b(\d{1,3}|[1-9]000)'?s\b", lambda m: plural_num(int(m.group(1))), t)
     for a, b in ABBR: t = re.sub(a, b, t)
     # unicode fractions, with optional whole part: 2½ -> two and a half
     def fch(m):
         w, f = m.group(1), FRAC_CH[m.group(2)]
         return (num(int(w)) + ' and ' if w else '') + fraction(*f)
-    t = re.sub(r'(\d+)?\s?([' + ''.join(FRAC_CH) + '])', fch, t)
+    t = re.sub(r'(?:(\d+)\s?)?([' + ''.join(FRAC_CH) + '])', fch, t)
     # money
     t = re.sub(r'£(\d+)\.(\d\d)\b', lambda m: num(int(m.group(1))) + (' pound ' if m.group(1) == '1' else ' pounds ') + (num(int(m.group(2))) if int(m.group(2)) else ''), t)
     t = re.sub(r'£(' + NUMRE + r')\b', lambda m: num(int(m.group(1).replace(',', ''))) + (' pound' if m.group(1) == '1' else ' pounds'), t)
@@ -134,10 +251,11 @@ def norm(t):
         n, u = m.group(1), m.group(2)
         one = n in ('1', '1.0')
         return n + ' ' + UNITS[u][0 if one else 1]
-    t = re.sub(r'(\d[\d,]*(?:\.\d+)?)\s?(' + '|'.join(re.escape(k) for k in ukeys) + r')(?![\w²³])', unit, t)
+    t = re.sub(r'(' + NUMRE + r'(?:\.\d+)?)\s?(' + '|'.join(re.escape(k) for k in ukeys) + r')(?![\w²³])(?!\s+[A-Z](?:[\s,.!?]|$))', unit, t)
     # remainders 698 r 6, algebra 2n, letters
     t = re.sub(r'(\d)\s?r\s?(?=\d)', r'\1 remainder ', t)
     t = re.sub(r'\b(\d+)([a-z])\b', r'\1 \2', t)
+    t = fragments(t)
     t = letters(t)
     # signs between numbers or in sums
     t = re.sub(r'(?<=[\d\s])[−–](?=\s?\d)', ' minus ', t)
@@ -153,6 +271,7 @@ def norm(t):
     t = re.sub(NUMRE, lambda m: num(int(m.group(0).replace(',', ''))), t)
     t = re.sub(r'\s+', ' ', t).strip()
     t = re.sub(r'\s+([,.!?;:])', r'\1', t)
+    t = re.sub('\uE000(.)\uE001', lambda m: '⟪' + FRK[ord(m.group(1)) - 0xE100] + '⟫', t)
     return t
 
 if __name__ == '__main__':
