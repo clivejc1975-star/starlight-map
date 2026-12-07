@@ -93,8 +93,8 @@ bank('a-geo','g3cmp',[
 bank('a-geo','g3glb',[
  [/imaginary line around the middle/,()=>M('world',{lines:['equator'],names:false})],
  [/half of the Earth north/,()=>M('world',{lines:['equator'],names:false})],
- [/Is the UK in/,()=>M('world',{lines:['equator'],hl:['United Kingdom']})],
- [/Is Australia in/,()=>M('world',{lines:['equator'],hl:['Australia']})],
+ [/the UK in\?/,()=>M('world',{lines:['equator'],hl:['United Kingdom']})],
+ [/Australia in\?/,()=>M('world',{lines:['equator'],hl:['Australia']})],
  [/Greenwich/,()=>M('world',{lines:['equator','tropics','meridian'],names:false,dots:['Greenwich']})],
  [/across a globe|pole to pole/,()=>M('world',{lines:['latlon']})],
  [/Which tropic/,()=>M('world',{lines:['equator','tropics'],names:false,cap:'Solid line: the equator. Dashed lines: the two tropics.'})],
@@ -125,7 +125,7 @@ bank('a-geo','g4bio',[
  [/hot and very wet/,()=>M('world',{lines:['equator'],dots:['Amazon'],dotLabels:false})],
  [/frozen ground/,()=>M('world',{lines:['polar'],names:false,dots:['Siberia'],dotLabels:false})],
  [/zebras/,()=>M('world',{lines:['equator'],dots:['Serengeti'],dotLabels:false})],
- [/covers most of the UK/,()=>M('world',{hl:['United Kingdom']})],
+ [/covers most of the UK|covered most of the UK/,()=>M('world',{hl:['United Kingdom']})],
  [/largest hot desert/,()=>M('world',{dots:['Sahara'],dotLabels:false})],
  [/largest rainforest/,()=>M('world',{dots:['Amazon'],dotLabels:false})],
  [/polar bears|penguins/,()=>M('world',{lines:['polar'],names:false})],
@@ -156,7 +156,7 @@ W.lkGen('a-geo','g6grid',()=>{const six=Math.random()<.5,e0=K.rnd(10,95),n0=K.rn
  const sym=F('osSym',{k:ks[0]}).replace('<figure class="pic"','<figure class="pic" style="display:inline-flex;vertical-align:middle"').replace(/width="160" height="110"/,'width="96" height="66"');
  const g={e0,n0,six,at:six?P[0]:null,feat:P.map((p,i)=>[p[0],p[1],ks[i]]),words:true,north:true};const html=F(has('osGridQ')?'osGridQ':'osGrid',g)+`<div style="display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700">Find this symbol: ${sym}</div>`;
  return{key:'gr'+a,say:`Find the ${GSYM[ks[0]]} on the map. What is its ${six?'six':'four'}-figure grid reference?`,html,opts:o,hear:o.map(x=>x.split('').join(' ')),ans:o.indexOf(a),wordy:true,
-  why:six?`Eastings first: along the bottom to ${String(E).slice(0,2)} and ${String(E).slice(2)} tenths, then northings up to ${String(N).slice(0,2)} and ${String(N).slice(2)} tenths: ${a}.`:`Use the bottom-left corner of the square. Eastings first (along the corridor): ${E}, then northings (up the stairs): ${N}. So ${a}.`}});
+  why:six?`Eastings first: along the bottom to ${String(E).slice(0,2)} and ${String(E).slice(2)} tenths, then northings up to ${String(N).slice(0,2)} and ${String(N).slice(2)} tenths: ${a.split('').join(' ')}.`:`Use the bottom-left corner of the square. Eastings first (along the corridor): ${E}, then northings (up the stairs): ${N}. So ${a.split('').join(' ')}.`}});
 const keyNoTitle=ks=>F('osKey',ks?{keys:ks}:{}).replace('Ordnance Survey map key (legend)','Ordnance Survey Explorer symbols');
 bank('a-geo','g6os',[
  [/blue line/,()=>F('osSym',{k:'river'})],
@@ -165,10 +165,10 @@ bank('a-geo','g6os',[
  [/church with a tower/,()=>keyNoTitle(['parking','footpath','trig','pub','school','campsite'])],
  [/blue .P./,()=>F('osSym',{k:'parking'})],
  [/green dashed/,()=>F('osSym',{k:'footpath'})],
- [/^Eastings|^Northings/,()=>has('osGridQ')?F('osGridQ',{e0:K.rnd(10,95),n0:K.rnd(10,95),feat:[],words:false}):''],
+ [/^Easting|^Northing/,()=>has('osGridQ')?F('osGridQ',{e0:K.rnd(10,95),n0:K.rnd(10,95),feat:[],words:false}):''],
  [/scale of 1:25,000 mean/,()=>has('scaleBar')?F('scaleBar',{scales:[25000]}):''],
  [/north arrow/,()=>has('scaleBar')?F('scaleBar',{scales:[25000],north:true}):''],
- [/key that explains/,()=>keyNoTitle()],
+ [/key that explains|name for a map's key/,()=>keyNoTitle()],
  [/more detailed/,()=>has('scaleBar')?F('scaleBar',{scales:[25000,250000]}):''],
  [/triangle with a dot/,()=>F('osSym',{k:'trig'})]]);
 
@@ -182,7 +182,7 @@ bank('a-his','h3life',[
  [/What is Skara Brae/,()=>IMG('skarabrae',()=>M('uk',{dots:['Skara Brae'],dotLabels:false,cap:'Skara Brae is at the red dot.'}))],
  [/What is Stonehenge|Why did people build monuments/,Q=>IMG('stonehenge',()=>TL(T.pre,Q))],
  [/county is Stonehenge/,()=>M('uk',{dots:['Stonehenge']})],
- [/hilltop forts/,Q=>IMG('hillfort',()=>TL(T.pre,Q))],
+ [/hilltop forts|build on hilltops/,Q=>IMG('hillfort',()=>TL(T.pre,Q))],
  [/Iron Age people live in|roundhouse roofs/,Q=>IMG('roundhouse',()=>TL(T.pre,Q))],
  [/queen of the Iceni/,()=>M('uk',{hl:['Norfolk','Suffolk'],dots:['Colchester','London','St Albans'],dotLabels:false,cap:'Shaded: the Iceni lands. Dots: the Roman towns she attacked.'})],
  [/Iceni tribe lived/,()=>M('uk',{ukCountries:true,dots:['Norwich','Ipswich'],dotLabels:false})],
@@ -190,7 +190,7 @@ bank('a-his','h3life',[
  [/./,Q=>TL(T.pre,Q)]]);
 const ROMT=['London','Colchester','St Albans','York','Bath','Chester','Lincoln','Exeter'];
 bank('a-his','h4rom',[
- [/Which queen led a revolt/,Q=>IMG('boudica',()=>TL(T.rom,Q))],
+ [/queen led a revolt/,Q=>IMG('boudica',()=>TL(T.rom,Q))],
  [/Boudica burn first/,()=>M('uk',{hl:['Norfolk','Suffolk'],dots:['Colchester','London','St Albans'],dotLabels:false,cap:'Shaded: Iceni lands. Dots: three Roman towns.'})],
  [/call London/,()=>M('uk',{dots:ROMT,cap:'Roman towns in Britain (modern names)'})],
  [/call Colchester/,()=>M('uk',{dots:['Colchester','London'],cap:'Modern names'})],
@@ -199,7 +199,7 @@ bank('a-his','h4rom',[
  [/Roman soldier called|5,000 Roman soldiers/,Q=>IMG('legionary',()=>TL(T.rom,Q))],
  [/./,Q=>TL(T.rom,Q)]]);
 bank('a-his','h4leg',[
- [/famous for its hot baths/,()=>IMG('baths',()=>M('uk',{dots:['Bath'],dotLabels:false}))],
+ [/famous for its hot baths|natural hot springs/,()=>IMG('baths',()=>M('uk',{dots:['Bath'],dotLabels:false}))],
  [/call Bath/,()=>IMG('baths',()=>M('uk',{dots:['Bath']}))],
  [/floor pictures/,Q=>IMG('mosaic',()=>TL(T.rom,Q))],
  [/carried water/,Q=>IMG('aqueduct',()=>TL(T.rom,Q))],
@@ -209,7 +209,7 @@ bank('a-his','h5sax',[
  [/Where did the Anglo-Saxons come from/,()=>M('eu',{hl:['Germany','Denmark','United Kingdom'],cap:'Shaded: Britain and the lands across the North Sea.'})],
  [/ship burial in Suffolk/,()=>M('uk',{hl:['Suffolk'],dots:['Sutton Hoo'],dotLabels:false})],
  [/found at Sutton Hoo/,()=>M('uk',{hl:['Suffolk'],dots:['Sutton Hoo']})],
- [/kingdom was in the East/,()=>M('uk',{hl:['Norfolk','Suffolk']})],
+ [/kingdom was in the east/i,()=>M('uk',{hl:['Norfolk','Suffolk']})],
  [/./,Q=>TL(T.sax,Q)]]);
 bank('a-his','h5vik',[
  [/Where did the Vikings come from/,()=>M('eu',{hl:['Norway','Sweden','Denmark'],cap:'Shaded: the Vikings\' homelands.'})],
@@ -275,7 +275,7 @@ tim('local',Q=>{const s=Q.say||'';
  if(/Norwich Cathedral/.test(s))return M('uk',{hl:['Norfolk'],dots:['Norwich']});
  if(/Grime/.test(s))return M('uk',{hl:['Norfolk'],dots:['Grimes Graves'],lbl:{'Grimes Graves':"Grime's Graves"}});
  if(/Nelson's Column/.test(s))return M('uk',{ukCountries:true,dots:['London'],dotLabels:false});
- if(/Trafalgar/.test(s))return F('timeline',{from:1750,to:1810,events:[[1758,'Nelson born in Norfolk'],[1805,"Nelson's last battle"]],title:'Horatio Nelson',src:'Royal Museums Greenwich: Nelson born 29 Sept 1758, killed at Trafalgar 21 Oct 1805'});
+ if(/Trafalgar|sea battle/.test(s))return F('timeline',{from:1750,to:1810,events:[[1758,'Nelson born in Norfolk'],[1805,"Nelson's last battle"]],title:'Horatio Nelson',src:'Royal Museums Greenwich: Nelson born 29 Sept 1758, killed at Trafalgar 21 Oct 1805'});
  if(/Iceni/.test(s))return M('uk',{hl:['Norfolk','Suffolk']});
  return M('uk',{hl:['Norfolk'],cap:'Norfolk is shaded.'})});
 

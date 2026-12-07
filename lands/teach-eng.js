@@ -347,7 +347,7 @@ i[mm]edi[ate]ly|im-me-di-ate-ly|Double m, and immediate keeps its e before ly.
 individ[ual]|in-di-vid-u-al|It ends in ual.
 interf[ere]|in-ter-fere|inter and fere: it ends in ere.
 inte[rr]upt|in-ter-rupt|inter and rupt: a double r.
-lan[gu]age|lan-guage|A u after the g, then age.
+lan[gu]age|lan-guage|The letter u comes after the g, then age.
 l[ei][sure]|lei-sure|ei says eh, then sure says zhuh.
 light[n]ing|light-ning|No e: light-ning, not lightening.
 marve[ll]ous|mar-vel-lous|marvel and ous: a double l in British English.
@@ -359,7 +359,7 @@ n[ui]sance|nui-sance|ui says yoo.
 o[cc]upy|oc-cu-py|Double c.
 o[cc]u[r]|oc-cur|Double c, one r.
 o[pp]ortunity|op-por-tu-ni-ty|Double p.
-parl[ia]ment|par-lia-ment|There is an a after the i: par-li-a-ment.
+parl[ia]ment|par-lia-ment|The letter a comes after the i: par-li-a-ment.
 pers[ua]de|per-suade|ua says way.
 [ph]ys[i]cal|phys-i-cal|ph says f, and y says i.
 pre[j]udice|prej-u-dice|pre and judice: it ends in ice.

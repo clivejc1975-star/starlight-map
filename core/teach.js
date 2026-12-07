@@ -18,7 +18,10 @@ const T=window.TEACH={U:{},
  on:()=>!(navigator.webdriver&&!window.__teachtest)&&!(S.teach&&S.teach.off)&&!(window.PLACECHK&&PLACECHK.placing()),
  add(key,spec){if(T.U[key])throw new Error('TEACH duplicate '+key);T.U[key]=spec;return spec},
  /* several units share one spec (same method) */
- addAll(keys,spec){keys.forEach(k=>T.add(k,spec))}};
+ addAll(keys,spec){keys.forEach(k=>T.add(k,spec))},
+ /* audit 7 Dec 2026 (lands/fix-*.js): replace a unit's spec whole, or patch some of its parts (lesson, walk, cue, why, because, ans) */
+ fix(key,spec){if(!T.U[key])throw new Error('TEACH fix of unknown unit '+key);const o=T.U[key];T.U[key]=Object.assign({y:o.y,native:o.native},spec);return T.U[key]},
+ patch(key,part){if(!T.U[key])throw new Error('TEACH patch of unknown unit '+key);T.U[key]=Object.assign({},T.U[key],part);return T.U[key]}};
 const st=()=>S.teach||(S.teach={seen:{},ok:{},miss:{}});
 const strip=s=>String(s??'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
 T.strip=strip;
@@ -74,17 +77,22 @@ const whyWalk=q=>{const r=strip(q.why||q.help||'');const a=q.opts?strip(q.opts[q
 T.walkFor=(key,item,full)=>{const sp=T.U[key];if(!sp||!sp.walk)return null;let b;try{b=item&&item.__why?whyWalk(item):sp.walk(item)}catch(e){console.warn('walk',key,e);return null}
  if(!b||!b.length)return null;if(full)return b;const pre=b.filter(x=>!x.reveal);return pre.length?pre:null};
 T.cueFor=(key,item,fallback)=>{const sp=T.U[key];if(!sp)return fallback||'';const c=typeof sp.cue==='function'?sp.cue(item):sp.cue;return c||fallback||''};
+/* the hint strip (audit 7 Dec 2026): a short method cue for THIS question, never the walk-through and never the answer.
+   It fades as she gets questions right first time (shown at level 2 and 1, gone at 0). No cue means no strip. */
 T.hintHTML=(key,item,fallback)=>{if(!T.on())return '';const lv=T.level(key);if(!lv)return '';
- if(lv===2){const b=T.walkFor(key,item,false);if(b){const ans=T.A?strip(T.A(item)).toLowerCase():'';const sp=T.U[key];const an2=sp&&sp.ans?String(sp.ans(item)).toLowerCase():'';const safe=x=>{const l=strip(x).toLowerCase();return !(ans&&ans.length>0&&l.includes(ans))&&!(an2&&new RegExp('(^|[^0-9])'+an2.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^0-9]|$)').test(l))};const t=b.map(x=>strip(x.text!==undefined?x.text:x.say)).filter(Boolean).filter(safe).slice(0,2).join(' ');if(t)return `<p class="tch-h l2" id="tchH"><b>💡</b> ${t}</p>`}}
- let c=strip(T.cueFor(key,item,fallback));if(!c){const sp=T.U[key];const L=Array.isArray(sp&&sp.lesson)?sp.lesson.map(x=>typeof x==='string'?{text:x}:x):[];const a=strip(T.A?T.A(item):'').toLowerCase();
-  const ok=L.filter(x=>!x.tap&&x.text&&!(a&&strip(x.text).toLowerCase().includes(a)));const best=T.bestBeat?T.bestBeat(ok,T.Q(item)):null;c=strip((best||ok[0]||{}).text||'')||'Think about the lesson. Check each answer before you choose.'}
- return c?`<p class="tch-h l1" id="tchH"><b>💡</b> ${c}</p>`:''};
+ const c=strip(T.cueFor(key,item,''));if(!c)return '';
+ const ans=strip(T.A?T.A(item):'').toLowerCase();const sp=T.U[key];const an2=sp&&sp.ans?strip(String(sp.ans(item))).toLowerCase():'';const q=(strip(T.Q?T.Q(item):'')+' '+(item&&typeof item==='object'?['a','b','c','n','k','t'].map(f=>typeof item[f]==='number'?item[f]:'').join(' '):'')).toLowerCase();
+ const has=(l,a)=>!!a&&(/^[\d.,\/−-]+$/.test(a)?new RegExp('(^|[^0-9.,/])'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^0-9]|$)').test(l):a.length>=3&&l.includes(a));
+ const leak=x=>{x=x.toLowerCase();return (has(x,ans)&&!has(q,ans))||(has(x,an2)&&!has(q,an2))};
+ /* a cue sentence that would name the answer is dropped; the rest of the cue still shows */
+ const keep=leak(c)?c.split(/(?<=[.!?:])\s+/).filter(x=>!leak(x)).join(' '):c;if(!keep.trim())return '';
+ return `<p class="tch-h l${lv}" id="tchH"><b>💡</b> ${keep}</p>`};
 T.oldFor=key=>{const sp=T.U[key];return !!(sp&&sp.y>=3)};
 /* a worked example must never be the question she is about to answer: draw a fresh one from the same generator */
 T.genFor=key=>{const m=/^L:([^:]+):(.*)$/.exec(key);if(m){const st0=(LADS[m[1]]||[]).find(x=>x.name===m[2]);return st0&&st0.gen}
  if(key.startsWith('K:'))return ORIG[key];return null};
-T.example=(key,cur)=>{const g=T.genFor(key);if(!g)return cur;const ck=cur?strip(JSON.stringify([cur.big,cur.say,cur.line,cur.a,cur.b])):'';let e=null;
- for(let i=0;i<25;i++){try{e=g()}catch(x){return cur}if(!e||e.__why)continue;if(strip(JSON.stringify([e.big,e.say,e.line,e.a,e.b]))!==ck)return e}return e||cur};
+T.example=(key,cur)=>{const g=T.genFor(key);if(!g)return cur;const sig=x=>strip(JSON.stringify([x.big,x.say,x.line,x.a,x.b,x.speak,x.frWord,x.key,x.word,x.n,x.k,x.opts&&x.ans!=null?x.opts[x.ans]:null]));const ck=cur?sig(cur):'';let e=null;
+ for(let i=0;i<25;i++){try{e=g()}catch(x){return cur}if(!e||e.__why)continue;if(sig(e)!==ck)return e}return e||cur};
 T.lesson=async(key,cur,why)=>{const example=T.example(key,cur);const b=T.lessonFor(key,example);if(!b)return false;st().seen[key]=new Date().toISOString().slice(0,10);save();
  return T.play(b,{mode:'lesson',key,old:T.oldFor(key),end:why==='again'?'Let\'s try again ▶':'Now you try! ▶'})};
 T.walk=async(key,item,full)=>{const b=T.walkFor(key,item,full);if(!b)return false;

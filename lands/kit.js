@@ -122,10 +122,10 @@ K.again=Q=>{if(!Q.opts||(Q.mount&&!Q.reshuffle))return null;const idx=K.shuffle(
 K.round=(app,L,si,cfg,force)=>{const step=L.STEPS[si];const plan=(force||K.plan(L.id,step.skills,cfg.n||5)).slice();const R={q:0,got:0,plan,line:'',used:new Set()};L.R=R;
  const next=()=>{if(L.R!==R)return;if(R.q>=R.plan.length)return finish();const it=R.plan[R.q];let Q=it.again||K.fresh(L,it.id,cfg.G,R.used);
   /* audit: if this skill has no unused question left, practise another skill of the step instead of asking the same thing again */
-  if(!it.again&&Q.__dup){for(const o of K.shuffle(step.skills.filter(x=>x!==it.id&&cfg.G[x]))){const Q2=K.fresh(L,o,cfg.G,R.used);if(!Q2.__dup){Q=Q2;it.id=o;break}}}R.line=Q.say;window.__lkQ=Q;
+  if(!it.again&&Q.__dup){for(const o of K.shuffle(step.skills.filter(x=>x!==it.id&&cfg.G[x]))){const Q2=K.fresh(L,o,cfg.G,R.used);if(!Q2.__dup){Q=Q2;it.id=o;break}}}R.line=Q.sayAs||Q.say;window.__lkQ=Q;
   app.innerHTML=`<div class="lk ${cfg.cls||''}">${K.topbar(null,K.pips(R.plan.length,R.q))}<div class="pz-chip lk-chip">${it.check?'⭐ Memory check · ':''}${cfg.chip(it.id)}</div>
    <p class="lk-q">${Q.say}</p>${Q.html?`<div class="lk-panel">${Q.html}</div>`:''}<div class="lk-opts" id="lkO"></div></div>`;
-  K.wireTop(()=>{L.R=null;cfg.back()},()=>R.line);if(!Q.selfSpeak)H.say(Q.say,Q.lang?{lang:Q.lang}:{});
+  K.wireTop(()=>{L.R=null;cfg.back()},()=>R.line);if(!Q.selfSpeak)H.say(Q.sayAs||Q.say,Q.lang?{lang:Q.lang}:{});
   const answered=async first=>{if(L.R!==R)return;if(it.check)K.recCheck(L.id,it.id,first);else K.rec(L.id,it.id,first);if(first){R.got++;H.addStar(1)}
    else if(!it.again&&!it.check){const a=K.again(Q);if(a)R.plan.splice(Math.min(R.q+3,R.plan.length),0,{id:it.id,check:false,again:a})}
    await Promise.all([H.say(first?(Q.yes||K.pick(cfg.praise||['Brilliant!','Yes!','Clever you!','Spot on!'])):(Q.why||'Now you know!'),first&&cfg.praiseLang?{lang:cfg.praiseLang}:{}),K.wait(first?1300:1800)]);if(!first&&cfg.afterWrong&&L.R===R)await cfg.afterWrong(Q);R.q++;next()};

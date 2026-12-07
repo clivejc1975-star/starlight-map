@@ -113,7 +113,7 @@ BANK('a-geo','g3cou',[
  b('North Yorkshire is the biggest county in England. A county has its own local council.',C(['North Yorkshire: biggest']))
 ],{
  "Bury St Edmunds is in which county?":"Bury St Edmunds is a market town in west Suffolk.",
- "Norwich is in which county?":"Norwich is Norfolk's county city. Both start with N-O-R.",
+ "Norwich is in which county?":"Norwich is the county town of Norfolk. Both start with N-O-R.",
  "Ipswich is in which county?":"Ipswich is the county town of Suffolk, on the River Orwell.",
  "Which county is at the far south-west tip of England?":"Cornwall is the long point at the south-west end of England, ending at Land's End.",
  "Which county is called the Garden of England?":"Kent has so many orchards and hop fields that it is called the Garden of England.",
@@ -123,7 +123,7 @@ BANK('a-geo','g3cou',[
  "Which county has the Norfolk Broads?":"The name gives it away: the Norfolk Broads are in Norfolk. They are lakes made from flooded old peat diggings.",
  "Which county lies just south of Suffolk?":"Essex lies just south of Suffolk, across the River Stour.",
  "Cambridge is in which county?":"Cambridge gives its name to its county: Cambridge plus 'shire'.",
- "Exeter is in which county?":"Exeter is the county city of Devon, in the south-west, next door to Cornwall.",
+ "Exeter is in which county?":"Exeter is the county town of Devon, in the south-west, next door to Cornwall.",
  "What is a county?":"A county is an area of a country with its own local council, like Suffolk or Kent."},T.mcs([
  ['Which hook helps you remember that Norfolk is north of Suffolk?','The names mean North folk and South folk',['Norfolk is in Scotland','They were named at random'],'The old names mean the north people and the south people of East Anglia.']]));
 BANK('a-geo','g3cmp',[

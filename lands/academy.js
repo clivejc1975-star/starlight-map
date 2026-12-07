@@ -21,8 +21,8 @@ const HUB={id:'acad',name:'Discovery Academy',icon:'🏛️',what:'Year 3 to 6 d
 K.register(HUB);
 
 /* bank -> generator. 12+ distinct questions per skill is checked by the tests. */
-const fromBank=items=>()=>{const it=K.pick(items);const [q,a,w,pic,why]=it;const wr=K.shuffle(w).slice(0,3);const opts=K.shuffle([a,...wr]);
- return{key:q,say:q,html:pic||'',opts:opts.map(o=>K.esc(o)),hear:opts,ans:opts.indexOf(a),wordy:true,why:why||('It\'s '+a+'.')}};
+const fromBank=items=>()=>{const it=K.pick(items);const [q,a,w,pic,why,sayAs]=it;const wr=K.shuffle(w).slice(0,3);const opts=K.shuffle([a,...wr]);
+ return{key:q,say:q,sayAs:sayAs||null,html:pic||'',opts:opts.map(o=>K.esc(o)),hear:opts,ans:opts.indexOf(a),wordy:true,why:why||('It\'s '+a+'.')}};
 window.ACAD={ROOMS,R,fromBank,
  topic(room,t){const L=R[room].L;const ids=Object.keys(t.skills);
   ids.forEach(id=>{const s=t.skills[id];if(L.G[id])throw new Error('duplicate skill '+room+'/'+id);

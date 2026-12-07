@@ -5,7 +5,7 @@
 ['p-next','p-odd','p-goes'].forEach(id=>sp('puz',id,{subj:'nvr',y:0}));
 sp('lab','nlook',{subj:'sci',y:0});sp('lab','where',{subj:'sci',y:0});
 /* melt: the question had no picture at all; show the thing she is asked about */
-if(L.lab&&L.lab.G.melt){const IC=[[/ice lolly/,'🍦'],[/snowman/,'⛄'],[/chocolate/,'🍫'],[/butter/,'🧈'],[/kettle/,'🫖'],[/puddle/,'💧'],[/jelly/,'🍮'],[/candle/,'🕯️'],[/egg/,'🥚'],[/freezer/,'🧊'],[/ice/,'🧊']];
+if(L.lab&&L.lab.G.melt){const IC=[[/ice lolly/,'🍦'],[/snowman/,'⛄'],[/chocolate/,'🍫'],[/butter/,'🧈'],[/kettle/,'🫖'],[/puddle/,'💧'],[/toaster/,'🍞'],[/snow in your/,'🌨️'],[/candle/,'🕯️'],[/egg/,'🥚'],[/freezer/,'🧊'],[/ice/,'🧊']];
  PICW.lk('lab','melt',Q=>{const m=IC.find(([r])=>r.test(Q.say||''));return m?`<div style="font-size:84px;line-height:1.1;text-align:center">${m[1]}</div>`:''});
  sp('lab','melt',{subj:'sci',y:0,note:'icon of the thing that melts or freezes (the answer is a change, never shown)'});}
 ['homes','celebrate','near','helpers','mylife','story'].forEach(id=>sp('pal',id,{subj:/homes|near/.test(id)?'geo':'his',y:0}));

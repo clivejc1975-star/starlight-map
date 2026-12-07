@@ -68,7 +68,7 @@ tag('ti','Time to the minute','Checked: 60 minute marks, hour hand at (h + m/60)
 tag('ti','Roman numeral clocks','Checked: Roman numerals I to XII at 30° steps, hands at true positions incl. hour-hand drift');
 sp('ti','Roman numeral clocks',{cov:0.35,why:"half the questions are 'Which Roman numeral means n?' (symbol recall, no clock needed)"});
 tag('ti','Timetables','Checked: every time is the previous time plus the stated gap; stations in real line order (Norwich, Diss, Stowmarket, Ipswich, Colchester)');
-tag('sh','Right angles','Checked: each choice is drawn at its true angle (90° and the distractors)','ch');
+tag('sh','Right angles','Checked: each choice is drawn at its true angle (90° and the distractors)','ch');tag('sh','Right angles','Checked: the angle and the turn are drawn at their true size');/* audit 7 Dec: scene pictures for the new Year 3 angle questions */
 tag('sh','Parallel or perpendicular','Checked: parallel lines equal direction, perpendicular lines at 90°');
 tag('sh','Perimeter','Checked: rectangle drawn on 1 cm squares at the stated width and height');
 tag('sh','Acute, obtuse and right angles','Checked: angle drawn at its true size');
@@ -93,14 +93,14 @@ const SHN=['equilateral triangle','isosceles triangle','scalene triangle','right
 fair('sh','Kinds of triangle and quadrilateral',Q=>{const n=SHN.includes(Q.ans)?Q.ans:String(Q.big).replace(/^An? /,'');return SHN.includes(n)?F('shape',{name:n}):''});
 fair('sh','Translations',Q=>{const [x,y]=nums(Q.line);return F('grid',{pts:[[x,y,'start']]})});
 fair('sh','Lines of symmetry',Q=>F('shape',{name:String(Q.big).trim()}));
-const REG={'A rhombus that is not a square':'rhombus','A right-angled triangle':'right-angled triangle','An octagon with 8 equal sides and angles':'regular octagon','A shape with 5 equal sides and 5 equal angles':'regular pentagon',
- 'A hexagon with 6 equal sides and angles':'regular hexagon','A kite':'kite','A parallelogram that is not a rectangle':'parallelogram','An equilateral triangle':'equilateral triangle','A trapezium':'trapezium','A scalene triangle':'scalene triangle','A rectangle that is not a square':'rectangle','A square':'square'};
+const REG={'A rhombus that is not a square':'rhombus','A right-angled triangle':'right-angled triangle','A pentagon with every side 4 cm and every angle 108°':'regular pentagon',
+ 'A hexagon with every side 3 cm and every angle 120°':'regular hexagon','A kite with two short sides and two long sides':'kite','A parallelogram that is not a rectangle':'parallelogram','An equilateral triangle':'equilateral triangle','A trapezium':'trapezium','A scalene triangle':'scalene triangle','A rectangle that is not a square':'rectangle','A square':'square'};
 fair('sh','Regular and irregular polygons',Q=>REG[Q.big]?F('shape',{name:REG[Q.big]}):'');
 fair('sh','Shapes from nets',Q=>F('net',{solid:Q.ans}));
 fair('sh','Measure angles in degrees',Q=>F('protractor',{deg:parseInt(Q.ans)}),{replace:true});
 fair('sh','Angles on a line and around a point',Q=>{const v=nums(Q.big);return /360/.test(Q.big)?F('pointAngles',{ab:[v[0],v[1]]}):F('lineAngles',{a:v[0]})});
 fair('sh','Acute, obtuse and reflex',Q=>{const d=nums(Q.big)[0];return F('angle',{deg:d,w:520,h:d>180?370:270})});
-fair('sh','Reflection and translation',Q=>{const [x,y]=nums(Q.line);return F('grid',{four:true,pts:[[x,y,'']],mirror:/x-axis/.test(Q.line)?'x':'y'})});
+/* audit 7 Dec 2026: 'Reflection and translation' (Year 5) now draws its own first-quadrant grid with the mirror line or the triangle, so no axes picture is added here */
 const CW=['arc','radius','sector','centre','chord','circumference','diameter'];
 fair('sh','Parts of a circle',Q=>{const L=Q.line,v=nums(L);
  if(/diameter of \d+/.test(L))return F('circleQ',{parts:[['diameter',v[0]+' cm'],['radius','?','#2563a8']]});
@@ -117,7 +117,7 @@ fair('me','Volume and capacity',Q=>/cubes/.test(Q.line)?F('cubeStack',{lwh:nums(
 sp('me','Volume and capacity',{cov:0.35,why:"half the questions build a box from 1 cm cubes (drawn cube by cube); the other half estimate capacity of everyday things in words"});
 fair('me','Area of triangles and parallelograms',Q=>{const [b,h]=nums(Q.line);return /triangle/i.test(Q.line)?F('area',{type:'tri',b,h,u:'cm'}):F('para2',{b,h,u:'cm'})});
 fair('me','Volume of cuboids',Q=>{const v=nums(Q.line);const u=/\d+ m /.test(Q.line)?'m':'cm';return F('cuboid',{lwh:v.slice(0,3),u})});
-fair('me','Same area, different perimeter',Q=>{const v=nums(Q.line);return F('area',{type:'rect',b:v[2],h:v[1],u:'cm'})});
+fair('me','Same area, different perimeter',Q=>{const v=nums(Q.line);if(v.length>=5)return `<div style="display:flex;gap:16px;justify-content:center;align-items:flex-end;flex-wrap:wrap">${F('area',{type:'rect',b:v[2],h:v[1],u:'cm'})}${F('area',{type:'rect',b:v[4],h:v[3],u:'cm'})}</div>`;return F('area',{type:'rect',b:v[2],h:v[1],u:'cm'})});
 
 /* ---------- Year 4+: negative numbers (number line / thermometer) ---------- */
 fair('pv','Negative numbers',Q=>{if(/colder/.test(Q.line)){const [s]=nums(Q.big);return F('thermo2',{lo:-15,hi:10,v:s,marks:[[s,'now '+s+'°C','#2563a8']]})}return seqLine(Q)},{after:true});

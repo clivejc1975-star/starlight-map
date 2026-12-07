@@ -20,23 +20,23 @@ const W={
  hello:[['bonjour','👋😀'],['au revoir','👋🚪'],['merci','🙏'],['oui','👍'],['non','🙅‍♀️'],['bonne nuit','🛌']],
  num:NUMW.slice(1).map((w,i)=>[w,`<b class="lp-n">${i+1}</b>`]),
  col:COL.map(c=>[c[0],`<i class="lp-sw" style="background:${c[2]}"></i>`]),
- ani:[['le chat','🐱'],['le chien','🐶'],['le lapin','🐰'],['le cheval','🐴'],['le poisson','🐟'],["l'oiseau",'🐦'],['la souris','🐭'],['la licorne','🦄'],['le cochon','🐷'],['la vache','🐮']],
+ ani:[['le chat','🐱'],['le chien','🐶'],['le lapin','🐇'],['le cheval','🐴'],['le poisson','🐟'],["l'oiseau",'🐦'],['la souris','🐭'],['la licorne','🦄'],['le cochon','🐷'],['la vache','🐮']],
  fam:[['maman','👩💗👧'],['papa','👨💗👧'],['mon frère','👧🤝👦'],['ma sœur','👧🤝👧'],['le bébé','👶'],['mamie','👵'],['papi','👴']],
  food:[['une pomme','🍎'],['une banane','🍌'],['une fraise','🍓'],['du pain','🍞'],['du fromage','🧀'],['un gâteau','🎂'],['une glace','🍦'],['du lait','🥛']],
  body:[['la tête','<span class="lp-head">🧒</span>'],['les yeux','👀'],['le nez','👃'],['la bouche','👄'],['les oreilles','👂👂'],['la main','✋'],['le pied','🦶'],['le bras','💪'],['la jambe','🦵']],
  feel:[['contente','😀'],['triste','😢'],['fatiguée','🥱'],['en colère','😠'],['malade','🤒']]};
 const G={};
 Object.keys(W).forEach(t=>{G['w-'+t]=()=>{const[w,p]=pick(W[t]);const o=shuffle([[w,p],...shuffle(W[t].filter(x=>x[0]!==w)).slice(0,3)]);
- return{say:'Listen to Lapin. Which picture is it?',speak:w,html:`<div class="lp-ask"><span class="lp-bun">🐰</span><button class="lp-bub" id="lpRe">🔊 <i>« ${K.esc(w)} »</i></button></div>`,opts:o.map(x=>x[1]),ans:o.findIndex(x=>x[0]===w),why:'This is the one. Listen again.',yes:'Très bien !',frWord:w}}});
+ return{say:t==='num'?'Listen to Lapin. Which number is it?':'Listen to Lapin. Which picture is it?',speak:w,html:`<div class="lp-ask"><span class="lp-bun">🐰</span><button class="lp-bub" id="lpRe">🔊 <i>« ${K.esc(w)} »</i></button></div>`,opts:o.map(x=>x[1]),ans:o.findIndex(x=>x[0]===w),why:'This is the one. Listen again.',yes:'Très bien !',frWord:w}}});
 
 /* ---------- chats: [Lapin's line, picture clue, right reply, wrong replies] ---------- */
 const age=()=>(H.S.age||4);
 const C={
  hello:()=>pick([['Bonjour ! Comment tu t\'appelles ?','',`Je m'appelle ${H.S.childName||'{KID}'}.`,[`J'ai ${NUMW[age()]} ans.`,'Au revoir !']],
   ['Ça va ?','😀','Ça va bien, merci !',['Je m\'appelle Lapin.','Il est rouge.']],['Au revoir !','👋🚪','Au revoir, Lapin !',['Bonjour !','Oui, merci.']],['Tu veux une carotte ?','🥕','Oui, s\'il te plaît !',['Bonne nuit !','Je suis triste.']]]),
- num:()=>{if(Math.random()<.35)return['Tu as quel âge ?','🎂',`J'ai ${NUMW[age()]} ans.`,[`J'ai ${NUMW[age()+2]} ans.`,`Je m'appelle ${H.S.childName||'{KID}'}.`]];
+ num:()=>{if(Math.random()<.35)return['Tu as quel âge ?','🎂',`J'ai ${NUMW[age()]} ans.`,[`J'ai ${NUMW[age()>8?age()-2:age()+2]} ans.`,`Je m'appelle ${H.S.childName||'{KID}'}.`]];
   const n=rnd(2,10),f=pick(['🍎','⭐','🦄','🍓']);const fw={'🍎':'pommes','⭐':'étoiles','🦄':'licornes','🍓':'fraises'}[f];const w=shuffle([1,2,-1,-2].map(d=>n+d).filter(x=>x>=2&&x<=10)).slice(0,2);
-  return['Combien ?',f.repeat(n),`${NUMW[n][0].toUpperCase()+NUMW[n].slice(1)} ${fw}.`,w.map(x=>`${NUMW[x][0].toUpperCase()+NUMW[x].slice(1)} ${fw}.`)]},
+  return[`Combien ${/^[aeiouéè]/.test(fw)?"d'":'de '}${fw} ?`,f.repeat(n),`${NUMW[n][0].toUpperCase()+NUMW[n].slice(1)} ${fw}.`,w.map(x=>`${NUMW[x][0].toUpperCase()+NUMW[x].slice(1)} ${fw}.`)]},
  col:()=>{const items=[['la fraise','🍓',0,'f'],['la banane','🍌',2,'f'],['la grenouille','🐸',3,'f'],['la mer','🌊',1,'f'],['le cochon','🐷',4,'m'],['la feuille','🍃',3,'f'],['le citron','🍋',2,'m'],['la licorne','🦄',8,'f',[4,6]],['le chat','🐈‍⬛',7,'m']];
   const[n,e,ci,g,no]=pick(items);const form=c=>g==='f'?c[1]:c[0];const pro=g==='f'?'Elle':'Il';const wrong=shuffle(COL.filter((c,i)=>i!==ci&&!(no||[]).includes(i))).slice(0,2);/* audit: the unicorn's mane is pink and purple, so those can't be 'wrong' */
   return[`De quelle couleur est ${n} ?`,e,`${pro} est ${form(COL[ci])}.`,wrong.map(c=>`${pro} est ${form(c)}.`)]},
@@ -45,7 +45,7 @@ const C={
  fam:()=>{const[w,e]=pick(W.fam);const s=x=>`C'est ${x}.`;return['Qui est-ce ?',e,s(w),shuffle(W.fam.filter(x=>x[0]!==w)).slice(0,2).map(x=>s(x[0]))]},
  food:()=>{const[w,e]=pick(W.food);const s=x=>`Je voudrais ${x.replace(/^du /,'du ')}, s'il te plaît.`;return['Qu\'est-ce que tu veux ?','💭'+e,s(w),shuffle(W.food.filter(x=>x[0]!==w)).slice(0,2).map(x=>s(x[0]))]},
  body:()=>{const map={'la tête':'à la tête','les yeux':'aux yeux','le nez':'au nez','la bouche':'à la bouche','les oreilles':'aux oreilles','la main':'à la main','le pied':'au pied','le bras':'au bras','la jambe':'à la jambe'};
-  const[w,e]=pick(W.body);const s=x=>`J'ai mal ${map[x]}.`;return['Docteur Lapin : Où as-tu mal ?',e+'🩹',s(w),shuffle(W.body.filter(x=>x[0]!==w)).slice(0,2).map(x=>s(x[0]))]},
+  const[w,e]=pick(W.body);const s=x=>`J'ai mal ${map[x]}.`;return['Où as-tu mal ?',e+'🩹',s(w),shuffle(W.body.filter(x=>x[0]!==w)).slice(0,2).map(x=>s(x[0]))]},
  feel:()=>{const[w,e]=pick(W.feel);const s=x=>`Je suis ${x}.`;return['Comment ça va ?',e,s(w),shuffle(W.feel.filter(x=>x[0]!==w)).slice(0,2).map(x=>s(x[0]))]}};
 Object.keys(C).forEach(t=>{G['c-'+t]=()=>{const[q,clue,right,wrong]=C[t]();const o=shuffle([right,...wrong]);
  return{say:'Lapin asks you something. Which is the right answer?',speak:q,html:`<div class="lp-ask"><span class="lp-bun">🐰</span><button class="lp-bub" id="lpRe">🔊 <i>« ${K.esc(q)} »</i></button>${clue?`<span class="lp-clue">${clue}</span>`:''}</div>`,
@@ -75,10 +75,10 @@ function sayIt(box,line,next){const can=!!(navigator.mediaDevices&&navigator.med
    then write a word: see the picture, build the French word from letter tiles. */
 const RW_POOL=['hello','num','col','ani'].flatMap(t=>W[t].map(x=>[x[0],x[1],t]));
 G['r-words']=()=>{const[w,p,t]=pick(RW_POOL);const o=shuffle([[w,p],...shuffle(W[t].filter(x=>x[0]!==w)).slice(0,3)]);
- return{say:'Read the French word. Which picture is it?',html:`<div class="lp-ask"><span class="lp-bun">🐰</span><span class="lp-bub lp-read">${K.esc(w)}</span></div>`,opts:o.map(x=>x[1]),ans:o.findIndex(x=>x[0]===w),why:`It says ${w}.`,yes:'Très bien !',key:'r'+w}};
-const SPELL=[['bonjour','👋😀',''],['merci','🙏',''],['oui','👍',''],['non','🙅‍♀️',''],['deux','<b class="lp-n">2</b>',''],['trois','<b class="lp-n">3</b>',''],['quatre','<b class="lp-n">4</b>',''],['cinq','<b class="lp-n">5</b>',''],['six','<b class="lp-n">6</b>',''],['sept','<b class="lp-n">7</b>',''],['huit','<b class="lp-n">8</b>',''],['dix','<b class="lp-n">10</b>',''],['rouge','<i class="lp-sw" style="background:#ff4d5e"></i>',''],['bleu','<i class="lp-sw" style="background:#3b8cff"></i>',''],['jaune','<i class="lp-sw" style="background:#ffd43b"></i>',''],['vert','<i class="lp-sw" style="background:#40c057"></i>',''],['noir','<i class="lp-sw" style="background:#222"></i>',''],['chat','🐱','le'],['chien','🐶','le'],['lapin','🐰','le'],['cheval','🐴','le'],['poisson','🐟','le'],['vache','🐮','la'],['cochon','🐷','le'],['souris','🐭','la']];
+ return{say:t==='num'?'Read the French word. Which number is it?':'Read the French word. Which picture is it?',html:`<div class="lp-ask"><span class="lp-bun">🐰</span><span class="lp-bub lp-read">${K.esc(w)}</span></div>`,opts:o.map(x=>x[1]),ans:o.findIndex(x=>x[0]===w),why:'This is the one. Read it again slowly, sound by sound.',yes:'Très bien !',key:'r'+w}};
+const SPELL=[['bonjour','👋😀',''],['merci','🙏',''],['oui','👍',''],['non','🙅‍♀️',''],['deux','<b class="lp-n">2</b>',''],['trois','<b class="lp-n">3</b>',''],['quatre','<b class="lp-n">4</b>',''],['cinq','<b class="lp-n">5</b>',''],['six','<b class="lp-n">6</b>',''],['sept','<b class="lp-n">7</b>',''],['huit','<b class="lp-n">8</b>',''],['dix','<b class="lp-n">10</b>',''],['rouge','<i class="lp-sw" style="background:#ff4d5e"></i>',''],['bleu','<i class="lp-sw" style="background:#3b8cff"></i>',''],['jaune','<i class="lp-sw" style="background:#ffd43b"></i>',''],['vert','<i class="lp-sw" style="background:#40c057"></i>',''],['noir','<i class="lp-sw" style="background:#222"></i>',''],['chat','🐱','le'],['chien','🐶','le'],['lapin','🐇','le'],['cheval','🐴','le'],['poisson','🐟','le'],['vache','🐮','la'],['cochon','🐷','le'],['souris','🐭','la']];
 G['e-words']=()=>{const[w,p,art]=pick(SPELL);const ls=[...w],extra=shuffle([...'aeioustrnlcp'].filter(c=>!w.includes(c))).slice(0,2);
- return{say:`Write it in French! ${art?'Build the word after '+art+'.':'Build the word.'}`,speak:(art?art+' ':'')+w,html:`<div class="lp-ask"><span style="font-size:90px;line-height:1">${p}</span><button class="lp-bub" id="lpRe">🔊 <i>${art?art+' …':'…'}</i></button></div>`,key:'e'+w,why:`It is spelled ${ls.join(' ')}.`,
+ return{say:`Write it in French! ${art?'Build the word after '+art+'.':'Build the word.'}`,speak:(art?art+' ':'')+w,html:`<div class="lp-ask"><span style="font-size:90px;line-height:1">${p}</span><button class="lp-bub" id="lpRe">🔊 <i>${art?art+' …':'…'}</i></button></div>`,key:'e'+w,why:`It is spelled ${ls.join(', ')}.`,
   mount:(box,answer)=>{let pos=0,first=true;const tiles=shuffle(ls.concat(extra));window.__ans=-1;
    box.innerHTML=`<div class="lp-spell">${art?`<span class="lp-art">${art}</span>`:''}${ls.map((_,i)=>`<span class="lp-slot" id="lps${i}"></span>`).join('')}</div><div class="lp-tiles">${tiles.map((c,i)=>`<button class="lk-opt word lp-tile" data-i="${i}">${c}</button>`).join('')}</div>`;
    const setAns=()=>{const bs=K.$$('.lp-tile',box);window.__tile=bs.findIndex(b=>!b.disabled&&tiles[+b.dataset.i]===ls[pos]);window.__next=()=>{const t=K.$$('.lp-tile',box)[window.__tile];t&&t.click()}};setAns();

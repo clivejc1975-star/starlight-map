@@ -261,6 +261,8 @@ body[data-v=wplay] #sky .moon{display:none}
 .rscene .rb{position:absolute;left:40px;bottom:14px;font-size:120px;line-height:1}
 .rscene .ra{position:absolute;font-size:74px;line-height:1}
 .rscene.on .ra{left:62px;top:-6px}.rscene.in .ra{left:70px;bottom:30px;font-size:62px}
+.rscene.over .rb{left:24px;font-size:96px}.rscene.over .ra{left:122px;top:4px;font-size:58px}
+.rscene.under .rb{left:70px;top:22px;bottom:auto;font-size:66px}.rscene.under .ra{left:34px;bottom:4px;font-size:92px}
 .rtext{margin:0;color:#2a2160;font:800 54px/1.35 'Baloo 2',Fredoka;text-align:left}
 .rw{font:inherit;color:inherit;padding:0 6px;border-radius:12px}.rw.tk{color:#d81b78;text-decoration:underline wavy #ff5fa2 3px;text-underline-offset:10px}
 .rw.now{background:#ffe48a;box-shadow:0 0 0 4px #ffb547}
