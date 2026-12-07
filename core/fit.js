@@ -4,12 +4,20 @@
 (function(){
  const app=document.getElementById('app');let raf=0,cur=1;
  const isQ=()=>!!app.querySelector('#choices,#lkO,#pzO')&&!app.querySelector('canvas');
- function fit(){raf=0;
-  if(!isQ()){if(cur!==1){cur=1;app.style.transform='';app.style.marginBottom=''}return}
-  const top=app.getBoundingClientRect().top+window.scrollY;let bottom=0;
+ // 6 Dec: when a question has a picture and does not fit, shrink the picture first (down to 45% of its size, never below
+ // 64px), and only then scale the whole screen. Before this, long answers + a chart hit the 0.6 scale floor and fell off.
+ function measure(){const top=app.getBoundingClientRect().top+window.scrollY;let bottom=0;
   for(const e of app.querySelectorAll('*')){const r=e.getBoundingClientRect();if(!r.height||getComputedStyle(e).position==='fixed')continue;
    bottom=Math.max(bottom,top+(r.bottom+window.scrollY-top)/cur)}
-  const need=bottom-top+12,room=window.innerHeight-top;
+  return {need:bottom-top+12,room:window.innerHeight-top}}
+ function fit(){raf=0;
+  if(!isQ()){if(cur!==1){cur=1;app.style.transform='';app.style.marginBottom=''}return}
+  const pics=[...app.querySelectorAll('.pic svg,.pic-img img')];
+  for(const e of pics)if(e.dataset.fitmh){e.style.maxHeight='';delete e.dataset.fitmh}
+  let {need,room}=measure();
+  if(need>room&&pics.length){const hs=pics.map(e=>e.getBoundingClientRect().height/cur),mins=hs.map(h=>Math.min(h,Math.max(64,h*.45)));
+   const spare=hs.reduce((a,h,i)=>a+h-mins[i],0),cut=Math.min(spare,need-room);
+   if(cut>1){pics.forEach((e,i)=>{if(hs[i]>mins[i]){e.style.maxHeight=(hs[i]-cut*(hs[i]-mins[i])/spare).toFixed(0)+'px';e.dataset.fitmh=1}});({need,room}=measure())}}
   const s=need>room?Math.max(.6,room/need):1;
   if(Math.abs(s-cur)<.01)return;cur=s;
   app.style.transformOrigin='50% 0';app.style.transform=s<1?`scale(${s.toFixed(3)})`:'';
