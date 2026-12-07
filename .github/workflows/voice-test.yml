@@ -1,0 +1,16 @@
+name: voice-test
+on:
+  push:
+    branches: [claude/project-thread-5s3f9f]
+    paths: ['.github/workflows/voice-test.yml']
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: nproc; free -g; python3 --version
+      - run: curl -sL -o m.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin && ls -la
+      - run: echo hi > hello.txt && gh release create voice-test-1 hello.txt -R ${{ github.repository }} --target ${{ github.sha }} --prerelease -n test
+        env:
+          GH_TOKEN: ${{ github.token }}
