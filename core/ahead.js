@@ -98,7 +98,7 @@ function aheadHTML(){const sy=schoolYear(),[t0,t1]=target(),subs=subjects();
  ${subs.map(s=>{const v=verdict(s);return `<div class="lad"><div class="hd"><b>${s.n}</b><span class="verdict ${v[0]}">${v[1]}</span></div>${trackHTML(s)}<p>${subjText(s)}</p>${SNOTE[s.id]?`<p class="gap">${SNOTE[s.id]}</p>`:''}</div>`}).join('')}
  <p class="note">Years follow the England National Curriculum (2014) and the Department for Education's ready-to-progress guidance. A new national curriculum is due from September 2028, and the year labels will need checking against it then. The page only rates what the app teaches.</p>`}
 const SNOTE={add:'',sub:'',mul:'Times tables follow the curriculum order: 2, 10 and 5 (Year 2), then 4, 8 and 3 (Year 3), then 6, 9, 11, 12 and 7 (Year 4). Each table opens only when her adding is ready for it.',
- read:'Reading levels come from the reading land. Year 2 fluency is still thin: five Year 2 storybooks so far.',wri:'Handwriting here. Spelling, sentences and punctuation are taught in Bee Garden.'};
+ read:'Reading levels come from the reading land. Fluency is measured by the read-aloud check on the grown-ups page, because the app cannot hear her read.',wri:'Handwriting here. Spelling, sentences and punctuation are taught in Bee Garden.'};
 window.__AH={LADS:()=>LADS,startLevel:(...a)=>startLevel(...a),go:(...a)=>go(...a),S:()=>S,ST:(...a)=>ST(...a),passed:(...a)=>passed(...a),subjects:()=>subjects(),schoolYear:()=>schoolYear(),adventure:()=>adventure(),save:()=>save()};
 
 /* ---------- Curriculum map for the parent dashboard ----------
@@ -174,7 +174,7 @@ const CURR=[
  {id:'ph',n:'Phonics and word reading',src:()=>{const r=readUnits();return r?r.filter(u=>u.strand?u.strand==='word':!/story|sentence/i.test(u.name)).concat(LADS['f-rw']?fairUnits('rw'):[]):null},y:[
   [['Phonics phases 2 to 4',T],['Tricky words',T],['Read simple sentences',T]],
   [['Phase 5 phonics',T],['Magic e',T],['Phonics screening check (real and alien words)',T]],
-  [['Year 2 common exception words',T],['Read fluently (timed reading, no read-aloud check)',T],['Suffixes',T]],
+  [['Year 2 common exception words',T],['Read fluently (read-aloud check with a grown-up, re-reading each book three times)',T],['Suffixes',T]],
   [['Year 3 and 4 exception words',T],['Some prefixes and suffixes (un-, re-, -y, -ful, -er)',T],['Year 3 and 4 prefixes and suffixes with their meanings (dis-, mis-, in-, im-, il-, ir-, re-, sub-, super-, anti-, auto-, inter-, -ly, -ous, -cian, -ation)',T]],[['Read longer words',F]],[['Root words',F]],[['Fluent reading',F]]]},
  {id:'rc',n:'Reading for meaning',src:()=>{const r=readUnits();return r?r.filter(u=>u.strand?u.strand==='meaning':/story|sentence/i.test(u.name)).concat(LADS['f-po']?fairUnits('po'):[]):null},y:[
   [['Talk about stories',T],['Rhymes (Poetry Corner)',T]],[['Answer questions about a story',T],['Predict what happens',T],['Learn poems by heart',T]],
