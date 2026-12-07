@@ -247,7 +247,7 @@ reg('orc','size',{intro:['In each family, the instruments are different sizes.',
  walk:Q=>{const low=/lowest/.test(Q.say);return[b(`We want the ${low?'lowest':'highest'} notes.`),b(low?'Big instruments play low. Find the biggest one.':'Small instruments play high. Find the smallest one.'),fin(Q)]},
  why:mcs([['Why does a double bass play low notes?','It is very big',['It is very small','It is shiny'],'Big instruments have long strings or tubes, which make low notes.']])});
 
-/* =================== DR WILLOW'S CLINIC =================== */
+/* =================== DR {KID}'S CLINIC =================== */
 const WHERE={head:'at the very top',eyes:'on the face, for seeing',ears:'on each side of the head',nose:'in the middle of the face',mouth:'under the nose',neck:'between the head and the body',shoulders:'at the top of the arms',tummy:'in the middle of the body',arms:'on each side of the body',elbow:'where the arm bends',hands:'at the end of the arms',knees:'where the legs bend',legs:'under the body',feet:'at the very bottom'};
 reg('clinic','body',{intro:['Doctors need to know the parts of the body.',b('Point to them on you! Head, shoulders, knees and toes.',big('🙆 🦵 🦶')),tap('Where are your knees?','',['where your legs bend','on your face'],0,'Bend your leg. Where does it bend?')],
  walk:Q=>{const p=m1(/Tap the (.+?)\./,Q.say);return[b(`Where ${/s$|feet/.test(p)?'are':'is'} your own ${p}? Point to ${/s$|feet/.test(p)?'them':'it'} on you first!`),b(WHERE[p]?`The ${p}: ${WHERE[p]}. Find the same place on your patient.`:'Find the same place on your patient.'),rv(`${strip(Q.why)} Tap the ${p}!`)]},

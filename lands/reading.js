@@ -3,10 +3,9 @@
    RP note: words where Received Pronunciation uses the long "ah" (bath, grass, path, fast, mask, glass) are left out on purpose,
    because blending a short a would teach the northern vowel. */
 const GRAPH=['igh','air','ear','nk','ph','sh','ch','th','ng','ck','qu','ll','ss','ff','zz','ai','ee','oa','oo','ar','or','ur','ow','oi','er','ay','ou','ie','ea','oy','ir','ue','aw','ew','wh'];
-const PH0={a:'a',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'o',p:'puh',r:'rrr',s:'sss',t:'tuh',u:'uh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz',
- ck:'kuh',ll:'lll',ss:'sss',ff:'fff',zz:'zzz',qu:'kwuh',sh:'shhh',ch:'chuh',th:'thhh',ng:'ng',ai:'ay',ee:'ee',igh:'eye',oa:'oh',oo:'oo',ar:'ar',or:'or',ur:'er',ow:'ow',oi:'oy',er:'er',air:'air',ear:'ear',nk:'nk',ph:'fff',dge:'juh',kn:'nnn',wr:'rrr',mb:'mmm',tch:'chuh',ey:'ee',a_e:'ay',e_e:'ee',i_e:'eye',o_e:'oh',u_e:'yoo',_e:'',
- ay:'ay',ou:'ow',ie:'eye',ea:'ee',oy:'oy',ir:'er',ue:'oo',aw:'or',ew:'oo',wh:'wuh'};
-const phText=g=>(S.rea.ph&&S.rea.ph[g])||PH0[g]||g;
+const PH0=PHA.G; /* grapheme -> sound id; the sounds themselves are recordings (core/phonics.js) */
+/* every sound plays from a real recording (core/phonics.js); PH0 above is only the list of graphemes the land knows */
+const phText=g=>PHA.g(g);
 function gsplitE(w){const g=gsplit(w),n=g.length;if(n>=3&&g[n-1]==='e'&&'aeiou'.includes(g[n-3])){g[n-3]+='_e';g[n-1]='_e'}return g}
 function gsplit(w){w=w.toLowerCase();const out=[];let i=0;while(i<w.length){const g=GRAPH.find(x=>w.startsWith(x,i))||w[i];out.push(g);i+=g.length}return out}
 const EMO={cat:'🐱',hat:'🎩',bat:'🦇',rat:'🐀',cap:'🧢',map:'🗺️',van:'🚐',pan:'🍳',hen:'🐔',pen:'🖊️',ten:'🔟',net:'🥅',bed:'🛏️',web:'🕸️',leg:'🦵',pig:'🐷',pin:'📌',bin:'🗑️',lip:'👄',zip:'🤐',six:'6️⃣',fox:'🦊',box:'📦',dog:'🐶',pot:'🍲',log:'🪵',sun:'☀️',nut:'🥜',cup:'☕',bus:'🚌',bug:'🐛',egg:'🥚',
@@ -82,7 +81,7 @@ const rStoryOpen=b=>S.unlockAll||(rWordsDone(STORY[b].after)&&(STORY[b].prev==nu
 const rLabel=(s,i)=>{const it=RSTG[s].items[i];return it.w||it.s};
 const clean=w=>w.toLowerCase().replace(/[^a-z']/g,'');
 const isTricky=w=>TRICKY.includes(clean(w));
-async function sayWordSounds(w,whole){const c=clean(w);if(!c)return;if(whole||isTricky(c)||c==='pip\'s')return say(c);for(const g of gsplit(c)){await say(phText(g));await wait(120)}}
+async function sayWordSounds(w,whole){const c=clean(w);if(!c)return;if(whole||isTricky(c)||c==='pip\'s')return say(c);for(const x of PHA.word(c)){if(!x.ids)continue;await say(PHA.mk(x.ids));await wait(120)}}
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function rLand(){setGround('rea');
@@ -110,7 +109,7 @@ async function rDone(first,line){const tok=R;rRec(first);if(first){S.stars++;R.g
 function rWrong(b){b.classList.add('no');b.disabled=true;boop();R.first=false}
 
 /* A: sound stepping stones */
-function rWord(it){const ch=it.c?it.c.map(z=>z.split('=')):null;const gs=ch?ch.map(z=>z[0]):RSTG[R.s].split?gsplitE(it.w):gsplit(it.w);R.say=i=>ch?(ch[i].length>1?ch[i][1]:(PH0[ch[i][0]]!==undefined?phText(ch[i][0]):ch[i][0])):(gs[i]==='_e'?'':phText(gs[i]));R.gs=gs;R.tapped=new Set();window.__ans=it.w;window.__gs=gs.length;
+function rWord(it){const ch=it.c?it.c.map(z=>z.split('=')):null;const gs=ch?ch.map(z=>z[0]):RSTG[R.s].split?gsplitE(it.w):gsplit(it.w);const SS=PHA.stage(it,gs);R.say=i=>SS[i];R.gs=gs;R.tapped=new Set();window.__ans=it.w;window.__gs=gs.length;
  $('#scene').innerHTML=`<div class="stones" id="stones">${gs.map((g,i)=>(()=>{const d=g==='_e'?'e':g.replace(/_e$/,'');return `<button class="stone${g.includes('_')?' sd':''}${d.length>2?' wide':''}" data-i="${i}" aria-label="Sound ${i+1}"><span>${d}</span><i class="dot"></i></button>`})()).join('')}<span class="hopu" id="hopu">${spr('uni')}</span></div><div class="sweep" id="sweep"></div>`;
  rLine('Tap each stone to hear its sound.');
  $('#stones').querySelectorAll('.stone').forEach(b=>b.onclick=()=>{if(R.lock)return;const i=+b.dataset.i;b.classList.add('lit');R.tapped.add(i);
@@ -166,10 +165,8 @@ function rStoryDone(){const r=R,s=r.s,id='rs-'+s;let sticker=null;S.rea.st[s]=1;
  celebrate(sticker?'Storybook sticker!':'The end!',`The end! You read ${STORY[s].t}! ${sticker?'Here is a sticker for your book.':''}`,sticker,r.got,()=>go('world','rea'))}
 
 /* grown-ups: sound check */
-function rSoundsHTML(){const used=[...new Set(RSTG.filter(g=>g.kind==='word').flatMap(g=>g.items.flatMap(it=>gsplit(it.w))))];const order=Object.keys(PH0).filter(g=>used.includes(g)||g.length===1);
- return `<div class="rsnd">${order.map(g=>`<span><button data-g="${g}">${g}</button><input data-g="${g}" value="${escH(phText(g))}" aria-label="How to say ${g}"></span>`).join('')}</div>`}
-function rBindSounds(){app.querySelectorAll('.rsnd button').forEach(b=>b.onclick=()=>say(phText(b.dataset.g)));
- app.querySelectorAll('.rsnd input').forEach(x=>x.onchange=()=>{const v=x.value.trim();S.rea.ph=S.rea.ph||{};if(!v||v===PH0[x.dataset.g])delete S.rea.ph[x.dataset.g];else S.rea.ph[x.dataset.g]=v;save();say(phText(x.dataset.g))})}
+function rSoundsHTML(){return `<div class="rsnd">${PHA.IDS.map(id=>`<span><button data-ph="${id}" aria-label="Play the sound ${escH(PHA.NAME[id])}">${escH(PHA.NAME[id])}</button></span>`).join('')}</div>${PHA.creditsHTML()}`}
+function rBindSounds(){app.querySelectorAll('.rsnd button').forEach(b=>b.onclick=()=>say(PHA.mk(b.dataset.ph)))}
 function rCheckWords(){const bad=[];const ok=w=>{const c=clean(w);if(!c||isTricky(c)||c==="pip's")return true;return gsplit(c).every(g=>PH0[g])};
  STORY.filter(b=>!b.whole).forEach(b=>b.p.forEach(p=>p[0].split(/\s+/).forEach(w=>{if(!ok(w))bad.push(w)})));RSTG.forEach(g=>{if(g.kind==='sent'&&!g.whole)g.items.forEach(it=>it.s.split(/\s+/).forEach(w=>{if(!ok(w))bad.push(w)}));if(g.kind==='word')g.items.forEach(it=>{[it.w,...it.d].forEach(w=>{if(!EMO[w])bad.push('no picture: '+w)});if(!it.c&&!(g.split?gsplitE:gsplit)(it.w).every(x=>x in PH0))bad.push('no sound: '+it.w);if(new Set([it.w,...it.d].map(w=>EMO[w])).size<3)bad.push('same picture: '+it.w)});if(g.kind==='sent')g.items.forEach(it=>{if(!EMO[it.a]||!EMO[it.b])bad.push('no picture: '+it.s)})});return bad}
 window.__RWPM=()=>{const a=[...(S.rea.wpm||[])].sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};

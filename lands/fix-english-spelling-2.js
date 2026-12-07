@@ -226,10 +226,10 @@ FIX(K('Year 3 and 4 words: occasionally to women'),Y34L('o[cc]a[s]ion','There is
   television:['televise','The root word is televise. The end says zhun. Which spelling says zhun?','televise becomes television: sion says zhun.'],
   division:['divide','The root word is divide. The end says zhun. Which spelling says zhun?','divide becomes division: sion says zhun.'],
   permission:['permit','The root word is permit. It ends in mit. Which shun ending goes with mit?','permit becomes permission: after mit, the ending is ssion.'],
-  treasure:['','Listen to the end: zhuh. Which ending says zhuh?','The zhuh sound at the end is spelt sure: treasure.'],
-  measure:['','Listen to the end: zhuh. Which ending says zhuh?','The zhuh sound at the end is spelt sure: measure.'],
-  adventure:['','Listen to the end: chuh. Which ending says chuh?','The chuh sound at the end is spelt ture: adventure.'],
-  picture:['','Listen to the end: chuh. Which ending says chuh?','The chuh sound at the end is spelt ture: picture.']};
+  treasure:['','Listen to the end: the zhuh sound. Which ending says zhuh?','The zhuh sound at the end is spelt sure: treasure.'],
+  measure:['','Listen to the end: the zhuh sound. Which ending says zhuh?','The zhuh sound at the end is spelt sure: measure.'],
+  adventure:['','Listen to the end: the chuh sound. Which ending says chuh?','The chuh sound at the end is spelt ture: adventure.'],
+  picture:['','Listen to the end: the chuh sound. Which ending says chuh?','The chuh sound at the end is spelt ture: picture.']};
  const MIS={famous:'famus',nervous:'nervus',dangerous:'dangerus',enormous:'enormus'};
  const walk=it=>{const a=A(it),d=END[a]||['','Find the root word, then listen to the end. Which ending makes that sound?',`So it is ${a}.`];
   return[b('Find the root word, if there is one, and listen to the end of the word.',null,{say:`Find the root word, if there is one, and listen to the end of the word: ${a}.`}),b(d[1]),

@@ -30,10 +30,10 @@ const dots=n=>V.emo('🔵',n,{size:34});
 /* graphemes (nk is NOT one grapheme: n says ng before k, then k; NC Year 1 "/ŋ/ spelt n before k") */
 const SG=['tch','dge','igh','air','ear','sh','ch','th','ng','ck','ph','wh','qu','kn','gn','wr','ll','ss','ff','zz','ai','ay','ee','ea','oa','oo','ar','or','ur','er','ir','ow','ou','oi','oy','ie','ue','ew','aw','ey'];
 const NOMAGIC=['have','give','live','love','glove','come','some','one','done','gone','there','here','where','were','are','sure','none','once'];
-const SOV={walk:['w','or','k'],talk:['t','or','k'],chalk:['ch','or','k'],know:['kn','oa'],love:['l','u','v'],glove:['g','l','u','v'],live:['l','i','v'],give:['g','i','v'],these:['th','e_e','z'],new:['n','yoo'],dance:['d','ar','n','s']};
-const sounds=w=>{w=w.toLowerCase();if(SOV[w])return SOV[w].slice();const out=[];let i=0;while(i<w.length){const g=SG.find(x=>w.startsWith(x,i))||w[i];out.push(g);i+=g.length}
+const SOV={walk:['w','or','k'],talk:['t','or','k'],chalk:['ch','or','k'],know:['kn','oa'],love:['l','u','v'],glove:['g','l','u','v'],live:['l','i','v'],give:['g','i','v'],these:['th','e_e','z'],new:['n','yoo'],dance:['d','ar','n','s'],change:['ch','ai','n','j'],range:['r','ai','n','j'],strange:['s','t','r','ai','n','j'],sponge:['s','p','u','n','j']};
+const sounds=w=>{w=w.toLowerCase();if(SOV[w])return SOV[w].slice();const out=[];let i=0;while(i<w.length){const g=(w.slice(i)==='nge'?'n':0)||SG.find(x=>w.startsWith(x,i))||w[i];out.push(g);i+=g.length}
  if(out.length>=2&&out[out.length-1]==='e'&&(!NOMAGIC.includes(w)||/ve$/.test(w))&&(out.length>=3||/[cg]e$/.test(w))){out.pop();const n=out.length-1;if(out[n]==='g')out[n]='j';else if(out[n]==='c')out[n]='s';
-  const v=out.length-2;if(!NOMAGIC.includes(w)&&/^[aeiou]$/.test(out[v]||'')&&!/[aeiou]/.test(out[v+1]))out[v]+='_e'}
+  const v=out.length-2;if(!NOMAGIC.includes(w)&&/^[aeiou]$/.test(out[v]||'')&&(out[v+1]||'').length===1&&!/[aeiou]/.test(out[v+1]))out[v]+='_e'}
  out.forEach((g,k)=>{const pw=out[k-1],nx=out[k+1]||'';
   if(g==='c'&&/^[eiy]/.test(nx))out[k]='s';
   else if(g==='n'&&nx==='k')out[k]='ng';
@@ -45,20 +45,18 @@ const sounds=w=>{w=w.toLowerCase();if(SOV[w])return SOV[w].slice();const out=[];
 /* phonemes for counting: x is k + s, qu is k + w */
 const phon=w=>sounds(w).flatMap(g=>g==='x'?['k','s']:g==='qu'?['k','w']:[g]);
 /* how a UK voice should say each sound: short vowels with a key word, so a lone "a" is not read as "ay" or "uh" */
-const PHS={a:'a like in cat',e:'e like in egg',i:'i like in ink',o:'o like in on',u:'u like in up',b:'buh',c:'kuh',d:'duh',f:'fff',g:'guh',h:'huh',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',p:'puh',r:'rrr',s:'sss',t:'tuh',v:'vvv',w:'wuh',y:'yuh',z:'zzz',x:'ks',
- ck:'kuh',ll:'lll',ss:'sss',ff:'fff',zz:'zzz',qu:'kwuh',sh:'shhh',ch:'chuh',th:'thhh',ng:'ng',ai:'ay',ee:'ee',igh:'eye',oa:'oh',oo:'oo',ar:'ah',or:'or',ur:'er',ow:'ow',oi:'oy',er:'er',air:'air',ear:'ear',ph:'fff',dge:'juh',kn:'nnn',gn:'nnn',wr:'rrr',tch:'chuh',ey:'ee',
- a_e:'ay',e_e:'ee',i_e:'eye',o_e:'oh',u_e:'yoo',ay:'ay',ou:'ow',ie:'eye',ea:'ee',oy:'oy',ir:'er',ue:'oo',aw:'or',ew:'oo',wh:'wuh',yoo:'yoo'};
-const PS=g=>PHS[g]||g;
+/* each sound plays from its recording (core/phonics.js), so a lone a or b is never left to the voice */
+const PS=g=>PHA.g(g);
 /* beats (syllables) for longer words, and how the voice should say each beat */
 const SYL={};`kitch-en kit-ten fam-i-ly fun-ny hap-py par-ty sun-ny ver-y pup-py Mon-day Tues-day Wed-nes-day Thurs-day Fri-day Sat-ur-day Sun-day cit-y fan-cy pen-cil wan-der to-wards oth-er moth-er broth-er smoth-er noth-ing don-key mon-key hon-ey chim-ney val-ley al-ways tel-e-vi-sion trea-sure plea-sure u-su-al ta-ble ap-ple lit-tle cam-el tun-nel met-al ped-al fos-sil bot-tle puz-zle trav-el mid-dle tick-le shov-el bar-rel wal-let wor-ship to-day in-to peo-ple`.split(/\s+/).forEach(s=>SYL[s.replace(/-/g,'')]=s.split('-'));
-const SYS={mother:['muh','ther'],other:['uh','ther'],brother:['bruh','ther'],smother:['smuh','ther'],nothing:['nuh','thing'],monkey:['mung','kee'],donkey:['dong','kee'],honey:['huh','nee'],chimney:['chim','nee'],valley:['val','ee'],always:['orl','ways'],
- treasure:['treh','zhuh'],pleasure:['pleh','zhuh'],usual:['yoo','zhoo','ul'],television:['tel','eh','vi','zhun'],table:['tay','bul'],apple:['ap','ul'],little:['lit','ul'],camel:['cam','ul'],tunnel:['tun','ul'],metal:['met','ul'],pedal:['ped','ul'],fossil:['foss','ul'],bottle:['bot','ul'],puzzle:['puz','ul'],travel:['trav','ul'],
- middle:['mid','ul'],tickle:['tick','ul'],shovel:['shuv','ul'],barrel:['ba','rul'],pencil:['pen','sul'],city:['sit','ee'],fancy:['fan','see'],wander:['won','der'],towards:['tuh','wordz'],wallet:['wol','it'],worship:['wur','ship'],
+const SYS={mother:['⟦m+u⟧','ther'],other:['⟦u⟧','ther'],brother:['⟦b+r+u⟧','ther'],smother:['⟦s+m+u⟧','ther'],nothing:['⟦n+u⟧','thing'],monkey:['mung','kee'],donkey:['dong','kee'],honey:['⟦h+u⟧','nee'],chimney:['chim','nee'],valley:['val','ee'],always:['orl','ways'],
+ treasure:['treh','⟦zh+er⟧'],pleasure:['pleh','⟦zh+er⟧'],usual:['yoo','zhoo','ul'],television:['tel','eh','vi','zhun'],table:['tay','bul'],apple:['ap','ul'],little:['lit','ul'],camel:['cam','ul'],tunnel:['tun','ul'],metal:['met','ul'],pedal:['ped','ul'],fossil:['foss','ul'],bottle:['bot','ul'],puzzle:['puz','ul'],travel:['trav','ul'],
+ middle:['mid','ul'],tickle:['tick','ul'],shovel:['shuv','ul'],barrel:['ba','rul'],pencil:['pen','sul'],city:['sit','ee'],fancy:['fan','see'],wander:['won','der'],towards:['⟦t+er⟧','wordz'],wallet:['wol','it'],worship:['wur','ship'],
  Monday:['Mun','day'],Tuesday:['Tyooz','day'],Wednesday:['Wed','nez','day'],Thursday:['Thurz','day'],Friday:['Fry','day'],Saturday:['Sat','ur','day'],Sunday:['Sun','day'],
- kitchen:['kitch','en'],kitten:['kit','en'],very:['veh','ree'],party:['par','tee'],happy:['hap','ee'],funny:['fun','ee'],sunny:['sun','ee'],family:['fam','i','lee'],puppy:['pup','ee'],today:['tuh','day'],people:['pee','pul'],into:['in','too']};
+ kitchen:['kitch','en'],kitten:['kit','en'],very:['veh','ree'],party:['par','tee'],happy:['hap','ee'],funny:['fun','ee'],sunny:['sun','ee'],family:['fam','i','lee'],puppy:['pup','ee'],today:['⟦t+er⟧','day'],people:['pee','pul'],into:['in','too']};
 /* first beat: count the sounds, or clap the beats */
 const countBeat=w=>{const sy=SYL[w];if(sy&&sy.length>1){const s=SYS[w]||sy;return b(`Say it slowly and clap the beats: ${sy.length} claps.`,claps(sy.length),{say:`Say it slowly and clap: ${s.join(', ')}. ${sy.length} claps.`})}
- const p=phon(w);return b(`Say it slowly. Count the sounds: ${p.length}.`,dots(p.length),{say:`Say it slowly: ${p.map(PS).join(', ')}. ${p.length} sounds.`})};
+ const p=phon(w);return b(`Say it slowly. Count the sounds: ${p.length}.`,dots(p.length),{say:`Say it slowly: ${PHA.from(w,sounds(w)).filter(Boolean).join(', ')}. ${p.length} sounds.`})};
 
 /* ---------- the build-spelling walk ----------
    o = {m: marks for the reveal, first: beat that replaces the count, pre: [beats], taps: [{q, qs, opts:[right,...wrong], m, show, no}], why, whySay} */
@@ -81,13 +79,13 @@ const firstOf=(w,list)=>{for(const c of list.slice().sort((a,b)=>b.length-a.leng
 const VKEY={a:'cat',e:'egg',i:'ink',o:'on',u:'up'};
 SP('L:f-sp:Three-letter words',{
  intro:['To spell a word, say it slowly and listen for each sound. Then write one letter for each sound.',
-  b('cat: c, a, t. Three sounds, three letters.',V.chips(['c','a','t']),{say:'cat. kuh, a like in cat, tuh. Three sounds, three letters: c, a, t.'})],
+  b('cat: c, a, t. Three sounds, three letters.',V.chips(['c','a','t']),{say:'cat. ⟦k⟧, a like in cat, ⟦t⟧. Three sounds, three letters: c, a, t.'})],
  practice:['pen','hop','sun','map','bed','rug'],
  info:w=>{const p=sounds(w),x=/x$/.test(w);const SAMEL={c:'k',k:'c',g:'j',j:'g',s:'cz',z:'s'};const firstNo=sh('bcdfghjklmnprstvwz'.split('').filter(c=>c!==w[0]&&!(SAMEL[w[0]]||'').includes(c))).slice(0,2);const vNo=sh(VOW.split('').filter(c=>c!==w[1])).slice(0,2);
   return{m:[],
-   taps:[{q:'Which letter makes the first sound?',qs:`Which letter makes the first sound, ${PS(p[0])}?`,opts:[w[0],...firstNo],m:[[0,1]],no:'Listen to the first sound again.'},
+   taps:[{q:'Which letter makes the first sound?',qs:`Which letter makes the first sound, ${PHA.from(w,p)[0]}?`,opts:[w[0],...firstNo],m:[[0,1]],no:'Listen to the first sound again.'},
     {q:'Which letter makes the middle sound?',qs:`Which letter makes the middle sound, ${PS(w[1])}?`,opts:[w[1],...vNo],m:[[1,2]],no:`Listen again: it is the sound at the start of ${VKEY[w[1]]==='cat'?'ant':VKEY[w[1]]}.`},
-    ...(x?[{q:'The last two sounds, k and s, are spelt with ONE letter. Which one?',qs:'The last two sounds, kuh and sss, are spelt with one letter. Which one?',opts:['x','s','k'],m:[[2,3]],no:'Which one letter says k and s together?'}]:[])],
+    ...(x?[{q:'The last two sounds, k and s, are spelt with ONE letter. Which one?',qs:'The last two sounds, ⟦k⟧ and ⟦s⟧, are spelt with one letter. Which one?',opts:['x','s','k'],m:[[2,3]],no:'Which one letter says k and s together?'}]:[])],
    why:x?`${w[0]} for the first sound, ${w[1]} for the middle sound, and x for the k and s sounds together.`:`One letter for each sound: ${letters(w)}.`}},
  cue:it=>/x$/.test(it&&it.word||'')?'Say it slowly. Listen to the end: one letter spells two sounds there.':'Say it slowly. Write one letter for each sound.',
  q:[['How do we spell a short word like sat?','Say each sound and write a letter for each one',['Guess the letters','Write the first letter only'],'Say it slowly: s, a, t. Each sound gets its own letter.'],
@@ -95,15 +93,15 @@ SP('L:f-sp:Three-letter words',{
   ['Which letter makes the middle sound in hen?','e',['a','i'],'Say it slowly: h, e, n. The middle sound is e, like in egg.']]});
 
 /* sh, ch, th, ng, ck: one sound, two letters */
-const DG={sh:{n:'shhh',no:['s','ch']},ch:{n:'chuh',no:['c','sh']},th:{n:'thhh',no:['t','sh']},ng:{n:'ng',no:['n','gn']},ck:{n:'kuh',no:['k','c']}};
+const DG={sh:{n:PHA.mk('sh'),no:['s','ch']},ch:{n:PHA.mk('ch'),no:['c','sh']},th:{n:PHA.mk('th'),no:['t','sh']},ng:{n:PHA.mk('ng'),no:['n','gn']},ck:{n:PHA.mk('k'),no:['k','c']}};
 SP('L:f-sp:sh, ch, th, ng, ck',{
  intro:['Some sounds need two letters. Two letters, one sound!',
-  b('shed: sh, e, d. The sh sound is spelt with s and h together.',tiles('shed',[[0,2]]),{say:'shed. shhh, e like in egg, duh. The shhh sound is spelt with s and h together.'}),
+  b('shed: sh, e, d. The sh sound is spelt with s and h together.',tiles('shed',[[0,2]]),{say:'shed. ⟦sh⟧, e like in egg, ⟦d⟧. The ⟦sh⟧ sound is spelt with s and h together.'}),
   b('Five pairs to learn: sh, ch, th, ng and ck. Each pair makes one sound.',V.chips(['sh','ch','th','ng','ck']),{say:'Five pairs to learn: s h, c h, t h, n g, and c k. Each pair makes one sound.'}),
   b('ck comes at the end, straight after a short, quick sound, like the o in lock.',tiles('lock',[[2,4]]),{say:'c k comes at the end, straight after a short, quick sound, like the o in lock.'})],
  practice:['chop','bath','king','shut','neck'],
  info:w=>{const f=firstOf(w,['sh','ch','th','ng','ck']),d=DG[f.c],pos=posOf(w,f.m);
-  const pre=f.c==='ck'?b('Listen to the sound at the end. It comes straight after a short, quick sound. It needs two letters.',null,{say:'Listen to the kuh sound at the end. It comes straight after a short, quick sound. It needs two letters.'})
+  const pre=f.c==='ck'?b('Listen to the sound at the end. It comes straight after a short, quick sound. It needs two letters.',null,{say:'Listen to the ⟦k⟧ sound at the end. It comes straight after a short, quick sound. It needs two letters.'})
    :b(`Listen to the sound at the ${pos}. It is one sound, but it needs two letters.`,null,{say:`Listen to the ${d.n} sound at the ${pos}. It is one sound, but it needs two letters.`});
   const v=w[w.length-3];
   return{m:f.m,pre:[pre],taps:[{q:'Which letters spell that sound?',qs:'Which letters spell that sound? You choose!',opts:[f.c,...d.no]}],
@@ -118,7 +116,7 @@ SP('L:f-sp:sh, ch, th, ng, ck',{
 const LG={ai:{n:'ay',no:['a','oa']},ee:{n:'ee',no:['e','oo']},igh:{n:'eye',no:['i','ai']},oa:{n:'oh',no:['o','ai']},oo:{n:'oo',no:['o','ee']},ar:{n:'ar',ns:'ah',no:['a','or']},or:{n:'or',no:['o','ar']}};
 SP('L:f-sp:ai, ee, igh, oa, oo, ar, or',{
  intro:['Some sounds are long. A long sound often needs two or three letters: ai, ee, igh, oa, oo, ar and or.',
-  b('goat: g, oa, t. In goat, the long oh sound is spelt oa.',tiles('goat',[[1,3]]),{say:'goat. guh, oh, tuh. In goat, the long oh sound is spelt o, a.'}),
+  b('goat: g, oa, t. In goat, the long oh sound is spelt oa.',tiles('goat',[[1,3]]),{say:'goat. ⟦g⟧, oh, ⟦t⟧. In goat, the long oh sound is spelt o, a.'}),
   b('Listen for the long sound. Then pick the letters that make that sound.',V.chips(['ai: ay','ee: ee','igh: eye','oa: oh','oo: oo','ar: ar','or: or']),{say:'Listen for the long sound. Then pick the letters that make that sound. a i says ay. e e says ee. i g h says eye. o a says oh. o o says oo. a r says ah. o r says or.'})],
  practice:['sail','week','road','pool','park','corn','right'],
  info:w=>{const f=firstOf(w,Object.keys(LG)),d=LG[f.c],pos=posOf(w,f.m);const where=pos==='end'?' at the end':pos==='start'?' at the start':' in the middle';
@@ -136,7 +134,7 @@ const TS={the:'the uh sound at the end',to:'the oo sound at the end',I:'the whol
  all:'the whole word: it sounds like orl',are:'the whole word: it sounds like ar',my:'the eye sound at the end',by:'the eye sound at the end',her:'the er sound at the end',
  a:'the whole word: it is just one letter, and often sounds like uh',do:'the oo sound at the end',today:'the oo sound in the first beat',of:'the whole word: it sounds like ov',said:'the eh sound in the middle',says:'the eh sound in the middle',were:'the er sound at the end',
  is:'the z sound at the end',his:'the z sound at the end',has:'the z sound at the end',your:'the or sound at the end',here:'the ear sound at the end',there:'the air sound at the end',where:'the w sound at the start',
- love:'the uh sound in the middle',come:'the uh sound in the middle',some:'the uh sound in the middle',one:'the start: it sounds like wuh, but there is no w',once:'the start: it sounds like wuh, but there is no w',ask:'the ar sound at the start',friend:'the eh sound in the middle',
+ love:'the u sound in the middle',come:'the u sound in the middle',some:'the u sound in the middle',one:'the start: it sounds like wuh, but there is no w',once:'the start: it sounds like wuh, but there is no w',ask:'the ar sound at the start',friend:'the eh sound in the middle',
  school:'the k sound after the s',put:'the oo sound in the middle',push:'the oo sound in the middle',pull:'the oo sound in the middle',full:'the oo sound in the middle',house:'the ow sound in the middle',our:'the whole word: it sounds like ow-er',
  little:'the end: the t sound, then the ul sound',people:'the ee sound in the first beat',oh:'the whole word: it sounds like oh',could:'the oo sound in the middle'};
 /* gap options: no option may make a different real word that sounds the same (too, bee, bye, hear, yew, sow...) */
@@ -158,7 +156,7 @@ const tricky=w=>{const d=T.trick[w]||{m:[[0,w.length]],note:'Learn this word by 
   why:`The tricky bit: ${lc(note)}`}};
 SP('L:f-sp:Reception tricky words',{
  intro:['Tricky words have a part that is not spelt the way it sounds. Sound out the easy parts, then learn the tricky bit by heart.',
-  b('of: it sounds like ov, but the v sound is spelt f. The f is the tricky bit.',tiles('of',[[1,2]]),{say:'of. It sounds like ov, but the vvv sound is spelt f. The f is the tricky bit.'})],
+  b('of: it sounds like ov, but the v sound is spelt f. The f is the tricky bit.',tiles('of',[[1,2]]),{say:'of. It sounds like ov, but the ⟦v⟧ sound is spelt f. The f is the tricky bit.'})],
  practice:['do','so','his','by'],info:tricky,
  cue:'Sound out the parts you can. Then remember the tricky bit.',
  q:[['What is a tricky word?','A word with a part that is not spelt the way it sounds',['A very long word','A word with no vowels'],'In the word "the", the e says uh, not eh. That is the tricky bit we learn by heart.'],
@@ -195,7 +193,7 @@ T.fix('L:f-sp:Alphabet order',{
 /* Longer words: two sounds side by side */
 SP('L:f-sp:Longer words: frog, jump',{
  intro:['Some words have two sounds side by side, like f and r in frog. Say both, and write both!',
-  b('clap: c, l, a, p. The c and l sit side by side at the start. Don\'t lose the l.',tiles('clap',[[0,2]]),{say:'clap. kuh, lll, a like in cat, puh. The c and the l sit side by side at the start. Don\'t lose the l.'})],
+  b('clap: c, l, a, p. The c and l sit side by side at the start. Don\'t lose the l.',tiles('clap',[[0,2]]),{say:'clap. ⟦k⟧, ⟦l⟧, a like in cat, ⟦p⟧. The c and the l sit side by side at the start. Don\'t lose the l.'})],
  practice:['snap','grin','belt','pond','step'],
  info:w=>{const m0=w.match(/^[^aeiou]{2,}/),m1=w.match(/[^aeiou]{2,}$/);const atStart=!!m0;const c=atStart?m0[0]:m1[0];const m=atStart?[[0,c.length]]:[[w.length-c.length,w.length]];
   const ps=sounds(c).map(PS);
@@ -215,8 +213,8 @@ SP('L:f-sp:ff, ll, ss, zz, ck',{
   'A few words break the rule: if, us, bus and yes have just one letter.'],
  practice:['puff','miss','fuzz','pick'],
  info:w=>{const c=['ff','ll','ss','zz','ck'].find(x=>w.endsWith(x));const v=w[w.length-3];const m=[[w.length-2,w.length]];
-  return c==='ck'?{m,pre:[b('Listen to the k sound at the end. Is the vowel sound just before it short?',null,{say:`Listen to the kuh sound at the end. Is the vowel sound just before it short, like in ${VKEY[v]}?`})],
-    taps:[{q:'Which letters spell the k sound at the end?',qs:'Which letters spell the kuh sound at the end? You choose!',opts:['ck','k','c']}],why:`Straight after the short ${v}, the k sound at the end is spelt ck.`,whySay:`The vowel is short, like in ${VKEY[v]}. Straight after it, the kuh sound at the end is spelt c, k.`}
+  return c==='ck'?{m,pre:[b('Listen to the k sound at the end. Is the vowel sound just before it short?',null,{say:`Listen to the ⟦k⟧ sound at the end. Is the vowel sound just before it short, like in ${VKEY[v]}?`})],
+    taps:[{q:'Which letters spell the k sound at the end?',qs:'Which letters spell the ⟦k⟧ sound at the end? You choose!',opts:['ck','k','c']}],why:`Straight after the short ${v}, the k sound at the end is spelt ck.`,whySay:`The vowel is short, like in ${VKEY[v]}. Straight after it, the ⟦k⟧ sound at the end is spelt c, k.`}
    :{m,pre:[b('Listen to the last sound. Is the vowel sound just before it short? Remember the rule for f, l, s and z.',null,{say:`Listen to the last sound, ${PS(FL[c])}. Is the vowel sound just before it short, like in ${VKEY[v]}? Remember the rule for f, l, s and z.`})],
     taps:[{q:'Which spelling goes in the gap?',opts:[c,FL[c]],no:'Is the vowel short? Then think about the rule.'}],why:`Short ${v}, then the ${FL[c]} sound at the end of a short word: double it, ${c}.`,whySay:`The vowel is short, like in ${VKEY[v]}. Then the ${PS(FL[c])} sound at the end of a short word: double it.`}},
  cue:'Is the vowel sound short? Remember the rule for f, l, s, z and k at the end of a short word.',
@@ -266,16 +264,16 @@ SP('L:f-sp:Magic e: make, like, home',{
 
 /* tch, ve, nk, k and y: each rule taught with its own example */
 const TCHI=w=>{
- if(/tch/.test(w)){const i=w.indexOf('tch'),v=w[i-1];return{m:[[i,i+3]],pre:[b('Listen to the ch sound. Is the vowel sound just before it short?',null,{say:`Listen to the chuh sound. Is the vowel sound just before it short, like in ${VKEY[v]}?`})],
-  taps:[{q:'Which letters spell the ch sound?',qs:'Which letters spell the chuh sound? You choose!',opts:['tch','ch','sh']}],why:`Straight after the short ${v}, the ch sound is usually spelt tch.`,whySay:`Straight after the short vowel, like in ${VKEY[v]}, the chuh sound is usually spelt t, c, h.`}}
+ if(/tch/.test(w)){const i=w.indexOf('tch'),v=w[i-1];return{m:[[i,i+3]],pre:[b('Listen to the ch sound. Is the vowel sound just before it short?',null,{say:`Listen to the ⟦ch⟧ sound. Is the vowel sound just before it short, like in ${VKEY[v]}?`})],
+  taps:[{q:'Which letters spell the ch sound?',qs:'Which letters spell the ⟦ch⟧ sound? You choose!',opts:['tch','ch','sh']}],why:`Straight after the short ${v}, the ch sound is usually spelt tch.`,whySay:`Straight after the short vowel, like in ${VKEY[v]}, the ⟦ch⟧ sound is usually spelt t, c, h.`}}
  if(/ve$/.test(w)){const taps=[],pre=[];const lv=/love$/.test(w);
   if(lv)taps.push({before:b('Careful: the uh sound in the middle has a surprise spelling, the same as in come and some.'),q:'Which letter spells the uh sound?',qs:'Which letter spells the uh sound? You choose!',opts:['o','u','oo'],m:[[w.length-3,w.length-2]]});
-  taps.push({before:b(`${lv?'Now listen':'Listen'} to the last sound. Can an English word end with just v?`,null,{say:`${lv?'Now listen':'Listen'} to the last sound, vvv. Can an English word end with just v?`}),q:'Which letters go at the end?',qs:'Which letters go at the end? You choose!',opts:['ve','v','f'],m:[[w.length-2,w.length]]});
+  taps.push({before:b(`${lv?'Now listen':'Listen'} to the last sound. Can an English word end with just v?`,null,{say:`${lv?'Now listen':'Listen'} to the last sound, ⟦v⟧. Can an English word end with just v?`}),q:'Which letters go at the end?',qs:'Which letters go at the end? You choose!',opts:['ve','v','f'],m:[[w.length-2,w.length]]});
   return{m:lv?[[w.length-3,w.length-2],[w.length-2,w.length]]:[[w.length-2,w.length]],pre,taps,why:(lv?'The uh sound is spelt o, like in come and some. ':'')+'English words hardly ever end in v, so we add e: ve.'}}
- if(/nk/.test(w)){const i=w.indexOf('nk');return{m:[[i,i+2]],pre:[b('Listen to the end: the ng sound, then k.',null,{say:'Listen to the end: ng, then kuh.'})],taps:[{q:'Which letters spell the end?',qs:'Which letters spell the end? You choose!',opts:['nk','ngk','nc']}],why:'Before k, the ng sound is spelt with just n: nk.'}}
+ if(/nk/.test(w)){const i=w.indexOf('nk');return{m:[[i,i+2]],pre:[b('Listen to the end: the ng sound, then k.',null,{say:'Listen to the end: ng, then ⟦k⟧.'})],taps:[{q:'Which letters spell the end?',qs:'Which letters spell the end? You choose!',opts:['nk','ngk','nc']}],why:'Before k, the ng sound is spelt with just n: nk.'}}
  if(/y$/.test(w)){return{m:[[w.length-1,w.length]],pre:[b('Listen to the ee sound at the very end. This word has more than one beat.')],taps:[{q:'Which spelling goes in the gap?',opts:['y','ee','ey']}],why:'At the end of a word with more than one beat, the ee sound is usually spelt y.'}}
- const i=w.indexOf('k');return{m:[[i,i+1]],pre:[b(`Listen to the k sound. The sound straight after it is ${w[i+1]}.`,null,{say:`Listen to the kuh sound. The sound straight after it is ${PS(w[i+1])}.`})],
-  taps:[{q:'Which letter spells the k sound here?',qs:'Which letter spells the kuh sound here? You choose!',opts:['k','c','ck']}],why:'Before e, i or y, the k sound is spelt k, not c: a c there would say s.'}};
+ const i=w.indexOf('k');return{m:[[i,i+1]],pre:[b(`Listen to the k sound. The sound straight after it is ${w[i+1]}.`,null,{say:`Listen to the ⟦k⟧ sound. The sound straight after it is ${PS(w[i+1])}.`})],
+  taps:[{q:'Which letter spells the k sound here?',qs:'Which letter spells the ⟦k⟧ sound here? You choose!',opts:['k','c','ck']}],why:'Before e, i or y, the k sound is spelt k, not c: a c there would say s.'}};
 const tchKind=w=>/tch/.test(w)?'tch':/ve$/.test(w)?'ve':/nk/.test(w)?'nk':/y$/.test(w)?'y':'k';
 SP('L:f-sp:tch, ve, nk, k and y',{
  intro:['Five spelling rules. Each one has an example.',
@@ -395,7 +393,7 @@ T.fix('L:f-sp:Days of the week',{
 
 SP('L:f-sp:Year 1 tricky words',{
  intro:['Most of a tricky word sounds out. One part is tricky: learn that part by heart.',
-  b('people: p, then the ee sound is spelt eo, then p, then le. eo is the tricky bit.',tiles('people',[[1,3]]),{say:'people. puh, then the ee sound is spelt e, o, then puh, then l, e. e, o is the tricky bit.'})],
+  b('people: p, then the ee sound is spelt eo, then p, then le. eo is the tricky bit.',tiles('people',[[1,3]]),{say:'people. ⟦p⟧, then the ee sound is spelt e, o, then ⟦p⟧, then l, e. e, o is the tricky bit.'})],
  practice:['little','oh','could'],info:tricky,
  cue:'Sound out the parts you can. Then remember the tricky bit.',
  q:[['How should you learn a tricky word like said?','Sound out the easy parts and remember the tricky bit',['Guess','Learn only the first letter'],'In said, s and d are easy. The tricky bit is ai, which says eh.'],
@@ -410,8 +408,8 @@ SP('L:f-sp:dge and ge',{
   b('fridge: short i, so dge. change: n comes before it, so ge.',V.chips(['fri<b>dge</b>','chan<b>ge</b>']))],
  practice:['ledge','nudge','hinge','wage'],
  info:w=>{const d=/dge$/.test(w);const p=w[w.length-(d?4:3)];const kind=d?'short':VOW.includes(p)?'long':'cons';
-  return{m:[[w.length-(d?3:2),w.length]],pre:[b('Listen to the sound just before the j sound at the end. Is it a short vowel, a long vowel, or a consonant?',null,{say:'Listen to the sound just before the juh sound at the end. Is it a short vowel, a long vowel, or a consonant?'})],
-   taps:[{q:'Which letters spell the j sound at the end?',qs:'Which letters spell the juh sound at the end? You choose!',opts:d?['dge','ge','j']:['ge','dge','j']}],
+  return{m:[[w.length-(d?3:2),w.length]],pre:[b('Listen to the sound just before the j sound at the end. Is it a short vowel, a long vowel, or a consonant?',null,{say:'Listen to the sound just before the ⟦j⟧ sound at the end. Is it a short vowel, a long vowel, or a consonant?'})],
+   taps:[{q:'Which letters spell the j sound at the end?',qs:'Which letters spell the ⟦j⟧ sound at the end? You choose!',opts:d?['dge','ge','j']:['ge','dge','j']}],
    why:kind==='short'?`After the short ${p}, the j sound at the end is spelt dge.`:kind==='long'?`After the long ${p}, which says its name, the j sound at the end is spelt ge.`:`After ${p}, a consonant, the j sound at the end is spelt ge.`}},
  cue:'Listen to the sound just before the j sound at the end. Short vowel, long vowel, or consonant?',
  q:[['Why is it badge, not bage?','After a short vowel, the j sound at the end is spelt dge',['Because b is first','Because it is a long word'],'Short a, then dge: badge, edge, bridge.'],
@@ -420,11 +418,11 @@ SP('L:f-sp:dge and ge',{
 /* Soft c: c says s before e, i or y. Distractors spell a k sound there, so the rule decides */
 SP('L:f-sp:Soft c: ice, city',{
  intro:['c usually says k, as in cat. But straight before e, i or y, c says s.',
-  b('circus: the first c comes before i, so it says s. The second c comes before u, so it says k.',tiles('circus',[[0,1],[3,4]]),{say:'circus. The first c comes before i, so it says sss. The second c comes before u, so it says kuh.'}),
+  b('circus: the first c comes before i, so it says s. The second c comes before u, so it says k.',tiles('circus',[[0,1],[3,4]]),{say:'circus. The first c comes before i, so it says ⟦s⟧. The second c comes before u, so it says ⟦k⟧.'}),
   'Lots of words that end in the s sound after a long vowel are spelt ce: dice, slice, juice. We learn them.'],
  practice:['lace','cent','prince'],
  info:w=>{const i=w.search(/c[eiy]/),n=w[i+1];const nn=n==='e'?'an e':n==='i'?'an i':'a y';
-  return{m:[[i,i+2]],pre:[b(`Listen for the s sound. It comes straight before ${nn}. Which letters say s there?`,null,{say:`Listen for the sss sound. It comes straight before ${nn}. Which letters say sss there?`})],
+  return{m:[[i,i+2]],pre:[b(`Listen for the s sound. It comes straight before ${nn}. Which letters say s there?`,null,{say:`Listen for the ⟦s⟧ sound. It comes straight before ${nn}. Which letters say ⟦s⟧ there?`})],
    taps:[{q:'Which spelling goes in the gap?',opts:['c'+n,'k'+n,'ck'+n],no:'k and ck always say k. Which letter can say s before e, i or y?'}],
    why:`c before ${n} says s, so the s sound here is spelt c: ${'c'+n}.`}},
  cue:'Listen for the s sound. Does it come straight before e, i or y?',
@@ -438,7 +436,7 @@ SP('L:f-sp:kn, gn and wr',{
   b('knife: the k is silent, so kn says n. wriggle: the w is silent, so wr says r. gnaw (to chew): the g is silent, so gn says n.',V.chips(['<b>k</b>nife','<b>w</b>riggle','<b>g</b>naw'])),
   'kn is the most common. gn is only in a few words, like gnaw.'],
  practice:['kneel','wrote','knelt'],
- info:w=>{const c=w.slice(0,2);return{m:[[0,2]],pre:[...(KNSAME[w]?[b('Listen to the sentence. It tells you which word this is.')]:[]),b(`This word starts with a silent letter. Listen to the first sound: ${c==='wr'?'r':'n'}.`,null,{say:`This word starts with a silent letter. Listen to the first sound, ${c==='wr'?'rrr':'nnn'}.`})],
+ info:w=>{const c=w.slice(0,2);return{m:[[0,2]],pre:[...(KNSAME[w]?[b('Listen to the sentence. It tells you which word this is.')]:[]),b(`This word starts with a silent letter. Listen to the first sound: ${c==='wr'?'r':'n'}.`,null,{say:`This word starts with a silent letter. Listen to the first sound, ${c==='wr'?'⟦r⟧':'⟦n⟧'}.`})],
   taps:[{q:'Which letters go in the gap?',qs:'Which letters go in the gold gap? You choose!',opts:c==='wr'?['wr','r','rr']:c==='kn'?['kn','gn','n']:['gn','kn','n']}],
   why:{kn:'The k is silent: kn says n.',gn:'The g is silent: gn says n.',wr:'The w is silent: wr says r.'}[c]+(KNSAME[w]?` (${KNSAME[w]} is a different word.)`:'')}},
  cue:'Listen to the sentence. Does this word start with a silent letter?',
@@ -454,7 +452,7 @@ SP('L:f-sp:After w: want, word, war',{
  info:w=>{if(/wor/.test(w)){const i=w.indexOf('or');return{m:[[i,i+2]],pre:[b('Listen to the er sound straight after w. Remember: after w, it often has a surprise spelling.')],taps:[{q:'Which spelling goes in the gap?',opts:['or','er','ur']}],why:'After w, the er sound is often spelt or: word, work, worm.'}}
   if(/war/.test(w)){const i=w.indexOf('ar');return{m:[[i,i+2]],pre:[b('Listen to the or sound straight after w. Remember: after w, it often has a surprise spelling.')],taps:[{q:'Which spelling goes in the gap?',opts:['ar','or','aw']}],why:'After w, the or sound is often spelt ar: war, warm, towards.'}}
   const i=w.search(/(w|qu)a/);const q=w[i]==='q';const j=i+(q?2:1);
-  return{m:[[j,j+1]],pre:[b(`Listen to the o sound straight after ${q?'qu':'w'}. Remember: after ${q?'qu':'w'}, it often has a surprise spelling.`,null,{say:`Listen to the o sound, like in on, straight after ${q?'kwuh':'wuh'}. Remember: after ${q?'q u':'w'}, it often has a surprise spelling.`})],
+  return{m:[[j,j+1]],pre:[b(`Listen to the o sound straight after ${q?'qu':'w'}. Remember: after ${q?'qu':'w'}, it often has a surprise spelling.`,null,{say:`Listen to the o sound, like in on, straight after ${q?'⟦k+w⟧':'⟦w⟧'}. Remember: after ${q?'q u':'w'}, it often has a surprise spelling.`})],
    taps:[{q:'Which letter goes in the gap?',opts:['a','o','u']}],why:`After ${q?'qu':'w'}, the o sound is often spelt with the letter a: ${q?'squash, squad':'want, watch, swan'}.`}},
  cue:'Listen to the sound straight after the w. Remember what often happens after w.',
  q:[['In want, what does the letter a say?','o',['ay','ar'],'After w, the o sound is often spelt with the letter a: want, watch, swan.'],

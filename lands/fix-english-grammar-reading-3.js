@@ -25,7 +25,8 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 /* ---------- word stages: the stepping stones of one item ---------- */
 const parts=(s,it)=>{const ch=it.c?it.c.map(z=>z.split('=')):null;
  const gs=ch?ch.map(z=>z[0]):RSTG[s].split&&typeof gsplitE==='function'?gsplitE(it.w):gsplit(it.w);
- return gs.map((g,i)=>({show:g==='_e'?'e':g.replace(/_e$/,''),say:ch?(ch[i].length>1?ch[i][1]:ph(ch[i][0])):(g==='_e'?'':ph(g)),split:/._e$/.test(g),silent:g==='_e'||!!(ch&&ch[i].length>1&&ch[i][1]==='')}))};
+ const SS=PHA.stage(it,gs);
+ return gs.map((g,i)=>({show:g==='_e'?'e':g.replace(/_e$/,''),say:SS[i],split:/._e$/.test(g),silent:g==='_e'||!!(ch&&ch[i].length>1&&ch[i][1]==='')}))};
 const said=P=>P.filter(p=>p.say).map(p=>p.say);
 const isPart=P=>P.some(p=>p.show.length>1&&!p.silent&&(typeof PH0==='undefined'||PH0[p.show]===undefined));
 const nS=(n,u)=>`${n} ${u||'sound'}${n===1?'':'s'}`;
@@ -113,7 +114,7 @@ const splitFocus=(P,it)=>{const v=P.find(p=>p.split),ms=P.filter(p=>p.show.lengt
   cue:v?`The e at the end is quiet. It makes the ${v.show} say its name, ${v.say}.${extra}`:'Say each sound, then push them together.'}};
 wordUnit('split',{demoWord:'wave',
  intro:['Magic e! An e at the end of a word is quiet. It jumps back over one letter and makes the letter before it (a, e, i, o or u) say its name.'],
- demo:()=>{const P=[{show:'w',say:ph('w')},{show:'a',say:'ay',split:true},{show:'v',say:ph('v')},{show:'e',say:'',silent:true}];
+ demo:()=>{const P=[{show:'w',say:ph('w')},{show:'a',say:PHA.mk('ai'),split:true},{show:'v',say:ph('v')},{show:'e',say:'',silent:true}];
   return[b('Look: w, a, v, e. There are 4 stones, but the e is quiet. It makes the a say its name: ay.',row(P.map(p=>stone(p.show,p.split||p.silent))),{say:'There are 4 stones, but the ee is quiet. It makes the letter ay say its name: ay.'}),
    b('Say each sound: 3 sounds. Push them together: w-a-v-e… wave!',big(`${emo('wave')} wave`),{say:`${said(P).join(', ')}. Faster! wave!`})]},
  focus:splitFocus,cue:'The e at the end is quiet. It makes the letter before it say its name.',
@@ -123,27 +124,27 @@ wordUnit('split',{demoWord:'wave',
 
 /* ---------- R:12 Sneaky spellings (Year 2) ---------- */
 const SNK={bridge:['dge says j at the end.','dee, jee and ee say juh at the end.',['dge']],
- knife:['kn says n: the k is quiet. The e at the end is quiet too, and makes the i say eye.','kay and en say nnn: the kay is quiet. The ee at the end is quiet too, and makes the letter eye say its name.',['kn','e']],
- write:['wr says r: the w is quiet. The e at the end is quiet too, and makes the i say eye.','double you and ar say rrr: the double you is quiet. The ee at the end is quiet too, and makes the letter eye say its name.',['wr','e']],
- thumb:['mb says m: the b is quiet.','em and bee say mmm: the bee is quiet.',['mb']],
- dolphin:['ph says f.','pee and aitch say fff.',['ph']],
- elephant:['ph says f, and the middle e says uh.','pee and aitch say fff, and the middle ee says uh.',['phant','e']],
- trophy:['ph says f, and the y at the end says ee.','pee and aitch say fff, and the why at the end says ee.',['phy']],
- pencil:['c before i says s.','see before eye says sss.',['cil']],
- circle:['The first c comes before i, so it says s. The second c says k.','The first see comes before eye, so it says sss. The second see says kuh.',['cir','cle']],
- mice:['i says eye here, and ce at the end says s.','eye says its name here, and see, ee at the end says sss.',['i','ce']],
+ knife:['kn says n: the k is quiet. The e at the end is quiet too, and makes the i say eye.','kay and en say ⟦n⟧: the kay is quiet. The ee at the end is quiet too, and makes the letter eye say its name.',['kn','e']],
+ write:['wr says r: the w is quiet. The e at the end is quiet too, and makes the i say eye.','double you and ar say ⟦r⟧: the double you is quiet. The ee at the end is quiet too, and makes the letter eye say its name.',['wr','e']],
+ thumb:['mb says m: the b is quiet.','em and bee say ⟦m⟧: the bee is quiet.',['mb']],
+ dolphin:['ph says f.','pee and aitch say ⟦f⟧.',['ph']],
+ elephant:['ph says f, and the middle e says uh.','pee and aitch say ⟦f⟧, and the middle ee says uh.',['phant','e']],
+ trophy:['ph says f, and the y at the end says ee.','pee and aitch say ⟦f⟧, and the why at the end says ee.',['phy']],
+ pencil:['c before i says s.','see before eye says ⟦s⟧.',['cil']],
+ circle:['The first c comes before i, so it says s. The second c says k.','The first see comes before eye, so it says ⟦s⟧. The second see says ⟦k⟧.',['cir','cle']],
+ mice:['i says eye here, and ce at the end says s.','eye says its name here, and see, ee at the end says ⟦s⟧.',['i','ce']],
  baby:['The a says ay, and the y at the end says ee.','The letter ay says its name, and the why at the end says ee.',['ba','by']],
  lolly:['The y at the end says ee.','The why at the end says ee.',['ly']],
  monkey:['The o says u, and ey at the end says ee.','The oh says uh, and ee, why at the end says ee.',['mon','key']],
  key:['ey says ee.','ee and why say ee.',['ey']],
- watch:['tch says ch. After w, the a says o.','tee, see and aitch say chuh. After double you, the letter ay says o.',['a','tch']],
- house:['ou says ow, and se at the end says s.','oh and you say ow, and ess, ee at the end says sss.',['ou','se']]};
+ watch:['tch says ch. After w, the a says o.','tee, see and aitch say ⟦ch⟧. After double you, the letter ay says o.',['a','tch']],
+ house:['ou says ow, and se at the end says s.','oh and you say ow, and ess, ee at the end says ⟦s⟧.',['ou','se']]};
 const sneakFocus=(P,it)=>{const n=SNK[it.w];const hiP=p=>!!n&&n[2].includes(p.show);
  return{hi:hiP,beats:n?[b(`Look for the sneaky spelling: ${n[0]}`,row(P.map(p=>stone(p.show,hiP(p)))),{say:`Look for the sneaky spelling. ${n[1]}`})]:[],short:n?n[0].replace(/\.$/,''):'',shortSay:n?n[1]:'',why:n?n[0]:'',cue:n?`Sneaky spelling: ${n[0]} Then push it all together.`:'Look for the sneaky spelling, then push the sounds together.'}};
 wordUnit('y2alt',{demoWord:'knot',
  intro:['Some sounds have sneaky spellings. kn and wr at the start say n and r. dge and tch at the end say j and ch. ph says f, mb says m, and y or ey at the end can say ee.'],
  demo:()=>{const P=[{show:'kn',say:ph('kn')},{show:'o',say:ph('o')},{show:'t',say:ph('t')}];
-  return[b('Look: kn, o, t. kn says n: the k is quiet.',row(P.map(p=>stone(p.show,p.show==='kn'))),{say:'kay and en say nnn. The kay is quiet.'}),
+  return[b('Look: kn, o, t. kn says n: the k is quiet.',row(P.map(p=>stone(p.show,p.show==='kn'))),{say:'kay and en say ⟦n⟧. The kay is quiet.'}),
    b('Say each sound: 3 sounds. Push them together: kn-o-t… knot!',big(`${emo('knot')} knot`),{say:`${said(P).join(', ')}. Faster! knot!`})]},
  focus:sneakFocus,cue:'Look for the sneaky spelling, then push the sounds together.',
  why:[['In knife, which letter at the start is quiet?','k',['n','f'],'kn says n. The k at the start is silent.'],
@@ -251,18 +252,19 @@ const clue=w=>CLUE[w]||`Tricky bit: ${note(w)}`;
 /* speech for a note: letters by name, sounds as sounds, so a UK voice reads "the a says o" as "the letter ay says o, as in hot" */
 const GR='ai ay ea ee ie oa oo ou ow oi oy ue ew aw au ar or ur er ir eir ere oul ough augh eigh igh wh kn wr ph mb gh ch sh th tch dge ey ei eo ui ce se ge le tion cial ed es ss ll ff dd cc pp rr mm tt al ly ful ure oor ear ui qu cy ng'.split(' ');
 const SND={a:'a, as in cat',e:'eh',i:'ih',o:'o, as in hot',u:'uh'};
-const snd=x=>SND[x]||(x.length===1?ph(x):x);
+const snd=x=>x.length===1&&PHA.LEX[x]?PHA.mk(PHA.LEX[x]):(SND[x]||x);
 const REAL=['or','ear','ow','er','ay','ar','oo','ee','air','al','ure','ere'];
-const sayFix=t=>t.replace(/“|”/g,'')
+const sayFix=t=>{const K=[],keep=m=>'\uE000'+(K.push(m)-1)+'\uE001';return _sayFix(t,keep).replace(/\uE000(\d+)\uE001/g,(m,i)=>K[+i])};
+const _sayFix=(t,keep)=>t.replace(/⟦[^⟧]*⟧/g,keep).replace(/“|”/g,'')
  .replace(/\bspelt ([A-Za-z]+)\b/g,(m,g)=>`spelt ${lsay(g)}`)
  .replace(/\b(ends in|end is|ends with) ([a-z]{1,4})\b/g,(m,e,g)=>REAL.includes(g)?m:`${e} ${lsay(g)}`)
  .replace(/\bjust ([a-z])\b/g,(m,x)=>`just ${LN[x]}`)
- .replace(/\b(says|say) ([a-z]{2,3})\b/g,(m,v,x)=>PH0[x]&&x.length>1?`${v} ${ph(x)}`:m)
+ .replace(/\b(says|say) ([a-z]{2,3})\b/g,(m,v,x)=>PH0[x]&&x.length>1?`${v} ${keep(ph(x))}`:m)
  .replace(/\b([a-z]{2,4}) (says|say)\b/g,(m,g,v)=>GR.includes(g)?`${lsay(g)} say`:m)
  .replace(/\b([a-z]{2,4}) at the end\b/g,(m,g)=>GR.includes(g)?`${lsay(g)} at the end`:m).replace(/( and [a-z]+ at the end) says\b/g,'$1 say')
- .replace(/\bsound ([a-z])\b(?!')/g,(m,x)=>`sound ${snd(x)}`)
+ .replace(/\bsound ([a-z])\b(?!')/g,(m,x)=>`sound ${keep(snd(x))}`)
  .replace(/\b(the|The) ([a-z])\b(?!')/g,(m,th,x)=>`${th} letter ${LN[x]}`)
- .replace(/\b(says|say) ([a-z])\b(?!')/g,(m,v,x)=>`${v} ${snd(x)}`)
+ .replace(/\b(says|say) ([a-z])\b(?!')/g,(m,v,x)=>`${v} ${keep(snd(x))}`)
  .replace(/\b(an?) ([a-z])\b(?!')/g,(m,ar,x)=>`${/^[aeio]/.test(LN[x])?'an':'a'} ${LN[x]}`)
  .replace(/\b(double|Double) ([a-z])\b/g,(m,d,x)=>`${d} ${LN[x]}`)
  .replace(/(\b(?:says|say|sound) )?\b([a-z]{2,4})\b/g,(m,pre,g)=>pre||REAL.includes(g)||!GR.includes(g)?m:lsay(g))
@@ -314,7 +316,7 @@ const subj=s=>clean(words(s)[1]||'');
 const ynTap=(text,say,html,yes)=>({text,say,html,tap:{opts:['yes','no'],ans:yes?0:1,no:'Read the words again, then look carefully at the picture.'}});
 /* R:4 Silly sentences (Reception) */
 (function(){const s=S('sent');if(s<0||!T.U[`R:${s}`])return;
- const soundOut=k=>{const g=typeof gsplit==='function'?gsplit(k):[...k];return b(`Sound out ${k}: ${g.join('-')}… ${k}!`,row(g.map(x=>stone(x))),{say:`${g.map(ph).join(', ')}. ${k}!`})};
+ const soundOut=k=>{const g=typeof gsplit==='function'?gsplit(k):[...k];return b(`Sound out ${k}: ${g.join('-')}… ${k}!`,row(g.map(x=>stone(x))),{say:`${PHA.from(k,g).filter(Boolean).join(', ')}. ${k}!`})};
  const walk=it=>{const ws=words(it.s),noun=lastNoun(it.s),sb=subj(it.s),tk=ws.filter(isT).map(clean);const out=[b('Read it one word at a time. Point to each word.',chips(ws),{say:sayWords(it.s)})];
   out.push(soundOut(sb));
   if(tk.length)out.push(b(`The words with pink edges are tricky words: ${[...new Set(tk)].join(', ')}. We know them by heart.`,chips(ws)));

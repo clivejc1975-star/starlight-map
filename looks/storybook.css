@@ -281,7 +281,7 @@ body[data-v=wplay] #sky .moon{display:none}
 .rbk .cv{font-size:44px;line-height:1.1}.rbk .nm{font:700 17px/1.15 Fredoka}
 .rbk.lock{opacity:.45}.rbk .lk{position:absolute;top:8px;right:10px;width:24px;height:24px;color:#6b5fa8}.rbk .cr{position:absolute;top:-16px;left:-8px;width:44px;height:44px}
 .rsnd{display:flex;flex-wrap:wrap;gap:8px}.rsnd span{display:flex;gap:4px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 6px}
-.rsnd button{font:700 20px Fredoka;color:var(--gold);min-width:44px;padding:4px 6px}.rsnd input{width:70px;font:16px Fredoka;background:#0b0d30;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px}
+.rsnd button{font:700 17px Fredoka;color:var(--gold);min-width:44px;min-height:44px;padding:4px 8px}.rsnd-cred{font-size:13px;opacity:.85;margin-top:8px}.rsnd-cred li{margin:2px 0}.rsnd input{width:70px;font:16px Fredoka;background:#0b0d30;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px}
 .vwarn{background:#5a1d3c;border:2px solid #ff5fa2;border-radius:14px;padding:10px 14px}
 @media(max-width:700px){.stone{width:96px;height:96px;font-size:64px}.rpic{width:120px;height:120px;font-size:68px}.rsent{flex-direction:column}.rbook{flex-direction:column}.rtext{font-size:40px}}
 

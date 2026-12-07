@@ -105,8 +105,8 @@ function build(kind,text){
  // words
  let x=0,main='',before=[],after=[],extras=[],chars=[...text],prevTop=false;
  if(kind==='cword'){const c=CUR[chars[0]];chars=chars.slice(1);
-  if(c.j===null){before=c.s.slice();x=c.w+40;}
-  else{before=c.s.slice(0,c.j);main=c.s[c.j];after=c.s.slice(c.j+1);x=endPt(c.s[c.j])[0]}}
+  /* 7 Dec 2026: UK schemes never join a capital to the next letter, so the capital is written first and the word starts with its own lead-in */
+  before=c.s.slice();x=c.w+40;}
  for(const ch of chars){const l=LOW[ch];let p=prevTop?(l.pt||fromTop(l.p)):l.p;p=shiftPath(p,x);
   if(!main)main=p;else main+=' '+dropMove(p);
   (l.x||[]).forEach(e=>extras.push(shiftPath(e,x)));const lw=prevTop&&l.wt?l.wt:l.w;prevTop=!!l.top;x+=lw}
@@ -119,7 +119,7 @@ const LW={a:'apple',b:'bunny',c:'cat',d:'duck',e:'elephant',f:'fairy',g:'goat',h
 /* audit: a letter's picture must start with that letter's SOUND, or be the plain reward star */
 const LSP={b:'bun',c:'cat',d:'duck',s:'star',r:'rain',h:'heart'};
 const WWORDS=['at','in','up','it','an','cat','sun','dog','hen','pig','cup','bed','fox','owl','zoo','bee','mum','dad','star','moon','cake','frog','duck','fairy','queen','rainbow','unicorn'];
-const CWORDS=['Apple','Bunny','Cat','Duck','Elf','Fairy','Gem','Horse','Ice','Jelly','Kitten','Lion','Moon','Nest','Owl','Pony','Queen','Rainbow','Star','Tiger','Unicorn','Violet','Willow','Xylophone','Yak','Zebra'];
+const CWORDS=['Apple','Bunny','Cat','Duck','Elf','Fairy','Gem','Horse','Ice','Jelly','Kitten','Lion','Moon','Nest','Owl','Pony','Queen','Rainbow','Star','Tiger','Unicorn','Violet','Window','Xylophone','Yak','Zebra'];
 const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const WSTG=[
  {id:'low',name:'Little letters',icon:'star',items:FAM.map(t=>({k:'low',t}))},
@@ -140,7 +140,7 @@ function wSpoken(it){const t=it.t,l=t.toLowerCase();
  if(it.k==='pair')return `Big ${t} and little ${l}. ${t} for ${LW[l]}.`;
  if(it.k==='ccap')return `Fancy big ${t}.`;
  return t+'.'}
-const wSprite=it=>it.k==='low'||it.k==='pair'?(LSP[it.t.toLowerCase()]||'star'):({cat:'cat',duck:'duck',unicorn:'uni',star:'star',rainbow:'rain',queen:'crown',cake:'cake',Bunny:'bun',Cat:'cat',Duck:'duck',Gem:'gem',Unicorn:'uni',Star:'star',Rainbow:'rain',Queen:'crown',Willow:'heart'}[it.t]||'star');
+const wSprite=it=>it.k==='low'||it.k==='pair'?(LSP[it.t.toLowerCase()]||'star'):({cat:'cat',duck:'duck',unicorn:'uni',star:'star',rainbow:'rain',queen:'crown',cake:'cake',Bunny:'bun',Cat:'cat',Duck:'duck',Gem:'gem',Unicorn:'uni',Star:'star',Rainbow:'rain',Queen:'crown',Window:'star'}[it.t]||'star');
 const wGlyph=it=>{const b=build(it.k,it.t);return `<svg class="gl" viewBox="-30 40 ${b.w+60} 360" aria-hidden="true">${b.strokes.map(d=>`<path d="${d}"/>`).join('')}</svg>`};
 
 /* ---------- Star Writing: screens ---------- */
