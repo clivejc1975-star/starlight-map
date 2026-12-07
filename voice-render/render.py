@@ -68,6 +68,7 @@ def seg_norm(segs):
     for i, (k, t) in enumerate(segs):
         if k == 'n': out.append(CARRIER_NAME); continue
         if k == 'b': out.append(t); continue
+        if k == 'w': out.append(N.norm(t)); continue
         if k == 's' and re.fullmatch(r'1\d{3}|20\d\d', t) and i and YEARW.search(segs[i - 1][1]): out.append(N.year(int(t))); continue
         n = N.norm(t) if k == 's' else N.norm(t) if t.strip() else t
         # keep the piece's own outer spaces: norm() strips them
