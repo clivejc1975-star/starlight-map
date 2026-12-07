@@ -1,0 +1,35 @@
+name: voice-asr
+# Listens back to every whole recording with an independent recogniser (Moonshine base, via sherpa-onnx) and attaches
+# the transcripts to the same release, so wrong or garbled clips can be found and fixed. Work files only.
+on:
+  push:
+    branches: [claude/project-thread-5s3f9f]
+    paths: ['voice-render/asr-tag.txt']
+permissions:
+  contents: write
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: voice-render
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          pip install -q sherpa-onnx numpy num2words
+          sudo apt-get install -y -q ffmpeg >/dev/null
+          curl -sL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-base-en-int8.tar.bz2 | tar xj
+      - run: |
+          S=$(printf %02d ${{ matrix.shard }}); TAG=$(cat voice-render/asr-tag.txt)
+          gh release download $TAG -R ${{ github.repository }} -p shard-$S.sqlite
+          python voice-render/asr.py shard-$S.sqlite asr-$S.jsonl --model $PWD/sherpa-onnx-moonshine-base-en-int8
+          gh release upload $TAG asr-$S.jsonl -R ${{ github.repository }} --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

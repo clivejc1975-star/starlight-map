@@ -17,8 +17,10 @@ VOICES = os.environ.get('KVOICES', '/tmp/kk/voices-v1.0.bin')
 CARRIER_NAME = 'Amelia'            # stands in for the child's name when a sentence with the name is recorded; cut out again
 SR, HOP = 24000, 600
 
+CUTV = 'cut2'   # cut logic version: only jobs with more than one segment (they carry cuts) are recorded again when it changes
 def key(kind, text):
-    return hashlib.sha1(f'{ENGINE}|{VOICE_EN}|{VOICE_FR}|{SPEED}|{kind}|{text}'.encode()).hexdigest()
+    multi = kind == 'en' and text.startswith('[[') and text.count('], [') > 0
+    return hashlib.sha1(f'{ENGINE}|{VOICE_EN}|{VOICE_FR}|{SPEED}|{kind}|{text}'.encode() + (f'|{CUTV}'.encode() if multi else b'')).hexdigest()
 
 _K = {}
 def init():
@@ -60,6 +62,48 @@ def trim(x, th=0.004, pad=0.02):
     idx = np.where(np.abs(x) > th)[0]
     if not len(idx): return x[:0]
     p = int(SR * pad); return x[max(0, idx[0] - p): idx[-1] + p]
+
+LAG = int(0.11 * SR)
+def snap(a, b, win=int(0.06 * SR), hop=int(0.005 * SR), w=int(0.01 * SR)):
+    lo, hi = max(0, b - win), min(len(a) - w, b + win)
+    if hi <= lo: return b
+    best, be = b, None
+    for x in range(lo, hi, hop):
+        e = float(np.mean(a[x:x + w] ** 2))
+        if be is None or e < be: be, best = e, x + w // 2
+    return best
+
+_DEC = {}
+def align_cuts(a, parts):
+    """segment start samples from a forced alignment (pocketsphinx, CMU dictionary) of the recording against its own
+    words; None if a word is not in the dictionary or the alignment fails (then the duration estimate is used)"""
+    try:
+        if 'd' not in _DEC:
+            from pocketsphinx import Decoder, get_model_path
+            md = get_model_path()
+            _DEC['d'] = Decoder(hmm=os.path.join(md, 'en-us', 'en-us'), dict=os.path.join(md, 'en-us', 'cmudict-en-us.dict'), loglevel='FATAL')
+            _DEC['w'] = set(l.split()[0].split('(')[0] for l in open(os.path.join(md, 'en-us', 'cmudict-en-us.dict'), encoding='utf-8', errors='ignore'))
+        dec = _DEC['d']
+        segw = [re.sub(r"[^a-z' ]", ' ', p.lower().replace('-', ' ')).split() for p in parts]
+        segw = [[w.strip("'") for w in ws if w.strip("'")] for ws in segw]
+        allw = [w for ws in segw for w in ws]
+        if not allw or any(w not in _DEC['w'] for w in allw): return None
+        from scipy.signal import resample_poly
+        raw = (np.clip(resample_poly(a, 2, 3), -1, 1) * 32767).astype('<i2').tobytes()
+        dec.set_align_text(' '.join(allw)); dec.start_utt(); dec.process_raw(raw, full_utt=True); dec.end_utt()
+        dec.set_alignment(); dec.start_utt(); dec.process_raw(raw, full_utt=True); dec.end_utt()
+        al = dec.get_alignment()
+        if al is None: return None
+        ws = [(w.name.split('(')[0], w.start / 100, (w.start + w.duration) / 100) for w in al if w.name not in ('<sil>', '<s>', '</s>', '[NOISE]')]
+        if [w[0] for w in ws] != allw: return None
+        out, k, M = [], 0, int(0.015 * SR)
+        for j, wl in enumerate(segw):
+            if wl: out.append(max(0, int(ws[k][1] * SR) - M))
+            else: out.append(int(ws[k - 1][2] * SR) if k > 0 else 0)
+            k += len(wl)
+        return out
+    except Exception:
+        return None
 
 YEARW = re.compile(r'(?:^|\s)(?:[Ii]n|[Ff]rom|[Uu]ntil|[Bb]y|[Ss]ince|[Yy]ear|[Tt]o|[Bb]efore|[Aa]fter|[Aa]round)\s$')
 def seg_norm(segs):
@@ -117,8 +161,14 @@ def record_en(segs):
         first = {}
         for i, s in enumerate(sidx): first.setdefault(s, i)
         if len(first) == n:
-            b = [int(starts[first[j]]) for j in range(n)] + [len(a)]
+            # Kokoro's sound lags its predicted durations: measured against a forced aligner (pocketsphinx) on carrier
+            # sentences, words start ~0.11 s before the predicted start. Shift, then snap to the quietest 10 ms within 60 ms.
+            pred = [int(starts[first[j]]) - LAG for j in range(n)]
+            al = align_cuts(a, parts)
+            b = (al if al else [snap(a, x, win=int(0.02 * SR)) for x in pred]) + [len(a)]
             b[0] = 0
+            b = [min(max(x, 0), len(a)) for x in b]
+            b = [b[0]] + [max(b[i], b[i - 1]) for i in range(1, len(b))]
             cuts = []
             for j in range(n):
                 x = a[b[j]:b[j + 1]]

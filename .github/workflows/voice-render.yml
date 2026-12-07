@@ -36,7 +36,7 @@ jobs:
           python-version: '3.13'
       - name: install
         run: |
-          pip install -q kokoro-onnx==0.6.1 onnxruntime==1.29.0 misaki==0.7.4 num2words==0.5.6 phonemizer==3.6.0 espeakng-loader==0.2.4 lameenc==1.9.0 onnx soundfile numpy==2.5.3 addict regex
+          pip install -q kokoro-onnx==0.6.1 onnxruntime==1.29.0 misaki==0.7.4 num2words==0.5.6 phonemizer==3.6.0 espeakng-loader==0.2.4 lameenc==1.9.0 onnx soundfile numpy==2.5.3 addict regex scipy pocketsphinx
           pip install -q --only-binary=:all: spacy==3.8.18
           pip install -q https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
           pip list 2>/dev/null | grep -i "kokoro\|misaki\|onnxruntime\|spacy\|numpy\|lameenc\|phonemizer"
@@ -47,10 +47,14 @@ jobs:
           echo "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  k.onnx" | sha256sum -c
           echo "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin" | sha256sum -c
           python voice-render/add_dur.py k.onnx kokoro-dur.onnx
+          pip install -q sherpa-onnx
+          curl -sL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-base-en-int8.tar.bz2 | tar xj
       - name: record
         run: |
           S=$(printf %02d ${{ matrix.shard }})
           KMODEL=$PWD/kokoro-dur.onnx KVOICES=$PWD/voices-v1.0.bin python voice-render/render.py voice-render/shards/shard-$S.json.gz shard-$S.sqlite --workers 4
           gh release upload ${{ needs.release.outputs.tag }} shard-$S.sqlite -R ${{ github.repository }} --clobber
+          python voice-render/asr.py shard-$S.sqlite asr-$S.jsonl --model $PWD/sherpa-onnx-moonshine-base-en-int8
+          gh release upload ${{ needs.release.outputs.tag }} asr-$S.jsonl -R ${{ github.repository }} --clobber
         env:
           GH_TOKEN: ${{ github.token }}
