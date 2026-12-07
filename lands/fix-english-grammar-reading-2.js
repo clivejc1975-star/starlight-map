@@ -352,12 +352,12 @@ const phs=g=>typeof phText==='function'?phText(g):((typeof PH0!=='undefined'&&PH
 const REALM={chip:'A chip is a piece of fried potato.',moon:'The moon shines in the night sky.',sheep:'A sheep is a woolly farm animal.',torch:'A torch is a light you can carry.',rain:'Rain falls from the clouds.',fork:'You eat with a fork.',coin:'A coin is a piece of money.',night:'Night is when it is dark.',boat:'A boat floats on water.',shark:'A shark is a big fish.',farm:'Cows and sheep live on a farm.',hook:'You hang your coat on a hook.',thin:'thin is the opposite of thick.',ring:'You wear a ring on your finger.',shop:'You buy things in a shop.',fizz:'Fizzy drinks fizz.',
  crown:'A king wears a crown.',float:'A boat can float on water.',spoil:'Rain can spoil a picnic.',stream:'A stream is a little river.',clown:'A clown makes you laugh.',shrimp:'A shrimp is a tiny sea animal.',toast:'Toast is crunchy, warm bread.',frown:'A frown is a cross face.',tray:'You carry cups on a tray.',grape:'A grape is a small, round fruit.',smile:'A smile is a happy face.',burst:'A balloon can burst.',cloud:'A cloud floats in the sky.',bright:'The sun is bright.',twist:'You twist a lid to open it.',spray:'Waves spray water on the rocks.'};
 const pscWalk=it=>{const w=strip(it.big),g=gs(w),alien=it.ans==='alien';return[
- b('Say each sound.',V.chips(g.map(esc)),{say:`Say each sound: ${PHA.from(w,g).filter(Boolean).join(', ')}.`}),
- b(`Now push the sounds together: ${w}.`,q(`<b>${esc(w)}</b>`),{say:`Now push them together. ${PHA.from(w,g).filter(Boolean).join(', ')}. ${w}.`}),
+ b('Say each sound.',V.chips(g.map(esc)),{say:`Say each sound: ${g.map(phs).join(', ')}.`}),
+ b(`Now push the sounds together: ${w}.`,q(`<b>${esc(w)}</b>`),{say:`Now push them together. ${g.map(phs).join(', ')}. ${w}.`}),
  b(`Is ${w} a word you know? Does it mean something? Have you heard it before?`),
  rv(alien?`No. ${w} does not mean anything. It is made up: an alien word.`:`Yes! ${w} is a real word. ${REALM[w]||''}`,q(alien?'👽':'🏆'))]};
-const pscIntro=(real,alien,rs)=>[b(`${real.join(', ')}… ${real.join('')}. Do you know ${real.join('')}? Yes! ${rs} A real word.`,V.chips(real.map(esc)),{say:`${PHA.from(real.join(''),real).filter(Boolean).join(', ')}. ${real.join('')}! Do you know ${real.join('')}? Yes! ${rs} A real word.`}),
- b(`${alien.join(', ')}… ${alien.join('')}. Does ${alien.join('')} mean anything? No. It is made up: an alien word!`,V.chips(alien.map(esc)),{say:`${PHA.from(alien.join(''),alien).filter(Boolean).join(', ')}. ${alien.join('')}! Does it mean anything? No. It is made up: an alien word!`})];
+const pscIntro=(real,alien,rs)=>[b(`${real.join(', ')}… ${real.join('')}. Do you know ${real.join('')}? Yes! ${rs} A real word.`,V.chips(real.map(esc)),{say:`${real.map(phs).join(', ')}. ${real.join('')}! Do you know ${real.join('')}? Yes! ${rs} A real word.`}),
+ b(`${alien.join(', ')}… ${alien.join('')}. Does ${alien.join('')} mean anything? No. It is made up: an alien word!`,V.chips(alien.map(esc)),{say:`${alien.map(phs).join(', ')}. ${alien.join('')}! Does it mean anything? No. It is made up: an alien word!`})];
 const pscO={ask:'Is it a real word, or an alien word? You choose!',html:ex=>`<div class="tv-big">${esc(strip(ex.big))}</div>`};
 fixL('f-rw','Real or alien? (Phase 2 and 3 sounds)',{i:['Alien words are made-up words. We read them just like real words: say each sound, then blend.',...pscIntro(['sh','e','d'],['l','o','m'],'A shed is a little hut in the garden.')],w:pscWalk,o:pscO,
  cue:'Say each sound, then blend. Is it a word you know?',
@@ -491,7 +491,7 @@ if(typeof RSTG!=='undefined'){
    {text:`Find ${w}.`,say:`Can you find the word ${w}?`,html:'',tap:{opts:op.map(esc),ans:op.indexOf(w),no:'Look at the tricky bit again.'}},
    rv(`${w}! Look at the whole word, and remember the tricky bit.`,`<div class="tv-big">${esc(w)}</div>`)]};
  T.patch('R:2',{walk:w2,lesson:ex=>[b('Tricky words have a tricky bit. We sound out what we can, and learn the tricky bit by heart.'),
-   b('said: s, then ai says e, then d. The ai is the tricky bit.',row(['s','ai','d'].map(x=>rb(x,x==='ai'))),{say:'said. ⟦s⟧, then the a i says eh, then ⟦d⟧. That is the tricky bit.'}),
+   b('said: s, then ai says e, then d. The ai is the tricky bit.',row(['s','ai','d'].map(x=>rb(x,x==='ai'))),{say:'said. sss, then the a i says eh, then duh. That is the tricky bit.'}),
    ...w2(pickOther(RSTG[2].items,ex))],
   cue:'Look for the tricky bit, then say the whole word.'});
 }

@@ -42,8 +42,8 @@ const sounds=w=>{w=w.toLowerCase();if(SOV[w])return SOV[w];const out=[];let i=0;
   else if(g==='or'&&pw==='w')out[k]='ur';
   else if(g==='ar'&&pw==='w')out[k]='or'});
  return out};
-/* each sound plays from its recording (core/phonics.js) */
-const PHV=g=>PHA.g(g);
+const PHX={gn:'nnn',yoo:'yoo'};
+const PHV=g=>PHX[g]||(typeof PH0!=='undefined'&&PH0[g])||g;
 const spelt=w=>[...w].join('-');
 
 /* syllables for longer words in the pattern steps */
@@ -92,10 +92,10 @@ s[o]m[e]||The o says u, and there is an e on the end.|u,oo
 [a]sk||The a says ar here, but we write just a.|ar,ah
 fr[ie]nd||The eh sound is spelt ie.|e,ea
 s[ch]ool||The k sound is spelt ch.|k,c
-p[u]t||The u says the short oo here.|oo,o
-p[u]sh||The u says the short oo here.|oo,o
-p[u][ll]||The u says the short oo, and the l is doubled.|oo,o
-f[u][ll]||The u says the short oo, and the l is doubled.|oo,o
+p[u]t||The u says oo here.|oo,o
+p[u]sh||The u says oo here.|oo,o
+p[u][ll]||The u says oo, and the l is doubled.|oo,o
+f[u][ll]||The u says oo, and the l is doubled.|oo,o
 h[ou]s[e]||ou says ow, and there is an e on the end.|ow,o
 [our]||It sounds like ow-er, but it is spelt our.|owr,ower
 s[o]||The o says its name, oh.|oa,ow
@@ -290,7 +290,7 @@ th[ough]||ough says oh here.
 [al]though|al-though|al and though: just one l.
 var[i]ous|var-i-ous|vary becomes various: the y changes to i.
 w[eigh]t||The ay sound is spelt eigh.
-w[o]man|wom-an|One woman: the o says the short oo, and it ends in an.
+w[o]man|wom-an|One woman: the o says oo, and it ends in an.
 w[o]m[e]n|wom-en|Two women: the o says i, and it ends in en.
 a[cc]o[mm]odate|ac-com-mo-date|Double c AND double m.
 a[cc]o[m]pany|ac-com-pa-ny|Double c, but just one m.
@@ -400,9 +400,9 @@ const spellWalk=(it,o,y)=>{const w=it.word,out=[];const sy=o.sy||SYL[w];
  if(o.morph)out.push(b(`Split it: ${o.comp?'the first word, then the second word':o.pre?'the beginning, then the root word':'the root word, then the ending'}.`,V.chips([esc(o.morph[0]),'+',esc(o.morph[1])]),{say:`${o.morph[0]}, and ${o.morph[1]}.`}));
  else if(sy&&sy.length>1)out.push(b(`Say it slowly and clap the beats: ${sy.length} claps.`,claps(sy.length),{say:`Say it slowly and clap: ${sy.join(', ')}. ${sy.length} claps.`}));
  else if(y>=3||o.noCount)out.push(b('Say it slowly, in your spelling voice. Listen to every part.',null,{say:`Say it slowly, in your spelling voice: ${w}.`}));
- else{const s=sounds(w);out.push(b(`Say it slowly. Count the sounds: ${s.length}.`,soundDots(s.length),{say:`Say it slowly: ${PHA.from(w,s).filter(Boolean).join(', ')}. ${s.length} sounds.`}))}
+ else{const s=sounds(w);out.push(b(`Say it slowly. Count the sounds: ${s.length}.`,soundDots(s.length),{say:`Say it slowly: ${s.map(PHV).join(', ')}. ${s.length} sounds.`}))}
  if(o.firstTap){const f=w[0],pool=sh('bcdfghjklmnprstvwz'.split('').filter(c=>c!==f.toLowerCase())).slice(0,2),op=sh([f,...pool]);
-  out.push({text:'Which letter makes the first sound?',say:`Which letter makes the first sound, ${PHA.from(w,sounds(w))[0]}?`,html:tiles(w,[[0,1]],true),tap:{opts:op,ans:op.indexOf(f),no:'Listen to the first sound again.'}})}
+  out.push({text:'Which letter makes the first sound?',say:`Which letter makes the first sound, ${PHV(sounds(w)[0])}?`,html:tiles(w,[[0,1]],true),tap:{opts:op,ans:op.indexOf(f),no:'Listen to the first sound again.'}})}
  if(o.note)out.push(b(o.note,tiles(w,o.m||[],true)));
  const ch=chunkOf(w,o.m);
  if(y<=2&&o.alts&&ch&&!o.firstTap){const op=sh([ch,...o.alts.filter(x=>x!==ch).slice(0,2)]);out.push({text:'Which letters go in the gap?',say:'Which letters go in the gold gap? You choose!',html:tiles(w,o.m,true),tap:{opts:op.map(esc),ans:op.indexOf(ch),no:'Not that one. Think about the rule.'}})}
@@ -453,8 +453,8 @@ const homWalk=it=>{const a=A(it),o=others(it)[0]||'';const s=strip(it.right||'')
 /* ---------- spelling steps ---------- */
 const ABCs='abcdefghijklmnopqrstuvwxyz';
 const abcRow=(from,to,hiL)=>V.chips(ABCs.slice(Math.max(0,from),Math.min(26,to)).split('').map(c=>c===hiL?`<b>${c}</b>`:c));
-S['Three-letter words']=SP(0,['To spell a word, say it slowly and listen for each sound.',b('c-a-t. Three sounds, three letters: c, a, t.',V.chips(['c','a','t']),{say:'⟦k⟧, ⟦a⟧, ⟦t⟧. Three sounds, three letters.'})],
- w=>({firstTap:true,more:[b(`Now the other sounds: ${sounds(w).slice(1).length} more. One letter for each sound.`,soundDots(sounds(w).length),{say:`Now listen for the rest: ${PHA.from(w,sounds(w)).slice(1).filter(Boolean).join(', ')}. One letter for each sound.`})]}),
+S['Three-letter words']=SP(0,['To spell a word, say it slowly and listen for each sound.',b('c-a-t. Three sounds, three letters: c, a, t.',V.chips(['c','a','t']),{say:'kuh, a, tuh. Three sounds, three letters.'})],
+ w=>({firstTap:true,more:[b(`Now the other sounds: ${sounds(w).slice(1).length} more. One letter for each sound.`,soundDots(sounds(w).length),{say:`Now listen for the rest: ${sounds(w).slice(1).map(PHV).join(', ')}. One letter for each sound.`})]}),
  [['How do we spell a short word like sat?','Say each sound and write a letter for each one',['Guess the letters','Write the first letter only'],'Each sound gets its own letter: s, a, t.'],['How many letters does cat have?','3, one for each sound',['2','5'],'c, a, t: three sounds, three letters.']]);
 S['sh, ch, th, ng, ck']=SP(0,['Some sounds need two letters. Two letters, one sound!',b('ship: sh, i, p. The sh sound is s and h together.',tiles('ship',[[0,2]]))],
  w=>{const f=first(w,['sh','ch','th','ng','ck']),d=DIG[f.c]||['Listen for the sound made by two letters.',[]];return{m:f.m,note:d[0],alts:d[1]}},
@@ -561,8 +561,8 @@ S['tion']=SP(2,['The shun sound at the end of a word is usually spelt tion.',b('
  [['How is the shun sound at the end of station spelt?','tion',['shun','son'],'tion says shun: station, action, motion.'],['Which word is spelt right?','motion',['moshun','motian'],'mo-tion: tion says shun.']]);
 S['Homophones']={i:['Homophones sound the same but have different spellings and meanings. Use the sentence to choose.',b('I can see the sea. see is looking. sea is salty water.',V.chips(['see 👀','sea 🌊']))],w:homWalk,
  q:[['What is a homophone?','A word that sounds the same as another but means something different',['A word that rhymes','A very long word'],'see and sea sound the same, but mean different things.'],['How do you choose the right homophone?','Think about what the sentence means',['Pick the shorter one','Pick the first one'],'The meaning of the sentence tells you which spelling to use.']]};
-S['Year 2 tricky words']=SP(2,['Year 2 tricky words: sound out what you can, then learn the tricky bit.',b('could: c, then oul says the short oo, then d. The l is silent.',tiles('could',[[1,4]]))],trickInfo,
- [['In could, would and should, which letter is silent?','l',['d','c'],'oul says the short oo, and the l is silent.'],['Why is find spelt with just i?','Before nd, the i says its name',['It is a mistake','Because of the f'],'Before nd and ld, the i often says eye: find, kind, child.']]);
+S['Year 2 tricky words']=SP(2,['Year 2 tricky words: sound out what you can, then learn the tricky bit.',b('could: c, then oul says oo, then d. The l is silent.',tiles('could',[[1,4]]))],trickInfo,
+ [['In could, would and should, which letter is silent?','l',['d','c'],'oul says oo, and the l is silent.'],['Why is find spelt with just i?','Before nd, the i says its name',['It is a mistake','Because of the f'],'Before nd and ld, the i often says eye: find, kind, child.']]);
 for(const nm of ['Year 3 and 4 words: accident to February','Year 3 and 4 words: forward to occasion','Year 3 and 4 words: occasionally to women'])
  S[nm]=SP(3,['To learn a long word: say it in beats, spot the tricky part, then write it.',b('accident: ac-ci-dent. The tricky part is the double c.',tiles('accident',[[1,3]]))],trickInfo,
  [['What is the best way to learn a long tricky word?','Break it into beats and learn the tricky part',['Copy it once','Guess it each time'],'Say it in syllables, find the tricky part, then practise it.'],['In separate, which letter is often wrong?','The a in the middle: sep-a-rate',['The s','The t'],'Remember: there is a rat in separate.']]);
@@ -812,13 +812,13 @@ reg('f-sn',G);
 const gs=w=>typeof gsplit==='function'?gsplit(w):[...w];
 const RW={};
 const pscWalk=it=>{const w=big(it),g=gs(w),a=A(it),alien=it.ans==='alien';return[
- b('Say each sound.',V.chips(g.map(esc)),{say:`Say each sound: ${PHA.from(w,g).filter(Boolean).join(', ')}.`}),
- b(`Now push the sounds together: ${w}.`,q(`<b>${esc(w)}</b>`),{say:`Now push them together. ${PHA.from(w,g).filter(Boolean).join(', ')}. ${w}.`}),
+ b('Say each sound.',V.chips(g.map(esc)),{say:`Say each sound: ${g.map(PHV).join(', ')}.`}),
+ b(`Now push the sounds together: ${w}.`,q(`<b>${esc(w)}</b>`),{say:`Now push them together. ${g.map(PHV).join(', ')}. ${w}.`}),
  b(alien?`Is ${w} a word you know? No. It is made up: an alien word.`:`Is ${w} a word you know? Yes! It is a real word.`),
  rv(`${w} is ${alien?'an':'a'} ${a}.`,q(alien?'👽':'🏆'))]};
-RW['Real or alien? (Phase 2 and 3 sounds)']={i:['Alien words are made-up words. Read them the same way: say each sound, then blend.',b('v-a-p: vap. Not a word we know, so it is an alien word!',V.chips(['v','a','p']),{say:'⟦v⟧, ⟦a⟧, ⟦p⟧. vap! Not a word we know: an alien word.'})],w:pscWalk,
+RW['Real or alien? (Phase 2 and 3 sounds)']={i:['Alien words are made-up words. Read them the same way: say each sound, then blend.',b('v-a-p: vap. Not a word we know, so it is an alien word!',V.chips(['v','a','p']),{say:'vvv, a, puh. vap! Not a word we know: an alien word.'})],w:pscWalk,
  q:[['How do you read an alien word?','Say each sound, then blend them',['Guess from the first letter','Skip it'],'Alien words follow the same sound rules as real words.'],['Is shug a real word?','No, it is an alien word',['Yes','It is a tricky word'],'sh-u-g blends to shug, which is not a real word.']]};
-RW['Real or alien? (Phase 4 and 5 sounds)']={i:['Longer alien words have blends and special sounds. Find the sounds first, then blend.',b('s-t-r-oa-m. stroam? Not a word: alien!',V.chips(['s','t','r','oa','m']),{say:'⟦s⟧, ⟦t⟧, ⟦r⟧, ⟦oa⟧, ⟦m⟧. stroam! An alien word.'})],w:pscWalk,
+RW['Real or alien? (Phase 4 and 5 sounds)']={i:['Longer alien words have blends and special sounds. Find the sounds first, then blend.',b('s-t-r-oa-m. stroam? Not a word: alien!',V.chips(['s','t','r','oa','m']),{say:'sss, tuh, rrr, oh, mmm. stroam! An alien word.'})],w:pscWalk,
  q:[['In "sploid", which letters make one sound?','oi',['sp','ld'],'oi is one sound, like in coin.'],['Why read every sound in a word like blurst?','So you do not miss the blend at the start or end',['Because it is short','So it rhymes'],'b-l-ur-s-t: every sound matters.']]};
 const ROOTW={gently:'gentle',happily:'happy',sadly:'sad',quickly:'quick',admiration:'admire',preparation:'prepare',invitation:'invite',information:'inform',nervous:'nerve',famous:'fame',joyous:'joy',poisonous:'poison',dangerous:'danger',electrician:'electric',musician:'music',magician:'magic'};
 const partsWalk=pre=>it=>{const w=LN(it).split('.')[0],P=big(it).split('·').map(x=>x.trim()),a=A(it);const root=pre?P[1]:(ROOTW[w]||P[0]);return[

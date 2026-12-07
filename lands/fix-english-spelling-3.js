@@ -20,16 +20,16 @@ const tapBeat=(ask,opts,ans,html,no)=>({text:ask,say:ask,html,tap:{opts:opts.map
 /* ================= statutory spelling words (Years 5 and 6) =================
    word | beats as written | beats as a UK voice should say them | [tricky part] | the tricky bit (never the whole word) | two wrong spellings for the TAP */
 const SW={};
-`accommodate|ac-com-mo-date|ack, kom, ⟦er⟧, date|a[cc]o[mm]odate|It is big enough to hold two pairs: a double c and a double m.|accomodate,acommodate
+`accommodate|ac-com-mo-date|ack, kom, uh, date|a[cc]o[mm]odate|It is big enough to hold two pairs: a double c and a double m.|accomodate,acommodate
 embarrass|em-bar-rass|em, bar, russ|emba[rr]a[ss]|Two pairs of double letters: a double r and a double s.|embarass,embarras
 environment|en-vi-ron-ment|en, vye, run, ment|enviro[n]ment|There is an n you hardly hear, just before the ment at the end.|enviroment,envirnment
 equipment|e-quip-ment|ih, kwip, ment|e[qu]ipment|equip, then ment. The kw sound is spelt qu, and equip keeps one p.|equippment,ekwipment
 especially|es-pe-cial-ly|ess, pesh, ul, ee|[e]spe[ci]a[ll]y|It starts with es, not ex. The middle sounds like special, and adding ly makes a double l.|expecially,especialy
-exaggerate|ex-ag-ger-ate|ig, zaj, ⟦er⟧, rate|exa[gg]e[r]ate|A double g, even though you hear a j sound, and only one r.|exagerate,exaggerrate
+exaggerate|ex-ag-ger-ate|ig, zaj, uh, rate|exa[gg]e[r]ate|A double g, even though you hear a j sound, and only one r.|exagerate,exaggerrate
 excellent|ex-cel-lent|ek, sell, unt|ex[c]e[ll]ent|A c hides after the x, then a double l. It ends in ent.|exellent,excelent
 existence|ex-is-tence|ig, ziss, tunce|exist[ence]|exist, then the ending. The ending has an e, not an a.|existance,existense
 explanation|ex-pla-na-tion|ek, spluh, nay, shun|expl[a]nation|explain drops its i when it becomes this word.|explaination,explanasion
-familiar|fa-mil-i-ar|⟦f+er⟧, mill, ee, ⟦er⟧|fami[l][iar]|One l, and it ends in iar, not ier.|familier,famillar
+familiar|fa-mil-i-ar|fuh, mill, ee, uh|fami[l][iar]|One l, and it ends in iar, not ier.|familier,famillar
 foreign|for-eign|forr, un|for[eig]n|The end has a silent g, like the g in reign, and the e comes before the i.|foriegn,forein
 forty|for-ty|for, tee|f[o]rty|four drops its u in this word.|fourty,forti
 frequently|fre-quent-ly|free, kwunt, lee|fre[qu]ent[ly]|frequent, then ly. The kw sound is spelt qu.|frequantly,freqently
@@ -40,22 +40,22 @@ hindrance|hin-drance|hin, druns|hin[dr]ance|Think of hinder: the e between the d
 identity|i-den-ti-ty|eye, den, tit, ee|identi[ty]|Four beats, and it ends in ity: say every beat.|identaty,idenity
 immediately|im-me-di-ate-ly|im, ee, dee, ut, lee|i[mm]edi[ate]ly|A double m, and immediate keeps its e before ly.|imediately,immediatly
 individual|in-di-vid-u-al|in, dih, vij, oo, ul|individ[ual]|The j sound is spelt d, and it ends in ual.|indivijual,individule
-interfere|in-ter-fere|in, ⟦t+er⟧, fear|inter[fere]|inter, then the end: it sounds like fear but is spelt ere.|interfear,interfeer
-interrupt|in-ter-rupt|in, ⟦t+er⟧, rupt|inte[rr]upt|inter, then rupt. Put them together and you get a double r.|interupt,intterupt
+interfere|in-ter-fere|in, tuh, fear|inter[fere]|inter, then the end: it sounds like fear but is spelt ere.|interfear,interfeer
+interrupt|in-ter-rupt|in, tuh, rupt|inte[rr]upt|inter, then rupt. Put them together and you get a double r.|interupt,intterupt
 language|lan-guage|lang, gwij|lan[gu]a[ge]|The letter u comes after the g, and the end sounds like ij but is spelt age.|langauge,languige
-leisure|lei-sure|lezh, ⟦er⟧|l[ei][s]ure|ei says eh here, and the zh sound is spelt s.|liesure,leasure
+leisure|lei-sure|lezh, uh|l[ei][s]ure|ei says eh here, and the zh sound is spelt s.|liesure,leasure
 lightning|light-ning|lite, ning|light[n]ing|light, then ning. There is no e in the middle: that would be a different word.|lightnig,litening
-marvellous|mar-vel-lous|mah, ⟦v+er⟧, luss|marve[ll]ous|marvel, then ous. In British English the l doubles.|marvellus,marverlous
+marvellous|mar-vel-lous|mah, vuh, luss|marve[ll]ous|marvel, then ous. In British English the l doubles.|marvellus,marverlous
 mischievous|mis-chie-vous|miss, chiv, uss|mischie[v]ous|Think of mischief: the f changes to v. Only three beats, so no extra i before ous.|mischievious,mischevous
 muscle|mus-cle|muss, ul|mus[c]le|A silent c after the s, and it ends in le.|mussle,muscel
-necessary|nec-es-sar-y|ness, ⟦er⟧, ⟦s+er⟧, ree|ne[c]e[ss]ary|One c and a double s, like a shirt with one collar and two sleeves.|neccessary,necesary
-neighbour|neigh-bour|nay, ⟦b+er⟧|n[eigh]b[our]|The ay sound is spelt eigh, as in eight, and the end is spelt our.|neihbour,naybour
+necessary|nec-es-sar-y|ness, uh, suh, ree|ne[c]e[ss]ary|One c and a double s, like a shirt with one collar and two sleeves.|neccessary,necesary
+neighbour|neigh-bour|nay, buh|n[eigh]b[our]|The ay sound is spelt eigh, as in eight, and the end is spelt our.|neihbour,naybour
 nuisance|nui-sance|nyoo, sunce|n[ui]s[ance]|The yoo sound is spelt ui, and it ends in ance.|nuisence,newsance
 occupy|oc-cu-py|ock, yoo, pie|o[cc]up[y]|A double c, and the pie sound at the end is spelt py.|ocupy,occupie
-occur|oc-cur|⟦er⟧, kur|o[cc]u[r]|A double c, but only one r at the end.|ocur,occurr
-opportunity|op-por-tu-ni-ty|op, ⟦er⟧, tyoo, nit, ee|o[pp]ortunity|A double p, then say all five beats.|oportunity,opportunaty
-parliament|par-lia-ment|par, ⟦l+er⟧, ment|parl[ia]ment|After the l come two vowels you hardly hear: first i, then a.|parlament,parliment
-persuade|per-suade|⟦p+er⟧, swade|pers[ua]de|The way sound is spelt ua.|perswade,persuaid
+occur|oc-cur|uh, kur|o[cc]u[r]|A double c, but only one r at the end.|ocur,occurr
+opportunity|op-por-tu-ni-ty|op, uh, tyoo, nit, ee|o[pp]ortunity|A double p, then say all five beats.|oportunity,opportunaty
+parliament|par-lia-ment|par, luh, ment|parl[ia]ment|After the l come two vowels you hardly hear: first i, then a.|parlament,parliment
+persuade|per-suade|puh, swade|pers[ua]de|The way sound is spelt ua.|perswade,persuaid
 physical|phys-i-cal|fiz, ih, kul|[ph][y]sical|The f sound is spelt ph, and the short i sound after it is spelt y.|fysical,phisical
 prejudice|prej-u-dice|prej, oo, diss|pre[j]ud[ice]|pre, then j, not dj. The end says iss but is spelt ice.|predjudice,prejudise
 privilege|priv-i-lege|priv, ill, ij|privil[e]g[e]|There is no d before the g, and the end is spelt with two e's: one before the g, one after.|priviledge,privelege
@@ -64,27 +64,27 @@ programme|pro-gramme|pro, gram|progra[mme]|In British English, the TV kind ends 
 pronunciation|pro-nun-ci-a-tion|pruh, nun, see, ay, shun|pronun[ci]ation|pronounce drops its o here: the middle says nun, not noun.|pronounciation,pronunsiation
 queue|queue|kyoo|[q]ueue|After the q, the yoo sound takes four letters, all vowels, taking turns.|que,queu
 recognise|rec-og-nise|reck, ug, nize|reco[g]ni[s]e|Don't forget the g you hardly hear, and in British English it ends in ise.|reconise,reckognise
-recommend|rec-om-mend|reck, ⟦er⟧, mend|re[c]o[mm]end|Only one c, but a double m.|reccomend,recomend
-relevant|rel-e-vant|rell, ⟦er⟧, vunt|rel[e]v[ant]|The middle letter is e, and it ends in ant.|relevent,revelant
-restaurant|res-tau-rant|ress, ⟦t+er⟧, ront|rest[au]r[ant]|There is an au in the middle that you hardly hear, and it ends in ant.|resturant,restaurent
+recommend|rec-om-mend|reck, uh, mend|re[c]o[mm]end|Only one c, but a double m.|reccomend,recomend
+relevant|rel-e-vant|rell, uh, vunt|rel[e]v[ant]|The middle letter is e, and it ends in ant.|relevent,revelant
+restaurant|res-tau-rant|ress, tuh, ront|rest[au]r[ant]|There is an au in the middle that you hardly hear, and it ends in ant.|resturant,restaurent
 rhyme|rhyme|rime|r[h][y]me|A silent h after the r, the eye sound is spelt y, and there is an e at the end.|ryhme,rhime
 rhythm|rhy-thm|rith, um|r[h][y]thm|No a, e, i, o or u at all: a silent h after the r, and the i sound is spelt y.|rythm,rhythum
 sacrifice|sac-ri-fice|sack, rih, fice|sacr[i]f[ice]|The middle vowel is i, not ‘a’ or ‘e’, and it ends in ice.|sacrafice,sacrifise
-secretary|sec-re-tar-y|seck, ⟦r+er⟧, ⟦t+er⟧, ree|secr[e]tary|Think of secret: keep its e, then add ary.|secratary,secetary
-shoulder|shoul-der|shole, ⟦d+er⟧|sh[oul]der|The oh sound is spelt oul, with a quiet l.|sholder,showlder
-signature|sig-na-ture|sig, ⟦n+er⟧, ⟦ch+er⟧|si[g]na[ture]|Think of sign: here you can hear the g. The end is spelt ture.|signiture,sygnature
+secretary|sec-re-tar-y|seck, ruh, tuh, ree|secr[e]tary|Think of secret: keep its e, then add ary.|secratary,secetary
+shoulder|shoul-der|shole, duh|sh[oul]der|The oh sound is spelt oul, with a quiet l.|sholder,showlder
+signature|sig-na-ture|sig, nuh, chuh|si[g]na[ture]|Think of sign: here you can hear the g. The end is spelt ture.|signiture,sygnature
 sincere|sin-cere|sin, seer|sin[c][ere]|The s sound in the middle is spelt c, and the end sounds like ear but is spelt ere.|sinsere,sincear
-soldier|sol-dier|sole, ⟦j+er⟧|sol[di]er|The j sound is spelt di.|soljer,soldjer
+soldier|sol-dier|sole, juh|sol[di]er|The j sound is spelt di.|soljer,soldjer
 stomach|stom-ach|stum, uck|st[o]m[ach]|The o says u, and the uck sound at the end is spelt ach.|stomack,stumach
-sufficient|suf-fi-cient|⟦s+er⟧, fish, unt|su[ff]i[ci]ent|A double f, and the sh sound is spelt ci.|suficient,sufficent
-suggest|sug-gest|⟦s+er⟧, jest|su[gg]est|A double g, even though the second g says j.|sugest,suggjest
+sufficient|suf-fi-cient|suh, fish, unt|su[ff]i[ci]ent|A double f, and the sh sound is spelt ci.|suficient,sufficent
+suggest|sug-gest|suh, jest|su[gg]est|A double g, even though the second g says j.|sugest,suggjest
 symbol|sym-bol|sim, bul|s[y]mb[o]l|The i sound is spelt y, and it ends in ol.|simbol,symbel
 system|sys-tem|siss, tum|s[y]stem|The i sound is spelt y.|sistem,systum
-temperature|tem-per-a-ture|tem, ⟦p+er⟧, ⟦r+er⟧, ⟦ch+er⟧|temper[a]ture|Think of temper, then an a you hardly hear, then ture.|temprature,temperture
-thorough|thor-ough|⟦th+er⟧, ⟦r+er⟧|thor[ough]|It starts like thor, and the uh sound at the end is spelt ough.|thorogh,thurough
+temperature|tem-per-a-ture|tem, puh, ruh, chuh|temper[a]ture|Think of temper, then an a you hardly hear, then ture.|temprature,temperture
+thorough|thor-ough|thuh, ruh|thor[ough]|It starts like thor, and the uh sound at the end is spelt ough.|thorogh,thurough
 twelfth|twelfth|twelfth|twel[f]th|twelve changes its ve to f, then adds th.|twelth,twelvth
-variety|va-ri-e-ty|⟦v+er⟧, rye, ⟦er⟧, tee|var[i]e[ty]|Think of vary: the y changes to i before the ending.|vareity,varity
-vegetable|veg-e-ta-ble|vej, ⟦er⟧, ⟦t+er⟧, bul|veg[e]t[able]|There is an e straight after veg, even though many people skip it. It ends in able.|vegtable,vegetible
+variety|va-ri-e-ty|vuh, rye, uh, tee|var[i]e[ty]|Think of vary: the y changes to i before the ending.|vareity,varity
+vegetable|veg-e-ta-ble|vej, uh, tuh, bul|veg[e]t[able]|There is an e straight after veg, even though many people skip it. It ends in able.|vegtable,vegetible
 vehicle|ve-hi-cle|vee, ih, kul|ve[h]i[cle]|There is a silent h in the middle, and it ends in cle.|veicle,vehical
 yacht|yacht|yot|ya[ch]t|It sounds like yot, but there is a silent ch before the t.|yot,yaht
 conscience|con-science|kon, shunce|con[sc]ience|Think of con, then science: the s and c sit together.|consience,conshence
