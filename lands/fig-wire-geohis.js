@@ -146,6 +146,8 @@ bank('a-geo','g5tz',[
  [/different countries have different times/,()=>M('world',{lines:['tz','equator'],names:false,dots:['London','New York','Tokyo']})],
  [/New York|Tokyo/,()=>M('world',{lines:['tz'],dots:['London','New York','Tokyo'],cap:'Dashed lines: 15° time-zone bands. The Earth turns from west to east.'})],
  [/line through Greenwich/,()=>M('world',{lines:['meridian'],names:false,dots:['Greenwich']})],
+ /* audit 7 Dec reworded this item: the 0° line through London, unlabelled (a 'Greenwich' label would print the answer) */
+ [/clock time used in the UK in winter/,()=>M('world',{lines:['meridian','tz'],names:false,dots:['London']})],
  [/Russia/,()=>M('world',{hl:['Russia']})]]);
 /* g6grid: a real grid with a real OS symbol; read eastings (along) first, then northings (up) */
 const GSYM={church_tower:'church with a tower',church_spire:'church with a spire',parking:'car park',trig:'triangulation pillar',pub:'pub',school:'school',campsite:'campsite'};

@@ -238,8 +238,8 @@ function roomOpen(app,L){app.innerHTML=`<div class="lk"><h2>${L.icon} ${L.name}<
  K.$('#plGo').onclick=()=>K.round(app,L,K.curStep(L),cfg(app,L));K.$('#plBk').onclick=()=>PAL.open(app);
  K.$$('.lk-step',app).forEach(b=>b.onclick=()=>{const i=+b.dataset.step;if(!K.stepOpen(L,i)){H.say('Finish the one before first!');return}K.round(app,L,i,cfg(app,L))})}
 R.forEach(L=>L.open=app=>roomOpen(app,L));
-PAL.open=app=>{app.innerHTML=`<div class="lk"><h2>🏰 Wonder Palace</h2><p class="lede">Four magic rooms. Which one shall we visit?</p><div class="pl-rooms">${R.map(L=>{const n=L.STEPS.reduce((a,s)=>a+s.skills.length,0),m=L.STEPS.reduce((a,s)=>a+s.skills.filter(id=>K.sk(L.id,id).done).length,0);
-  return `<button class="pl-room" data-r="${L.id}"><span class="e">${L.icon}</span><h3>${L.name}</h3><small>${L.what}</small><span class="bar"><i style="width:${m/n*100}%"></i></span></button>`}).join('')}</div></div>`;
+PAL.open=app=>{app.innerHTML=`<div class="lk"><h2>🏰 Wonder Palace</h2><p class="lede">Four magic rooms. Which one shall we visit?</p><div class="pl-rooms">${R.map(L=>{const n=L.STEPS.reduce((a,s)=>a+s.skills.length,0),m=L.STEPS.reduce((a,s)=>a+s.skills.filter(id=>K.skPassed(L.id,id)).length,0);/* 7 Dec: competency, not the later-day check; the bar shows partial progress */
+  return `<button class="pl-room" data-r="${L.id}"><span class="e">${L.icon}</span><h3>${L.name}</h3><small>${L.what}</small><span class="bar"><i style="width:${window.PSHOW?PSHOW.pct(L.STEPS.flatMap(s=>s.skills.map(id=>[L.id,id]))):m/n*100}%"></i></span></button>`}).join('')}</div></div>`;
  K.$$('.pl-room',app).forEach(b=>b.onclick=()=>{const L=R.find(x=>x.id===b.dataset.r);roomOpen(app,L);H.say(`Welcome to ${L.name.replace("Dr {KID}'s","Doctor {KID}'s")}!`)});H.say('Welcome to the Wonder Palace! Which room shall we visit?')};
 PAL.G=G;PAL.demo=(app,id)=>{if(id==='home')return PAL.open(app);const L=R.find(x=>x.STEPS.some(s=>s.skills.includes(id)));K.round(app,L,0,cfg(app,L),[{id,check:false}])};
 K.register(PAL);R.forEach(L=>{K.register(L);K.feed(L)});

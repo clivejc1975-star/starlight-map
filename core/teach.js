@@ -50,11 +50,11 @@ T.play=(beats,opt={})=>new Promise(res=>{if(!beats||!beats.length)return res(fal
   o.innerHTML=`<div class="tch-card ${opt.mode||'lesson'} ${opt.old?'old':''}" role="dialog" aria-label="${lab}">
    <div class="tch-top"><span class="tch-lab">${opt.mode==='walk'?'💡':'🌟'} ${lab}</span><span class="tch-dots">${beats.map((_,j)=>`<i class="${j<i?'on':j===i?'now':''}"></i>`).join('')}</span>
     <button class="tch-ic" id="tSay" aria-label="Say it again">🔊</button><button class="tch-ic" id="tX" aria-label="Close">✕</button></div>
-   ${b.html?`<div class="tch-vis">${b.html}</div>`:''}<p class="tch-cap">${cap||''}</p>
+   ${b.html?`<div class="tch-vis">${b.html}</div>`:''}<p class="tch-cap">${PHA.plain(cap||'')}</p>
    ${b.tap?`<div class="tch-opts">${b.tap.opts.map((x,j)=>`<button class="tch-opt" data-j="${j}">${x}</button>`).join('')}</div>`:''}
    <div class="tch-row">${b.tap?'':`<button class="tch-go" id="tNext">${last?(opt.end||'Now you try! ▶'):'Next ▶'}</button>`}</div></div>`;
   o.hidden=false;if(opt.old)T.fixOld(o.querySelector('.tch-vis'));
-  window.__tch={mode:opt.mode||'lesson',key:opt.key,i,n:beats.length,tap:b.tap?b.tap.ans:null,cap:strip(cap),reveal:!!b.reveal};
+  window.__tch={mode:opt.mode||'lesson',key:opt.key,i,n:beats.length,tap:b.tap?b.tap.ans:null,cap:PHA.plain(strip(cap)),reveal:!!b.reveal};
   o.querySelector('#tX').onclick=close;o.querySelector('#tSay').onclick=()=>{if(b.lang==='fr'&&window.H)H.say(b.say,{lang:'fr'});else say(b.say||strip(cap))};
   if(b.lang==='fr'&&window.H)H.say(b.say,{lang:'fr'});else say(b.say||strip(cap));
   /* staged reveal: children marked .ts appear one by one, so a method unfolds step by step */
@@ -86,7 +86,7 @@ T.hintHTML=(key,item,fallback)=>{if(!T.on())return '';const lv=T.level(key);if(!
  const leak=x=>{x=x.toLowerCase();return (has(x,ans)&&!has(q,ans))||(has(x,an2)&&!has(q,an2))};
  /* a cue sentence that would name the answer is dropped; the rest of the cue still shows */
  const keep=leak(c)?c.split(/(?<=[.!?:])\s+/).filter(x=>!leak(x)).join(' '):c;if(!keep.trim())return '';
- return `<p class="tch-h l${lv}" id="tchH"><b>💡</b> ${keep}</p>`};
+ return `<p class="tch-h l${lv}" id="tchH"><b>💡</b> ${PHA.plain(keep)}</p>`};
 T.oldFor=key=>{const sp=T.U[key];return !!(sp&&sp.y>=3)};
 /* a worked example must never be the question she is about to answer: draw a fresh one from the same generator */
 T.genFor=key=>{const m=/^L:([^:]+):(.*)$/.exec(key);if(m){const st0=(LADS[m[1]]||[]).find(x=>x.name===m[2]);return st0&&st0.gen}
@@ -106,7 +106,7 @@ const ladKey=()=>{try{if(!R)return null;if(R.kind==='story'||R.w==='rea'||R.w===
  if(R.w==='mul'||R.w==='div')return `T:${R.w}:${R.kind}`}catch(e){}return null};
 const ladItem=()=>{try{const x=R.items[R.q];if(R.w==='mul'||R.w==='div'){const n=typeof x==='object'?x.n:x;return{n,k:x&&x.k||R.k,stage:R.kind}}return x&&x.it}catch(e){return null}};
 T.ladKey=ladKey;T.ladItem=ladItem;
-const toFair=q=>({big:q.big||q.say,sub:q.sub||'Think it through',line:q.say,scene:q.html||'',ch:q.opts.map((o,i)=>({v:i,h:o,s:strip(o)})),ans:q.ans,wide:true,
+const toFair=q=>({big:q.big||q.say,sub:q.sub||'Think it through',line:q.say,scene:q.html||'',ch:q.opts.map((o,i)=>({v:i,h:o,s:PHA.optSay(q.say,strip(o))})),ans:q.ans,wide:true,
  help:q.why,right:q.why,__why:1});
 /* every ladder start: one understanding question goes into the round (it counts toward the step like any question) */
 const _start=startLevel;
@@ -152,7 +152,7 @@ const tagG=(landId,G)=>{if(!G||G.__tch)return;Object.defineProperty(G,'__tch',{v
  /* several lands can share one G (Potion Lab + Greenhouse, the four Palace rooms): key each skill by the land whose steps hold it */
  const owner=id=>{const own=Object.values(LK.LANDS).filter(L=>(L.STEPS||[]).some(st=>st.skills.includes(id)));return (own.find(L=>L.id===landId)||own.find(L=>L.G===G)||own[0]||{id:landId}).id};
  for(const id of Object.keys(G)){const g=G[id];if(typeof g!=='function')continue;const key=`K:${owner(id)}:${id}`;ORIG[key]=ORIG[key]||g;
-  G[id]=function(){if(T.on()&&T.U[key]&&T.U[key].why&&Math.random()<0.18){const q=T.whyQ(key);if(q)return Object.assign({key:'why#'+q.say+'#'+q.opts[q.ans],wordy:true,hear:q.opts.map(strip)},q,{opts:q.opts,__tk:key})}
+  G[id]=function(){if(T.on()&&T.U[key]&&T.U[key].why&&Math.random()<0.18){const q=T.whyQ(key);if(q)return Object.assign({key:'why#'+q.say+'#'+q.opts[q.ans],wordy:true,hear:q.opts.map(o=>PHA.optSay(q.say,strip(o)))},q,{opts:q.opts,__tk:key})}
    const Q=g.apply(this,arguments);if(Q&&typeof Q==='object'){Q.__tk=key;if(Q.mount&&!Q.mount.__tch){const m=Q.mount;Q.mount=function(box,answer){const self=this;
      const go=()=>{const r=m.call(self,box,(first)=>{T.res(key,first);return answer(first)});try{const q=document.querySelector('.lk-q');document.getElementById('tchH')?.remove();const h=T.hintHTML(key,Q,Q.cue);if(q&&h)q.insertAdjacentHTML('afterend',h)}catch(e){}return r};
      if(T.on()&&T.needLesson(key)){const again=st().seen[key]==='again';T.lesson(key,Q,again?'again':'').then(()=>{if(box.isConnected){go();say(Q.say)}})}else go()};Q.mount.__tch=1}}

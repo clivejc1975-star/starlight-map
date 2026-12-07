@@ -15,8 +15,8 @@ const row=a=>`<div class="tv-row">${a.join('')}</div>`;
 
 /* the sounds of one word item, as the stepping stones show them */
 const parts=(s,it)=>{const ch=it.c?it.c.map(z=>z.split('=')):null;
- const gs=ch?ch.map(z=>z[0]):RSTG[s].split&&typeof gsplitE==='function'?gsplitE(it.w):typeof gsplit==='function'?gsplit(it.w):[...it.w];
- return gs.map((g,i)=>({show:g==='_e'?'e':g.replace(/_e$/,''),say:ch?(ch[i].length>1?ch[i][1]:ph(ch[i][0])):(g==='_e'?'':ph(g)),split:g.includes('_'),silent:g==='_e'||(ch&&ch[i].length>1&&ch[i][1]===''),custom:!!(ch&&ch[i].length>1)}))};
+ const gs=ch?ch.map(z=>z[0]):RSTG[s].split&&typeof gsplitE==='function'?gsplitE(it.w):typeof gsplit==='function'?gsplit(it.w):[...it.w];const SS=PHA.stage(it,gs);
+ return gs.map((g,i)=>({show:g==='_e'?'e':g.replace(/_e$/,''),say:SS[i],split:g.includes('_'),silent:g==='_e'||(ch&&ch[i].length>1&&ch[i][1]===''),custom:!!(ch&&ch[i].length>1)}))};
 
 const wordWalk=s=>it=>{const P=parts(s,it),w=it.w,said=P.filter(p=>p.say).map(p=>p.say);const out=[];
  const isParts=it.c&&/^(y2end|y3pre)$/.test(RSTG[s].id),quietN=P.length-said.length;
@@ -45,7 +45,7 @@ const isT=w=>typeof isTricky==='function'?isTricky(w):false;
 const sentWalk=s=>it=>{const ws=it.s.split(/\s+/),whole=RSTG[s].whole;const a=it.a,bb=it.b;
  const out=[b('Read it one word at a time. Point to each word.',row(ws.map(x=>`<span class="tv-chip" style="font-size:30px;${isT(x)?'border:3px solid #ff8fc0':''}">${esc(x)}</span>`)),{say:ws.join('. ')})];
  if(!whole){const key=ws.map(x=>x.toLowerCase().replace(/[^a-z]/g,'')).find(x=>x===a)||ws.map(x=>x.toLowerCase().replace(/[^a-z]/g,'')).find(x=>x.length>=3&&!isT(x));
-  if(key&&typeof gsplit==='function'){const g=gsplit(key);out.push(b(`Sound out ${key}: ${g.join('-')}. ${key}!`,row(g.map(x=>stone(x))),{say:`${g.map(ph).join(', ')}. ${key}!`}))}
+  if(key&&typeof gsplit==='function'){const g=gsplit(key);out.push(b(`Sound out ${key}: ${g.join('-')}. ${key}!`,row(g.map(x=>stone(x))),{say:`${PHA.from(key,g).filter(Boolean).join(', ')}. ${key}!`}))}
   if(ws.some(isT))out.push(b('The words with pink edges are tricky words. We know them by heart.',row(ws.map(x=>`<span class="tv-chip" style="font-size:30px;${isT(x)?'border:3px solid #ff8fc0':''}">${esc(x)}</span>`))))}
  out.push(b('Now read it smoothly, like talking.',`<div class="tv-eq" style="font-size:30px">${esc(it.s)}</div>`,{say:it.s}));
  out.push({text:'Look at the picture. Does it match the words?',say:'Look at the picture. Does it match the words?',html:`<div class="tv-big">${emo(bb)} ${emo(a)}</div>`,tap:{opts:['yes','no'],ans:it.yes?0:1,no:'Read the words again, then look carefully.'}});
@@ -54,16 +54,16 @@ const sentWalk=s=>it=>{const ws=it.s.split(/\s+/),whole=RSTG[s].whole;const a=it
 
 /* ---------- stage intros ---------- */
 const IN={
- p2a:['Every letter makes a sound. Say each sound, then push them together. That is blending!',b('c, a, t… cat!',row(['c','a','t'].map(x=>stone(x))),{say:'kuh, a, tuh. Push them together: cat!'})],
- p2b:['Some sounds need two letters. Two letters, one sound!',b('sh, i, p… ship! s and h make sh.',row(['sh','i','p'].map(x=>stone(x,x==='sh'))),{say:'shhh, ih, puh. ship! s and h together say shhh.'})],
- p3:['Some sounds are long. Two or three letters make one long sound.',b('r, ai, n… rain! a and i make ay.',row(['r','ai','n'].map(x=>stone(x,x==='ai'))),{say:'rrr, ay, nnn. rain!'})],
- p4:['Some words have two sounds side by side at the start or end. Say them both!',b('f, r, o, g… frog! Don\'t forget the r.',row(['f','r','o','g'].map(x=>stone(x,x==='f'||x==='r'))),{say:'fff, rrr, o, guh. frog!'})],
- p5:['More two-letter sounds! ou, ie, ea, oy, ir and friends.',b('c, l, ou, d… cloud! o and u say ow.',row(['c','l','ou','d'].map(x=>stone(x,x==='ou'))),{say:'kuh, lll, ow, duh. cloud!'})],
- split:['Magic e! The e at the end is quiet. It jumps back over one letter and makes the vowel say its name.',b('c, a-e, k… cake! The a says ay.',row(['c','a','k','e'].map(x=>stone(x,x==='a'||x==='e'))),{say:'kuh, ay, kuh. cake! The magic e makes the a say ay.'})],
+ p2a:['Every letter makes a sound. Say each sound, then push them together. That is blending!',b('c, a, t… cat!',row(['c','a','t'].map(x=>stone(x))),{say:'⟦k⟧, ⟦a⟧, ⟦t⟧. Push them together: cat!'})],
+ p2b:['Some sounds need two letters. Two letters, one sound!',b('sh, i, p… ship! s and h make sh.',row(['sh','i','p'].map(x=>stone(x,x==='sh'))),{say:'⟦sh⟧, ⟦i⟧, ⟦p⟧. ship! s and h together say ⟦sh⟧.'})],
+ p3:['Some sounds are long. Two or three letters make one long sound.',b('r, ai, n… rain! a and i make ay.',row(['r','ai','n'].map(x=>stone(x,x==='ai'))),{say:'⟦r⟧, ⟦ai⟧, ⟦n⟧. rain!'})],
+ p4:['Some words have two sounds side by side at the start or end. Say them both!',b('f, r, o, g… frog! Don\'t forget the r.',row(['f','r','o','g'].map(x=>stone(x,x==='f'||x==='r'))),{say:'⟦f⟧, ⟦r⟧, ⟦o⟧, ⟦g⟧. frog!'})],
+ p5:['More two-letter sounds! ou, ie, ea, oy, ir and friends.',b('c, l, ou, d… cloud! o and u say ow.',row(['c','l','ou','d'].map(x=>stone(x,x==='ou'))),{say:'⟦k⟧, ⟦l⟧, ⟦ow⟧, ⟦d⟧. cloud!'})],
+ split:['Magic e! The e at the end is quiet. It jumps back over one letter and makes the vowel say its name.',b('c, a-e, k… cake! The a says ay.',row(['c','a','k','e'].map(x=>stone(x,x==='a'||x==='e'))),{say:'⟦k⟧, ⟦ai⟧, ⟦k⟧. cake! The magic e makes the a say ⟦ai⟧.'})],
  y2end:['Long words have a root word and an ending. Read the root, then the ending.',b('run + ning… running!',row(['run','ning'].map(x=>stone(x))),{say:'run, ning. running!'})],
- y2alt:['Some sounds have sneaky spellings. kn says n, wr says r, ph says f.',b('kn, i-e, f… knife! The k is quiet.',row(['kn','i','f','e'].map(x=>stone(x,x==='kn'))),{say:'nnn, eye, fff. knife! The k is quiet.'})],
+ y2alt:['Some sounds have sneaky spellings. kn says n, wr says r, ph says f.',b('kn, i-e, f… knife! The k is quiet.',row(['kn','i','f','e'].map(x=>stone(x,x==='kn'))),{say:'⟦n⟧, ⟦igh⟧, ⟦f⟧. knife! The k is quiet.'})],
  y3pre:['Split long words into parts: a beginning, a root word, an ending.',b('un + hap + py… unhappy!',row(['un','hap','py'].map(x=>stone(x))),{say:'un, hap, pee. unhappy!'})],
- tricky:['Tricky words have a tricky bit. We sound out what we can, and learn the tricky bit by heart.',b('the: th, then the e says uh.',row(['th','e'].map(x=>stone(x,x==='e'))),{say:'the. th, then the e says uh. That is the tricky bit.'})],
+ tricky:['Tricky words have a tricky bit. We sound out what we can, and learn the tricky bit by heart.',b('the: th, then the e says uh.',row(['th','e'].map(x=>stone(x,x==='e'))),{say:'the. ⟦dh⟧, then the e says ⟦er⟧. That is the tricky bit.'})],
  sent:['Read a sentence one word at a time. Then read it smoothly and check the picture.',b('A cat is on a bed. 🐱🛏️',`<div class="tv-eq" style="font-size:30px">A cat is on a bed.</div>`)]};
 const WHY={
  word:[['What do you do after you say each sound?','Push the sounds together',['Say them backwards','Stop and guess'],'Blending: c, a, t… cat!'],['How do you read a new word?','Say each sound, then blend',['Look at the picture only','Guess from the first letter'],'Every sound matters. Then push them together.']],
