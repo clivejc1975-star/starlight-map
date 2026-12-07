@@ -223,7 +223,6 @@ def main():
     db = sqlite3.connect(db_f); db.execute('create table if not exists c(k text primary key, kind text, text text, ps text, whole blob, cuts blob, err text, norm text)')
     have = set(r[0] for r in db.execute('select k from c'))
     todo = []
-    import importlib; sys.path.insert(0, '/mnt/project-files/willow-ipad/pwa')
     # every sentence and every recorded template instance is one job; segments come from jobs.json (made by the JS splitter)
     for s in J.get('en_jobs', []):
         k = key('en', json.dumps(s['seg'], ensure_ascii=False))
