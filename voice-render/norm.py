@@ -103,8 +103,8 @@ def lex():
     """English words misaki knows (British gold + silver lexicon), lower case"""
     global _LEX
     if _LEX is None:
-        import misaki   # must be there: without it the readings (and so the recording keys) would silently differ
-        d = os.path.join(os.path.dirname(misaki.__file__), 'data')
+        import importlib.util   # misaki must be installed: without its lexicon the readings (and recording keys) would differ
+        d = os.path.join(importlib.util.find_spec('misaki').submodule_search_locations[0], 'data')
         _LEX = set(k.lower() for f in ('gb_gold.json', 'gb_silver.json') for k in json.load(open(os.path.join(d, f), encoding='utf-8')))
     return _LEX
 
