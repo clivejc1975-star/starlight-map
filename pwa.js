@@ -1,6 +1,6 @@
 /* Standalone iPad build only: offline app, grown-up gate, name, backup and restore. Loaded last. */
 (function(){
- var APPV='sm-07c7a61888';
+ var APPV='sm-46232c0fa1';
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   navigator.serviceWorker.register('sw.js').catch(function(){})}
  var persisted=null;

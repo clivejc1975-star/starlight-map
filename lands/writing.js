@@ -2,8 +2,9 @@
 /* LETTERS. Box: ascender/cap 70, x-height 170, baseline 300, descender 380.
    Lowercase: continuous cursive, matched to the Twinkl sheet from {KID}'s school (looped b f h k l, no f crossbar). Every main stroke starts on the line at (0,300) with a lead-in (the first C)
    and ends at (w,300), or at x-height (w,175) for top-exit letters (o b r v w). x = extra strokes after the word.
-   Print capitals: UK print style, separate strokes. Cursive capitals: j = index of the stroke that joins on to the
-   next letter (null = no join, the next letter starts with its own lead-in after a gap). */
+   Capitals: matched to Twinkl's own capitals poster (8 Dec 2026, the parent's picture of "Cursive Alphabet Letter Formation Poster Upper Case").
+   Twinkl's capitals are print-style and never join the next letter, so the same shapes serve every stage. I and J carry Twinkl's bars.
+   Stroke order is not shown on that poster: the order here is the usual UK one. */
 const LOW={
  a:{p:'M 0 300 C 20 250 70 172 150 178 C 120 165 67 172 64 235 C 62 300 137 312 167 245 L 170 172 L 170 282 C 172 300 195 302 222 300',w:222},
  b:{p:'M 0 300 C 60 300 130 170 122 105 C 116 62 80 64 82 108 L 86 285 C 96 310 168 308 168 240 C 168 185 105 175 88 212 C 110 182 150 176 200 176',w:200,top:1},
@@ -42,8 +43,8 @@ const CAP={ // UK print capitals
  F:{s:['M 30 70 L 30 300','M 30 70 L 160 70','M 30 185 L 140 185'],w:175},
  G:{s:['M 178 110 C 140 55 30 60 28 185 C 26 310 150 315 180 250 L 180 198 L 120 198'],w:210},
  H:{s:['M 30 70 L 30 300','M 170 70 L 170 300','M 30 185 L 170 185'],w:200},
- I:{s:['M 60 70 L 60 300'],w:120},
- J:{s:['M 130 70 L 130 245 C 130 315 40 315 30 255'],w:165},
+ I:{s:['M 60 70 L 60 300','M 25 70 L 95 70','M 25 300 L 95 300'],w:120},
+ J:{s:['M 130 70 L 130 245 C 130 315 40 315 30 255','M 85 70 L 175 70'],w:185},
  K:{s:['M 30 70 L 30 300','M 165 70 L 30 205','M 78 158 L 170 300'],w:190},
  L:{s:['M 30 70 L 30 300 L 155 300'],w:170},
  M:{s:['M 25 300 L 25 70 L 110 220 L 195 70 L 195 300'],w:220},
@@ -61,34 +62,7 @@ const CAP={ // UK print capitals
  Y:{s:['M 25 70 L 100 185 L 175 70','M 100 185 L 100 300'],w:200},
  Z:{s:['M 25 70 L 175 70 L 25 300 L 175 300'],w:200}
 };
-const CUR={ // cursive capitals
- A:{s:['M 15 300 C 50 300 95 160 115 70 C 125 140 150 260 165 290 C 170 300 185 300 205 300','M 70 205 L 150 205'],j:0,w:205},
- B:{s:['M 45 75 C 50 150 50 230 40 300','M 45 75 C 170 55 178 172 58 182 C 205 178 200 312 40 300'],j:null,w:195},
- C:{s:['M 178 105 C 150 55 40 60 35 185 C 30 300 120 312 165 290 C 178 284 188 296 210 300'],j:0,w:210},
- D:{s:['M 58 75 C 55 150 58 250 42 292 C 32 310 12 292 30 284 C 120 292 205 280 205 180 C 205 80 100 55 40 88'],j:null,w:215},
- E:{s:['M 165 100 C 145 58 62 62 66 120 C 70 168 118 180 142 180 C 62 180 30 215 35 255 C 40 312 140 310 185 290 C 195 295 205 300 222 300'],j:0,w:222},
- F:{s:['M 45 85 C 90 65 150 82 195 65','M 122 75 C 118 150 112 250 92 292 C 80 312 50 305 45 285','M 72 188 L 152 188'],j:null,w:205},
- G:{s:['M 178 105 C 150 55 40 60 35 185 C 30 300 130 312 165 262 L 170 205 L 170 360 C 170 400 110 398 112 365 C 115 335 170 310 228 300'],j:0,w:228},
- H:{s:['M 42 70 C 46 150 46 230 36 300','M 20 192 C 80 175 130 202 178 186','M 165 70 C 160 150 160 230 165 288 C 168 300 185 302 205 300'],j:2,w:205},
- I:{s:['M 40 80 C 70 62 120 62 150 72','M 98 72 C 95 150 96 240 84 288 C 78 305 50 305 40 290 C 62 302 112 302 155 300'],j:1,w:155},
- J:{s:['M 145 70 C 140 150 140 260 135 330 C 130 398 50 398 56 352 C 62 315 122 300 185 300'],j:0,w:185},
- K:{s:['M 45 70 C 50 150 48 230 40 300','M 178 75 C 122 120 82 170 52 190 C 92 200 130 250 150 288 C 156 300 172 302 195 300'],j:1,w:195},
- L:{s:['M 145 92 C 135 60 88 64 88 112 C 88 200 72 270 42 290 C 30 300 18 284 42 280 C 92 300 150 302 195 300'],j:0,w:195},
- M:{s:['M 20 300 C 35 230 42 150 50 70 C 70 150 90 200 108 222 C 125 200 145 150 165 70 C 168 150 170 250 178 288 C 182 300 198 302 220 300'],j:0,w:220},
- N:{s:['M 25 300 C 35 230 40 150 45 70 C 80 150 120 230 152 300 C 156 230 160 150 168 70'],j:null,w:195},
- O:{s:['M 110 70 C 0 70 0 300 110 300 C 220 300 220 70 110 70 C 88 74 84 98 112 100'],j:null,w:220},
- P:{s:['M 45 70 C 50 150 48 230 40 300','M 45 75 C 200 52 200 202 52 192'],j:null,w:180},
- Q:{s:['M 110 70 C 0 70 0 300 110 300 C 220 300 220 70 110 70','M 95 255 C 140 300 172 312 215 300'],j:1,w:215},
- R:{s:['M 45 70 C 50 150 48 230 40 300','M 45 75 C 200 52 200 202 58 192 C 102 202 130 258 150 288 C 156 300 175 302 198 300'],j:1,w:198},
- S:{s:['M 170 102 C 145 58 50 60 50 120 C 50 185 168 175 168 245 C 168 312 60 318 32 272'],j:null,w:200},
- T:{s:['M 22 88 C 62 64 140 78 188 64','M 112 74 C 108 150 108 250 88 292 C 76 312 46 305 42 285'],j:null,w:200},
- U:{s:['M 30 75 C 30 160 28 255 92 298 C 150 302 165 220 165 72 L 165 282 C 167 300 187 302 210 300'],j:0,w:210},
- V:{s:['M 20 75 C 52 150 80 230 100 300 C 120 230 150 150 185 70'],j:null,w:205},
- W:{s:['M 15 75 L 62 300 L 118 132 L 172 300 L 228 70'],j:null,w:245},
- X:{s:['M 25 75 C 80 150 122 230 178 300','M 178 75 L 25 300'],j:null,w:205},
- Y:{s:['M 25 75 C 25 150 42 222 90 222 C 140 222 160 150 162 75 L 162 360 C 162 398 102 398 104 365 C 107 335 162 310 218 300'],j:0,w:218},
- Z:{s:['M 30 82 C 70 66 140 76 178 70 L 30 300 C 80 290 130 310 182 300 C 192 300 200 300 212 300'],j:0,w:212}
-};
+const CUR=CAP; // 8 Dec 2026: Twinkl's capitals are the print-style shapes above (the earlier looped designs were my own guesses and are gone)
 /* path helpers: only absolute M L C commands with x y pairs */
 function shiftPath(d,dx,dy=0){const t=d.trim().split(/\s+/);let out=[],n=0;for(const tok of t){if(/^[MLC]$/.test(tok)){out.push(tok);n=0}else{out.push(String(+(+tok+(n%2?dy:dx)).toFixed(1)));n++}}return out.join(' ')}
 function endPt(d){const t=d.trim().split(/\s+/);return[+t[t.length-2],+t[t.length-1]]}
@@ -125,7 +99,7 @@ const WSTG=[
  {id:'low',name:'Little letters',icon:'star',items:FAM.map(t=>({k:'low',t}))},
  {id:'pair',name:'Big and little',icon:'crown',items:AZ.map(t=>({k:'pair',t}))},
  {id:'word',name:'Joining words',icon:'rain',items:WWORDS.map(t=>({k:'word',t}))},
- {id:'ccap',name:'Fancy capitals',icon:'heart',items:AZ.map(t=>({k:'ccap',t}))},
+ {id:'ccap',name:'Capital letters',icon:'heart',items:AZ.map(t=>({k:'ccap',t}))},
  {id:'cword',name:'Fancy words',icon:'uni',items:CWORDS.map(t=>({k:'cword',t}))}
 ];
 const WTOTAL=WSTG.reduce((s,g)=>s+g.items.length,0), WROUNDS=3;
@@ -138,7 +112,7 @@ const wLabel=it=>it.k==='pair'?it.t+' '+it.t.toLowerCase():it.t;
 function wSpoken(it){const t=it.t,l=t.toLowerCase();
  if(it.k==='low')return t==='x'?'x. You hear x at the end of fox.':`${t}. ${t} for ${LW[t]}.`;
  if(it.k==='pair')return `Big ${t} and little ${l}. ${t} for ${LW[l]}.`;
- if(it.k==='ccap')return `Fancy big ${t}.`;
+ if(it.k==='ccap')return `Big ${t}.`;
  return t+'.'}
 const wSprite=it=>it.k==='low'||it.k==='pair'?(LSP[it.t.toLowerCase()]||'star'):({cat:'cat',duck:'duck',unicorn:'uni',star:'star',rainbow:'rain',queen:'crown',cake:'cake',Bunny:'bun',Cat:'cat',Duck:'duck',Gem:'gem',Unicorn:'uni',Star:'star',Rainbow:'rain',Queen:'crown',Window:'star'}[it.t]||'star');
 const wGlyph=it=>{const b=build(it.k,it.t);return `<svg class="gl" viewBox="-30 40 ${b.w+60} 360" aria-hidden="true">${b.strokes.map(d=>`<path d="${d}"/>`).join('')}</svg>`};
