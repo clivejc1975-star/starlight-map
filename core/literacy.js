@@ -40,12 +40,13 @@ const LIT=window.LIT={word,text,level,WORDS,maxWords,
  need:t=>!text(t,LIT.lv())};
 
 /* ---------- speech log: every line spoken (for read-outs, replay and the test) ---------- */
-LIT.log=[];LIT.frLog=[];LIT.n=0;LIT.ext='';LIT.cur=Promise.resolve();LIT.qline='';
+LIT.log=[];LIT.frLog=[];LIT.fbn=0;LIT.n=0;LIT.ext='';LIT.cur=Promise.resolve();LIT.qline='';LIT.qset=new Set();
 const wrapSay=()=>{if(typeof say!=='function'||say.__lit)return;const _say=say;
  const w=function(t){const p=_say.apply(this,arguments);try{if(t){LIT.log.push(String(t));if(!LIT.self)LIT.ext=String(t)+'@'+LIT.log.length;if(LIT.log.length>40000)LIT.log.splice(0,20000)}}catch(e){}LIT.n++;LIT.cur=p;
-  if(t&&!LIT.self&&String(t)===LIT.qline&&(LIT.optsOn()||LIT.heads().length)){QFROM=LIT.log.length-1;LIT.readOpts()}/* replay button: the question again, then the cards again */
+  if(t&&!LIT.self&&LIT.qset.has(String(t))&&(LIT.optsOn()||LIT.heads().length)){QFROM=LIT.log.length-1;LIT.readOpts()}
+  else if(t&&!LIT.self&&typeof LIT.scanSoon==='function')LIT.scanSoon()/* replay button: the question again, then the cards again */
   return p};w.__lit=true;say=w;
- if(typeof frSay==='function'&&!frSay.__lit){const _f=frSay;const f=function(t){const p=_f.apply(this,arguments);try{if(t){LIT.log.push(String(t));LIT.frLog.push(String(t));if(LIT.frLog.length>4000)LIT.frLog.splice(0,2000)}}catch(e){}LIT.n++;LIT.cur=p;return p};f.__lit=true;frSay=f}};
+ if(typeof frSay==='function'&&!frSay.__lit){const _f=frSay;const f=function(t){const p=_f.apply(this,arguments);try{if(t){LIT.log.push(String(t));LIT.frLog.push(String(t));if(LIT.frLog.length>4000)LIT.frLog.splice(0,2000);if(!LIT.self){LIT.fbn++;if(LIT.scanSoon)LIT.scanSoon()}/* a French line from the land (a tile said, Lapin's question) re-checks the screen; the question line (ext) stays the narrator's */}}catch(e){}LIT.n++;LIT.cur=p;return p};f.__lit=true;frSay=f}};
 wrapSay();LIT.wrapSay=wrapSay;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const strip=h=>String(h==null?'':h).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
@@ -98,21 +99,26 @@ LIT.sayCard=async b=>{LIT.self=true;let p;try{const own=LIT.ownSpeaker(b);
   if(!p){const t=LIT.hearText(b);
    if(/«[^»]+»/.test(t)){LIT.self=false;for(const part of t.split(/(«[^»]*»)/).map(x=>x.trim()).filter(x=>/[a-zà-ÿ]/i.test(x))){LIT.self=true;try{p=part.startsWith('«')?FRV(part.replace(/[«»]/g,'').trim()):say(part.replace(/^[,:.;!?\s]+/,''))}finally{LIT.self=false}try{await p}catch(e){}}return}
    p=LIT.frRound()?FRV(t):say(t)}}finally{LIT.self=false}try{await p}catch(e){}};
+/* has this card itself been read out since the question (the whole card, or each of its French and English parts)? */
+LIT.heardCard=b=>{const t=LIT.hearText(b),said=LIT.log.slice(QFROM);if(said.includes(t))return true;const parts=t.split(/(«[^»]*»)/).map(x=>x.replace(/[«»]/g,'').trim().replace(/^[,:.;!?\s]+/,'')).filter(x=>/[a-zà-ÿ]/i.test(x));return parts.length>0&&parts.every(x=>said.includes(x))};
 LIT.cardNeeds=b=>{const t=LIT.hearText(b);return !!t&&/[a-z]/i.test(t)&&!LIT.practice(b)&&LIT.need(t)};
 /* has this text been spoken since line index `from`? (every word she can't read must have been said) */
 LIT.covered=(txt,from)=>{const said=LIT.log.slice(from).join(' ');const SW=new Set(WORDS(window.PHA&&PHA.plain?PHA.plain(said):said).map(w=>w.toLowerCase().replace(/’/g,"'")));const lv=LIT.lv();
  const ws=WORDS(txt).map(w=>w.toLowerCase().replace(/’/g,"'"));return ws.every(w=>word(w,lv)||SW.has(w)||SW.has(w.replace(/'s$/,'')))};
 const HEADS='#prompt, #sub, .lk-q, #tch .tch-cap';
 LIT.heads=()=>[...document.querySelectorAll(HEADS)].filter(e=>visible(e)&&e.closest('#app, #tch')&&/[a-z]/i.test(e.textContent||''));
-let RG=0,QFROM=0;
+let RG=0,QFROM=0,WAITING=false;
 LIT.reading=Promise.resolve();
 LIT.readOpts=function(){const p=readOpts();LIT.reading=p;return p};
-async function readOpts(){const gen=++RG;
- for(let k=0;k<20;k++){const n=LIT.n;try{await LIT.cur}catch(e){}await sleep(S&&S.voice?350:0);if(gen!==RG)return;if(LIT.n===n)break}
+LIT.resumeOpts=function(){const p=readOpts(true);LIT.reading=p;return p};
+async function readOpts(resume){const gen=++RG;WAITING=true;
+ try{for(let k=0;k<20;k++){const n=LIT.n;try{await LIT.cur}catch(e){}await sleep(S&&S.voice?350:0);if(gen!==RG)return;if(LIT.n===n)break}}finally{if(gen===RG)WAITING=false}
  /* headings on screen that the spoken question did not already say (e.g. a number word, a temperature) */
+ if(resume){/* after feedback: only cards not yet heard, and never once a card was answered right (the next question is coming) */
+  const os=LIT.opts();if(os.some(b=>b.classList.contains('yes'))||document.querySelector('#lkO .yes, #pzO .yes, #choices .yes'))return}
  for(const h of LIT.heads()){const txt=noEmoji(h.innerText||h.textContent||'');if(!txt||LIT.practice(h)||!LIT.need(txt)||LIT.covered(txt,QFROM))continue;
   LIT.self=true;let p;try{p=say(txt)}finally{LIT.self=false}const n=LIT.n;try{await p}catch(e){}if(gen!==RG||LIT.n!==n)return;await sleep(S&&S.voice?200:0)}
- const cards=LIT.opts().filter(LIT.cardNeeds);
+ const cards=LIT.opts().filter(LIT.cardNeeds).filter(b=>!resume||!LIT.heardCard(b));
  for(const b of cards){if(gen!==RG||!document.contains(b)||b.disabled||b.classList.contains('gone'))return;
   b.classList.add('lit-glow');const e0=LIT.ext;const p=LIT.sayCard(b);try{await p}catch(e){}b.classList.remove('lit-glow');
   if(gen!==RG||LIT.ext!==e0)return;await sleep(S&&S.voice?200:0)}};
@@ -154,14 +160,20 @@ LIT.EXTRA=[
 const mark=()=>{for(const[sel]of LIT.EXTRA)for(const el of document.querySelectorAll(sel))if(!el.dataset.lit)el.dataset.lit='extra'};
 
 /* ---------- watch every screen ---------- */
-let sig='',pend=false;
-const scan=()=>{pend=false;mark();const os=LIT.opts(),hs=LIT.heads();const s=LIT.ext+'#'+hs.map(h=>h.textContent).join('|')+'#'+os.map(b=>LIT.hearText(b)).join('|');
- if(s!==sig){sig=s;if(os.length||hs.length){LIT.qline=LIT.ext.replace(/@\d+$/,'');QFROM=Math.max(0,(+(LIT.ext.match(/@(\d+)$/)||[0,1])[1])-1);LIT.addSpeakers();LIT.readOpts()}}else if(os.length)LIT.addSpeakers()};
-const mo=new MutationObserver(()=>{if(!pend){pend=true;queueMicrotask(scan)}});
+let sig='',csig='',pend=false,MUT=false;
+const scan=()=>{pend=false;try{if(realMut(mo.takeRecords()))MUT=true}catch(e){}mark();const os=LIT.opts(),hs=LIT.heads();const cs=hs.map(h=>h.textContent).join('|')+'#'+[...document.querySelectorAll(OPTS)].filter(visible).map(b=>LIT.hearText(b)).join('|');/* the same cards, whatever state a tap left them in */const s=LIT.ext+'#'+LIT.fbn+'#'+cs;
+ const mut=MUT;MUT=false;
+ if(s!==sig){const same=cs===csig&&sig!==''&&!mut;sig=s;csig=cs;
+  if(os.length||hs.length){if(same&&WAITING){LIT.qset.add(LIT.ext.replace(/@\d+$/,''));LIT.addSpeakers()}/* the question line came just after the cards: it is the question, and the read-out has not started yet */
+   else if(same){LIT.addSpeakers();LIT.resumeOpts()}/* same cards, another line spoken (e.g. "Not that one"): read the cards she has not heard yet */
+   else{LIT.qline=LIT.ext.replace(/@\d+$/,'');LIT.qset=new Set([LIT.qline]);QFROM=Math.max(0,(+(LIT.ext.match(/@(\d+)$/)||[0,1])[1])-1);LIT.addSpeakers();LIT.readOpts()}}}else if(os.length)LIT.addSpeakers()};
+/* MUT: the screen itself changed (a new item drawn), not just a line spoken or our own speakers added */
+const realMut=recs=>recs.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>!(n.nodeType===1&&n.classList&&n.classList.contains('lit-say'))));
+const mo=new MutationObserver(recs=>{if(realMut(recs))MUT=true;if(!pend){pend=true;queueMicrotask(scan)}});
 const start=()=>{const a=document.getElementById('app');if(a)mo.observe(a,{childList:true,subtree:true});const o=document.getElementById('ov');if(o)mo.observe(o,{childList:true,subtree:true});mo.observe(document.body,{childList:true})/* the lesson card (#tch) is added to body later */;
  const tw=()=>{const c=document.getElementById('tch');if(c&&!c.__lit){c.__lit=1;mo.observe(c,{childList:true,subtree:true})}};tw();new MutationObserver(tw).observe(document.body,{childList:true})};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-LIT.scanNow=scan;
+LIT.scanNow=scan;LIT.scanSoon=()=>{if(!pend){pend=true;queueMicrotask(scan)}};
 const css=document.createElement('style');css.textContent=`
 .lit-glow{border-color:#ffe48a!important;box-shadow:0 0 0 6px rgba(255,228,138,.55),0 0 34px rgba(255,228,138,.85)!important;transform:scale(1.04);transition:transform .15s}
 .lit-say{position:absolute;top:-16px;right:-16px;z-index:3;width:46px;height:46px;border-radius:50%;background:#ffb547;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer;font-style:normal}
