@@ -1,6 +1,6 @@
 /* Standalone iPad build only: offline app, grown-up gate, name, backup and restore. Loaded last. */
 (function(){
- var APPV='sm-a3dd328d72';
+ var APPV='sm-83f6d9509b';
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   navigator.serviceWorker.register('sw.js').catch(function(){})}
  var persisted=null;
@@ -46,4 +46,17 @@
     msg('Fetching…');try{var r=await fetch('transfer/'+c+'.json',{cache:'no-store'});if(!r.ok)throw 0;restore(new Blob([await r.text()]),msg)}catch(e){msg(navigator.onLine?'No transfer found for that code.':'You need the internet for a transfer code.')}};
    s.querySelector('#kre').onchange=function(e){var f=e.target.files&&e.target.files[0];if(f)restore(f,msg)};
   }catch(e){}return out};
+})();
+
+/* her name in speech (8 Dec 2026): the build writes {KID} in place of the name and kid.js swaps it back on screen. Spoken
+   text is swapped here, at the very outside of say() and frSay(), so every layer inside sees the same words as the screen,
+   as on the laptop: the read-aloud layer (core/literacy.js) compared "Je m'appelle {KID}." with the card showing
+   her name and read the card a second time (littest on the iPad build); the recorded narrator finds the name itself. */
+(function(){
+ function outer(name){var f=window[name];if(typeof f!=='function'||f.__kid)return;
+  var w=function(t){var a=Array.prototype.slice.call(arguments);if(typeof t==='string'&&typeof kidify==='function')a[0]=kidify(t);return f.apply(this,a)};
+  for(var k in f)if(Object.prototype.hasOwnProperty.call(f,k))w[k]=f[k];   /* keeps __lit / __narr, so no layer wraps twice */
+  w.__kid=true;try{window[name]=w}catch(e){}
+  try{if(name==='say')say=w;else if(name==='frSay')frSay=w}catch(e){}}
+ outer('say');outer('frSay');
 })();
