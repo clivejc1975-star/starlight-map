@@ -41,6 +41,12 @@ function el(){let o=document.getElementById('tch');if(!o){o=document.createEleme
 const _lum=c=>{const m=String(c).match(/[\d.]+/g);if(!m)return null;const [r,g,b,a]=m.map(Number);if(a===0)return null;const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
 T.fixOld=root=>{if(!root)return;const bgOf=e=>{while(e&&e!==root.parentElement){const c=getComputedStyle(e).backgroundColor;const l=_lum(c);if(l!=null&&!/rgba\(.*,\s*0(\.[0-3]\d*)?\)$/.test(c))return l;e=e.parentElement}return 1};
  for(const t of root.querySelectorAll('*')){if(t instanceof SVGElement)continue;const fg=_lum(getComputedStyle(t).color);if(fg==null)continue;const bg=bgOf(t);if((Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)<3)t.style.setProperty('color',bg>.4?'#23233a':'#fff','important')}};
+/* literacy 7 Dec: a French card with English words in it ("Say them with Lapin: « six » « sept »") says each part in its own
+   language, in order, so a child who can't read yet hears the English instruction too */
+T.speakBeat=async(b,cap)=>{const c=strip(cap||'');
+ if(b.lang==='fr'&&window.H&&/«/.test(c)){const tok=OPEN,cur=window.__tch;const parts=c.split(/(«[^»]*»)/).map(s=>s.trim()).filter(s=>/[a-zà-ÿ]/i.test(s));
+  for(const s of parts){if(OPEN!==tok||window.__tch!==cur)return;if(s.startsWith('«'))await H.say(s.replace(/[«»]/g,'').trim(),{lang:'fr'});else await say(s.replace(/^[,:.;!?\s]+/,''))}return}
+ if(b.lang==='fr'&&window.H)return H.say(b.say,{lang:'fr'});return say(b.say||c)};
 T.play=(beats,opt={})=>new Promise(res=>{if(!beats||!beats.length)return res(false);
  const o=el();const tok={};OPEN=tok;let i=0;stopTalk();
  const lab=opt.mode==='walk'?(opt.full?'Let me show you':'Let\'s work it out'):opt.mode==='why'?'Why?':'Let\'s learn';
@@ -55,8 +61,8 @@ T.play=(beats,opt={})=>new Promise(res=>{if(!beats||!beats.length)return res(fal
    <div class="tch-row">${b.tap?'':`<button class="tch-go" id="tNext">${last?(opt.end||'Now you try! ▶'):'Next ▶'}</button>`}</div></div>`;
   o.hidden=false;if(opt.old)T.fixOld(o.querySelector('.tch-vis'));
   window.__tch={mode:opt.mode||'lesson',key:opt.key,i,n:beats.length,tap:b.tap?b.tap.ans:null,cap:PHA.plain(strip(cap)),reveal:!!b.reveal};
-  o.querySelector('#tX').onclick=close;o.querySelector('#tSay').onclick=()=>{if(b.lang==='fr'&&window.H)H.say(b.say,{lang:'fr'});else say(b.say||strip(cap))};
-  if(b.lang==='fr'&&window.H)H.say(b.say,{lang:'fr'});else say(b.say||strip(cap));
+  o.querySelector('#tX').onclick=close;o.querySelector('#tSay').onclick=()=>T.speakBeat(b,cap);
+  T.speakBeat(b,cap);
   /* staged reveal: children marked .ts appear one by one, so a method unfolds step by step */
   const ts=[...o.querySelectorAll('.ts')];
   if(b.tap){o.querySelectorAll('.tch-opt').forEach(x=>x.onclick=async()=>{if(OPEN!==tok)return;const j=+x.dataset.j;

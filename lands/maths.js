@@ -98,7 +98,7 @@ const GEN={
  bridge(hc){const k=R.k,c=cre(k),tok=R;const hidden=new Set(shuffle(range(11).map(i=>i+2)).slice(0,hc));let pos=0,allFirst=true;
   wPrompt(`Jumps of ${k}`,'Tap Hop!',`Help the ${SG[c]} hop across the rainbow bridge. Every jump is ${k}. Tap Hop to go!`);
   const draw=()=>{$('#scene').innerHTML=`<div class="bridge">${range(13).map(i=>`<div class="stone ${hidden.has(i)?'q':''} ${i===pos?'here':''}" style="--c:${RB[i%7]}"><span class="who">${i===pos?spr(c):''}</span><b>${hidden.has(i)?'?':i*k}</b></div>`).join('')}</div>`};draw();
-  $('#choices').innerHTML=`<button class="big go" id="hop">Hop!</button>`;
+  $('#choices').innerHTML=`<button class="big go" id="hop">🐾 Hop!</button>`;
   const run=async()=>{$('#choices').innerHTML='';const seg=[];let p=pos;while(p<12&&!hidden.has(p+1)){p++;seg.push(p*k)}
    if(seg.length)say(seg.join(', '));for(const v of seg){pos++;draw();tone([380+pos*35],.08);await wait(seg.length>1?650:400);if(R!==tok)return}
    if(pos>=12){$('#sum').innerHTML=`<b>${range(12).map(i=>(i+1)*k).join(', ')}</b>`;done(allFirst,`You crossed the rainbow bridge! Counting in ${k}s: ${range(12).map(i=>(i+1)*k).join(', ')}.`);return}
@@ -158,7 +158,7 @@ function stickerArt(id){const p=String(id).split('-');
  const k=+p[1],s=+p[2];if(ix(k)<0||!(s>=0&&s<3))return'';const st=p[0]==='m'?MSTG:DSTG;if(!st[s])return'';
  return `<span class="stk" style="--c:${RB[(ix(k)+s)%7]}">${spr(st[s].icon(k))}<b>${p[0]==='m'?'×':'÷'}${k}</b></span>`}
 function celebrate(title,line,sticker,got,back){const conf=range(46).map(i=>`<i style="left:${rnd(0,100)}%;background:${RB[i%7]};animation-duration:${(rnd(18,34)/10)}s;animation-delay:${rnd(0,8)/10}s"></i>`).join('');
- ov.innerHTML=`<div class="conf">${conf}</div><div class="cel">${sticker?stickerArt(sticker):spr('star','sp xl')}<h2 style="margin-top:14px">${title}</h2><p class="lede">${got} ${got===1?'star':'stars'} this round</p><button class="big go" id="yay">Yay!</button></div>`;
+ ov.innerHTML=`<div class="conf">${conf}</div><div class="cel">${sticker?stickerArt(sticker):spr('star','sp xl')}<h2 style="margin-top:14px">${title}</h2><p class="lede">${got} ${got===1?'star':'stars'} this round</p><button class="big go" id="yay">🎉 Yay!</button></div>`;
  ov.hidden=false;fanfare();say(line);$('#yay').onclick=()=>{ov.hidden=true;ov.innerHTML='';back()}}
 
 function stickers(){setGround('base');const sec=(t,ids)=>`<h3>${t}</h3><div class="row">${ids.map(id=>S.stickers.includes(id)?stickerArt(id):'<span class="empty-stk">?</span>').join('')}</div>`;

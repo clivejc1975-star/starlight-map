@@ -71,6 +71,7 @@ const css=`
 .lk-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;width:min(980px,100%)}
 .lk-step{border-radius:26px;background:rgba(31,35,102,.92);border:4px solid #3d4299;padding:14px 18px;text-align:left;cursor:pointer;position:relative}
 .lk-step.open{border-color:#ffe48a}.lk-step.lock{opacity:.5}
+.lk-step .lit-num{float:right;font:800 30px 'Baloo 2',sans-serif;color:#ffe48a;margin-left:8px}
 .lk-step h3{margin:0;font:800 26px 'Baloo 2',sans-serif;color:#ffe48a}
 .lk-step .yr{font-size:15px;color:#ffb3d6;font-weight:600}
 .lk-step .sk{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.lk-step .sk span{font-size:15px;padding:3px 10px;border-radius:14px;background:#2a2f86;color:#c8c6ff}.lk-step .sk span.m{background:#2f7a5f;color:#dfffee}.lk-step .sk span.c{background:#7a5a2f;color:#fff0cc}
@@ -95,8 +96,9 @@ K.wireTop=(onBack,getLine)=>{K.$('#lkBack').onclick=onBack;K.$('#lkSay').onclick
 K.pips=(n,q)=>Array.from({length:n},(_,i)=>`<i class="${i<q?'on':i===q?'now':''}"></i>`).join('');
 
 /* step cards for a land's home screen */
-K.stepCards=(L,skillNames)=>`<div class="lk-steps">${L.STEPS.map((s,i)=>{const open=K.stepOpen(L,i),m=s.skills.filter(id=>K.sk(L.id,id).done).length;
- return `<button class="lk-step ${open?'open':'lock'}" data-step="${i}"><div class="yr">${s.yr}</div><h3>${open?'':'🔒 '}${s.name}</h3><div style="font-size:16px;color:#c8c6ff">${m} of ${s.skills.length} mastered</div><div class="sk">${s.skills.map(id=>{const k=K.sk(L.id,id);return `<span class="${k.done?'m':k.chk?'c':''}">${k.done?'✓ ':k.chk?'⏳ ':''}${skillNames(id)}</span>`}).join('')}</div></button>`}).join('')}</div>`;
+/* literacy 7 Dec: a numbered badge (and a glow on the next one to play) so she can find her way without reading the card */
+K.stepCards=(L,skillNames)=>{const nx=L.STEPS.findIndex((s,i)=>K.stepOpen(L,i)&&!s.skills.every(id=>K.sk(L.id,id).done));return `<div class="lk-steps">${L.STEPS.map((s,i)=>{const open=K.stepOpen(L,i),m=s.skills.filter(id=>K.sk(L.id,id).done).length;
+ return `<button class="lk-step ${open?'open':'lock'}${i===nx?' lit-next':''}" data-step="${i}"><span class="lit-num">${m===s.skills.length?'👑':open?(i===nx?'⭐':'')+(i+1):'🔒'}</span><div class="yr">${s.yr}</div><h3>${s.name}</h3><div class="lit-prog" style="font-size:16px;color:#c8c6ff">${m} of ${s.skills.length} mastered</div><div class="sk">${s.skills.map(id=>{const k=K.sk(L.id,id);return `<span class="${k.done?'m':k.chk?'c':''}">${k.done?'✓ ':k.chk?'⏳ ':''}${skillNames(id)}</span>`}).join('')}</div></button>`}).join('')}</div>`};
 
 /* pick the skill to practise next inside a step: due checks first, then weakest */
 K.plan=(land,skills,n)=>{const out=[];const L0=K.LANDS[land];const all=L0?[...new Set(skills.concat(L0.STEPS.flatMap(x=>x.skills)))]:skills;/* a check that is due comes up wherever she is in the land */const due=skills.filter(id=>K.checkDue(land,id)).concat(all.filter(id=>!skills.includes(id)&&K.checkDue(land,id)));
@@ -130,7 +132,7 @@ K.round=(app,L,si,cfg,force)=>{const step=L.STEPS[si];const plan=(force||K.plan(
    else if(!it.again&&!it.check){const a=K.again(Q);if(a)R.plan.splice(Math.min(R.q+3,R.plan.length),0,{id:it.id,check:false,again:a})}
    await Promise.all([H.say(first?(Q.yes||K.pick(cfg.praise||['Brilliant!','Yes!','Clever you!','Spot on!'])):(Q.why||'Now you know!'),first&&cfg.praiseLang?{lang:cfg.praiseLang}:{}),K.wait(first?1300:1800)]);if(!first&&cfg.afterWrong&&L.R===R)await cfg.afterWrong(Q);R.q++;next()};
   if(Q.mount)Q.mount(K.$('#lkO'),answered);else K.ask(K.$('#lkO'),Q,answered)};
- const finish=()=>{H.fanfare();app.innerHTML=`<div class="lk lk-done"><div class="pz-box" style="font-size:130px;line-height:1">${cfg.endIcon||'🏆'}</div><h2>${cfg.endTitle||'Well done!'}</h2><p class="lede">${R.got} of ${R.plan.length} right first time.</p><div class="lk-row"><button class="lk-big" id="lkA">Play again</button><button class="lk-pill" id="lkB">↩ Back</button></div></div>`;
+ const finish=()=>{H.fanfare();app.innerHTML=`<div class="lk lk-done"><div class="pz-box" style="font-size:130px;line-height:1">${cfg.endIcon||'🏆'}</div><h2>${cfg.endTitle||'Well done!'}</h2><p class="lede">${R.got} of ${R.plan.length} right first time.</p><div class="lk-row"><button class="lk-big" id="lkA">🔁 Play again</button><button class="lk-pill" id="lkB">↩ Back</button></div></div>`;
   K.$('#lkA').onclick=()=>K.round(app,L,si,cfg,L.plan?L.plan(si):undefined);/* audit: replay the step she chose, with the land's own plan */K.$('#lkB').onclick=()=>cfg.back();H.say(`${cfg.endTitle||'Well done'}! ${R.got} right first time.`);cfg.onEnd&&cfg.onEnd(R)};
  next()};
 const st=document.createElement('style');st.textContent='.lk-chip{display:inline-block;padding:4px 14px;border-radius:16px;background:#1f2366;border:3px solid #3d4299;color:#ffe48a;font-weight:600;margin-bottom:6px}';document.head.appendChild(st);

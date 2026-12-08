@@ -6,7 +6,7 @@ const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864
 const ST=(w,i)=>{const l=S.lad[w]||(S.lad[w]={});return l[i]||(l[i]={h:[],p:0,sec:false,rc:0,ref:false,rv:0})};
 const passed=(w,i)=>!!ST(w,i).p;
 const curStep=w=>{const L=LADS[w];for(let i=0;i<L.length;i++)if(!passed(w,i))return i;return L.length};
-const stepOpen=(w,i)=>S.unlockAll||i===0||passed(w,i-1)||passed(w,i);
+const stepOpen=(w,i)=>(S.unlockAll||i===0||passed(w,i-1)||passed(w,i))&&(!window.LIT||LIT.gateOK(w,i));/* literacy 7 Dec: a step whose answers ARE reading (which spelling is right) also needs her proved reading level */
 const nPassed=w=>LADS[w].reduce((s,_,i)=>s+(passed(w,i)?1:0),0);
 const MASTER=(h)=>h.length>=10&&h.slice(-10).reduce((a,b)=>a+b,0)>=9;
 function toMaster(h){h=h.slice(-10);let n=0;while(!MASTER(h)&&n<12){h.push(1);if(h.length>10)h.shift();n++}return n}

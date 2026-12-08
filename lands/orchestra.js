@@ -73,7 +73,7 @@ const sayPat=pat=>pat.map(n=>NOTE[n].say).join(', ');
    Judged on the gaps between taps (so screen and speaker delay don't matter): every note must be within 0.17s. */
 function tapRound(box,{pat,beat,play,label,tol},answer){
  tol=tol||.22;
- box.innerHTML=`<div class="oc-tapw">${patHTML(pat,'guide')}<div class="oc-tap"><button class="oc-drum" id="ocD">${label||'TAP!'}</button><div class="oc-count" id="ocC"></div><button class="lk-pill" id="ocGo">▶️ Ready? Go!</button></div></div>`;
+ box.innerHTML=`<div class="oc-tapw">${patHTML(pat,'guide')}<div class="oc-tap"><button class="oc-drum" id="ocD">🥁 ${label||'TAP!'}</button><div class="oc-count" id="ocC"></div><button class="lk-pill" id="ocGo">▶️ Ready? Go!</button></div></div>`;
  const want=onsets(pat,beat);let tries=0,first=true,taps=[],live=false;window.__rhythm={want,beat,tol};
  const D=K.$('#ocD'),Cn=K.$('#ocC');
  /* which card each sound belongs to, so the card lights up exactly when its note should sound */

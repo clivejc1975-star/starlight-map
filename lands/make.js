@@ -38,7 +38,7 @@ const css=`.mk-make{margin-top:10px;background:rgba(255,246,200,.95);color:#3b24
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 L.G=G;L.SKN=id=>NAMES[id].replace(/^\S+ /,'');
 const cfg=app=>({G,chip:id=>NAMES[id],back:()=>L.open(app),endTitle:'Master maker!',endIcon:'🛠️'});
-L.open=app=>{app.innerHTML=`<div class="lk"><h2>🛠️ Maker Workshop</h2><p class="lede">Tools, materials, food, structures and mechanisms. Then make it for real!</p><div style="margin-bottom:12px" class="lk-row"><button class="lk-big" id="mkGo">🔧 Let's make!</button></div><p class="mk-make" id="mkMake"></p>${K.stepCards(L,id=>NAMES[id])}</div>`;
+L.open=app=>{app.innerHTML=`<div class="lk"><h2>🛠️ Maker Workshop</h2><p class="lede">Tools, materials, food, structures and mechanisms. Then make it for real!</p><div style="margin-bottom:12px" class="lk-row"><button class="lk-big" id="mkGo">🔧 Let's make!</button></div><p class="mk-make" id="mkMake" data-adult="1"></p>${K.stepCards(L,id=>NAMES[id])}</div>`;
  K.$('#mkMake').textContent='🧺 Off screen: '+MAKE[L.STEPS[K.curStep(L)].id]+' (Not marked by the app.)';
  K.$('#mkGo').onclick=()=>K.round(app,L,K.curStep(L),cfg(app));K.$$('.lk-step',app).forEach(b=>b.onclick=()=>{const i=+b.dataset.step;if(!K.stepOpen(L,i)){H.say('Finish the one before first!');return}K.round(app,L,i,cfg(app))});H.say('Welcome to the Maker Workshop!')};
 L.demo=(app,id)=>K.round(app,L,0,cfg(app),[{id,check:false}]);
