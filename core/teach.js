@@ -154,7 +154,9 @@ const tagG=(landId,G)=>{if(!G||G.__tch)return;Object.defineProperty(G,'__tch',{v
  for(const id of Object.keys(G)){const g=G[id];if(typeof g!=='function')continue;const key=`K:${owner(id)}:${id}`;ORIG[key]=ORIG[key]||g;
   G[id]=function(){if(T.on()&&T.U[key]&&T.U[key].why&&Math.random()<0.18){const q=T.whyQ(key);if(q)return Object.assign({key:'why#'+q.say+'#'+q.opts[q.ans],wordy:true,hear:q.opts.map(o=>PHA.optSay(q.say,strip(o)))},q,{opts:q.opts,__tk:key})}
    const Q=g.apply(this,arguments);if(Q&&typeof Q==='object'){Q.__tk=key;if(Q.mount&&!Q.mount.__tch){const m=Q.mount;Q.mount=function(box,answer){const self=this;
-     const go=()=>{const r=m.call(self,box,(first)=>{T.res(key,first);return answer(first)});try{const q=document.querySelector('.lk-q');document.getElementById('tchH')?.remove();const h=T.hintHTML(key,Q,Q.cue);if(q&&h)q.insertAdjacentHTML('afterend',h)}catch(e){}return r};
+     const go=()=>{const r=m.call(self,box,(first)=>{T.res(key,first);
+      /* 7 Dec: a custom screen that reports a miss without the shared wrong sound (the float-or-sink experiment) still gets the full method walk-through before the next question */
+      if(!first&&!Q.__wn&&T.on()&&T.U[key]&&T.U[key].walk&&!T.U[key].native&&!OPEN){Q.__wn=2;return T.walk(key,Q,true).then(()=>answer(first))}return answer(first)});try{const q=document.querySelector('.lk-q');document.getElementById('tchH')?.remove();const h=T.hintHTML(key,Q,Q.cue);if(q&&h)q.insertAdjacentHTML('afterend',h)}catch(e){}return r};
      if(T.on()&&T.needLesson(key)){const again=st().seen[key]==='again';T.lesson(key,Q,again?'again':'').then(()=>{if(box.isConnected){go();say(Q.say)}})}else go()};Q.mount.__tch=1}}
    return Q}}};
 for(const L of Object.values(LK.LANDS))tagG(L.id,L.G);
