@@ -109,8 +109,9 @@ function colLines(a,c,op){const r=op==='+'?a+c:a-c;const n=Math.max(String(a).le
 const KCB='L:f-wm:Column methods with big numbers';
 const cbP=it=>{const [a,c]=N(it.big);return{a,c,op:/\+/.test(strip(it.big))?'+':'-'}};
 const cbWalk=it=>{const {a,c,op}=cbP(it);const L=colLines(a,c,op),r=op==='+'?a+c:a-c,sym=op==='+'?'+':'−';
- const out=[b(op==='+'?'Line up the digits: ones under ones, tens under tens, and so on. Start with the ones. When a column makes 10 or more, write the ones digit and carry 1 into the next column.':'Line up the digits: ones under ones, tens under tens, and so on. Start with the ones. If the top digit is smaller than the one below it, exchange 1 from the next column. Never take the top digit from the bottom one.',V.col(a,c,op,0))];
- const k=Math.max(1,L.length-2);L.slice(0,k).forEach(([t,u])=>out.push(b(t,V.col(a,c,op,u))));
+ const out=[b(op==='+'?'Line up the digits: ones under ones, tens under tens, and so on. Start with the ones. When a column makes 10 or more, write the ones digit and carry 1 into the next column.':'Line up the digits: ones under ones, tens under tens, and so on. Start with the ones. If the top digit is smaller than the one below it, exchange one from the next column. Never take the top digit from the bottom one.',V.col(a,c,op,0))];
+ /* 8 Dec: the first-miss walk stops before the answer's last digit, so a tiny answer (33,668 − 33,664 = 4) is never stated */
+ const k=Math.min(Math.max(1,L.length-2),String(Math.abs(r)).length-1);L.slice(0,k).forEach(([t,u])=>out.push(b(t,V.col(a,c,op,u))));
  out.push(rv(`${L.slice(k).map(x=>x[0]).join(' ')} So ${fmt(a)} ${sym} ${fmt(c)} = ${fmt(r)}.`,V.col(a,c,op)));return out};
 fix(KCB,{
  lesson:ex=>{ex=freshEx(KCB,ex,e=>/^(34,567 \+ 12,845|50,540 − 4,174)$/.test(strip(e.big)));const out=[

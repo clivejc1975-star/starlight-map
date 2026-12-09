@@ -10,7 +10,12 @@
   for(const e of app.querySelectorAll('*')){const r=e.getBoundingClientRect();if(!r.height||getComputedStyle(e).position==='fixed')continue;
    bottom=Math.max(bottom,top+(r.bottom+window.scrollY-top)/cur)}
   return {need:bottom-top+12,room:window.innerHeight-top}}
- function fit(){raf=0;
+ // 8 Dec: a photo's box grows as soon as the browser knows its size, before 'load' fires, and nothing re-fits then
+ // (answers were caught below the screen on a slow load). A question photo stays hidden until it has loaded; the load
+ // handler shows it and re-fits in the same task, so it is never painted at the wrong size.
+ const st=document.createElement('style');st.textContent='#app .pic-img img:not([data-ld]){display:none}';document.head.appendChild(st);
+ const mark=()=>{for(const i of app.querySelectorAll('.pic-img img:not([data-ld])'))if(i.complete&&i.naturalWidth)i.dataset.ld=1};
+ function fit(){raf=0;mark();
   if(!isQ()){if(cur!==1){cur=1;app.style.transform='';app.style.marginBottom=''}return}
   const pics=[...app.querySelectorAll('.pic svg,.pic-img img')];
   for(const e of pics)if(e.dataset.fitmh){e.style.maxHeight='';delete e.dataset.fitmh}
@@ -26,7 +31,9 @@
  // 6 Dec: fit in the same microtask as the change (not a frame later), so a question with a picture is never painted
  // or tappable at full size first; and re-fit when a picture finishes loading.
  new MutationObserver(()=>{if(raf){cancelAnimationFrame(raf);raf=0}fit()}).observe(app,{childList:true,subtree:true});
- app.addEventListener('load',()=>{if(raf){cancelAnimationFrame(raf);raf=0}fit()},true);
+ app.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG')e.target.dataset.ld=1;if(raf){cancelAnimationFrame(raf);raf=0}fit()},true);
+ /* a photo that fails to load (an offline cache miss) stays hidden; re-fit so the answers are placed for the screen without it */
+ app.addEventListener('error',e=>{if(e.target&&e.target.tagName==='IMG'){if(raf){cancelAnimationFrame(raf);raf=0}fit()}},true);
  addEventListener('resize',ask);addEventListener('orientationchange',ask);
  window.__fit=()=>{fit();return cur};
 })();

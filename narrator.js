@@ -66,9 +66,11 @@ function plan(text,lang,IDX,kid){const L=lang==='fr'?'fr':'en',t=canon(text,kid)
    /* a number read together with its neighbour ("in 5s" = fives, "30 cm²", "8 p.m.", a year after "in") uses only this sentence type's own clips: a plain "five" would be wrong (same rule as pack.py context_said) */
    const nx=seg[i+1]?seg[i+1].t:'',pv=seg[i-1]?seg[i-1].t:'';
    const ctx=x.k==='s'&&(/^(?:'?s(?![\w'])|[²³]|\.m\.|\s?m\b)/.test(nx)||(/^(1\d{3}|20\d\d)[,.;:!?]?$/.test(x.t)&&/(?:^|\s)(?:[Ii]n|[Ff]rom|[Uu]ntil|[Bb]y|[Ss]ince|[Yy]ear|[Tt]o|[Bb]efore|[Aa]fter|[Aa]round)\s$/.test(pv)));
-   let c=x.k==='n'?X.n[h(String(kid||'').toLowerCase()+'|'+nameVar(seg,i))]:((T.v[pos]&&T.v[pos][h(x.t)])||(ctx?null:X.g[h(x.k==='w'?'w:'+x.t+'|'+x.f:x.t)]));
+   /* a number written before a comma ("877, and") carries the comma in its slot: the shared number clips are looked up without it (8 Dec) */
+   const xt=x.k==='s'?x.t.replace(/,$/,''):x.t;
+   let c=x.k==='n'?X.n[h(String(kid||'').toLowerCase()+'|'+nameVar(seg,i))]:((T.v[pos]&&T.v[pos][h(x.t)])||(ctx?null:X.g[h(x.k==='w'?'w:'+x.t+'|'+x.f:xt)]));
    if(!c&&ctx)return {c:null,t:s};
-   if(!c&&x.k==='s'){const ch=compose(x.t);if(ch){const cs=ch.map(z=>X.g[h('c:'+z)]);if(cs.every(Boolean)){out.push(...cs);continue}}}
+   if(!c&&x.k==='s'){const ch=compose(xt);if(ch){const cs=ch.map(z=>X.g[h('c:'+z)]);if(cs.every(Boolean)){out.push(...cs);continue}}}
    if(!c)return {c:null,t:s};out.push(c)}
   return {c:out,t:s}})}
 const API={sentences,segments,shape,canon,h,plan,nameVar,compose};
