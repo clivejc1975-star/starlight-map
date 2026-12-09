@@ -195,9 +195,11 @@ const gen=key=>{const g=T.genFor(key);for(let i=0;i<30;i++){const x=g();if(x&&!x
   b('Times: 34 × 7. Split 34 into 30 and 4. 30 × 7 = 210 and 4 × 7 = 28. 210 + 28 = 238.',V.steps(['30 × 7 = 210','4 × 7 = 28','210 + 28 = 238'])),
   b('Divide: 84 ÷ 3. Split 84 into 60 and 24, which are easy to divide by 3. 60 ÷ 3 = 20 and 24 ÷ 3 = 8. 20 + 8 = 28.',V.steps(['60 ÷ 3 = 20','24 ÷ 3 = 8','20 + 8 = 28'])),
   b('Adding or taking away: do the tens first, then the ones. 450 − 56: 450 − 50 = 400, then 400 − 6 = 394.',V.steps(['450 − 50 = 400','400 − 6 = 394']))];
- const mistake=()=>{let it,P;for(let i=0;i<30;i++){it=gen(key);P=parts(it);if(!(P.t===0&&!P.up))break}const {t,p,q,tq,uq,tp,up,r,r1,r2}=P;const qh=big(esc(str(it.say)));let good,bads;
+ const mistake=()=>{let it,P;/* 9 Dec: also skip a division that has no easy split (90 ÷ 3: every split shows the answer, r1 is null), which printed "null + null" */for(let i=0;i<200;i++){it=gen(key);P=parts(it);if(!(P.t===0&&!P.up)&&!(P.t===1&&P.r1==null))break}const {t,p,q,tq,uq,tp,up,r,r1,r2}=P;const qh=big(esc(str(it.say)));let good,bads;
   if(t===0){good=[`Split ${p} into ${tp} and ${up}.`,`${tp} × ${q} = ${tp*q} and ${up} × ${q} = ${up*q}.`,`${tp*q} + ${up*q} = ${p*q}. So ${p} × ${q} = ${p*q}.`];
    bads=[`Split ${p} into ${tp} and ${up+1}.`,`${tp} × ${q} = ${tp*q+10} and ${up} × ${q} = ${up*q}.`,`${tp*q} + ${up*q} = ${p*q+10}. So ${p} × ${q} = ${p*q+10}.`]}
+  else if(t===1&&r1==null){good=[`${p} is ${p/10} tens.`,`${p/10} ÷ ${q} = ${r/10}.`,`Ten times that is ${r}. So ${p} ÷ ${q} = ${r}.`];
+   bads=[`${p} is ${p/10+1} tens.`,`${p/10} ÷ ${q} = ${r/10+1}.`,`Ten times that is ${r+10}. So ${p} ÷ ${q} = ${r+10}.`]}
   else if(t===1){good=[`Split ${p} into ${r1*q} and ${r2*q}.`,`${r1*q} ÷ ${q} = ${r1} and ${r2*q} ÷ ${q} = ${r2}.`,`${r1} + ${r2} = ${r}. So ${p} ÷ ${q} = ${r}.`];
    bads=[`Split ${p} into ${r1*q} and ${r2*q+10}.`,`${r1*q} ÷ ${q} = ${r1+10} and ${r2*q} ÷ ${q} = ${r2}.`,`${r1} + ${r2} = ${r+10}. So ${p} ÷ ${q} = ${r+10}.`]}
   else if(t===2){good=[`Add the tens of ${q} first: ${p} + ${tq} = ${p+tq}.`,`Then add the ones: ${uq}.`,`${p+tq} + ${uq} = ${p+q}. So ${p} + ${q} = ${p+q}.`];
