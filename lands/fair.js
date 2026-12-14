@@ -196,7 +196,7 @@ function minHelp(m){if(m===0)return "The long hand is on the 12, so it is o'cloc
  return `${past?'Count round':'It is after half past, so count back'} in fives from the 12: ${fives}. Then keep counting the little marks one at a time to ${r}. That is ${mins}.`}
 function FAIR_T(h,m){const a=timeLabel(h,m),pool=[timeLabel(h,(m+1)%60||2),timeLabel(h,(m+10)%60||3),timeLabel(h%12+1,m),timeLabel(h,(60-m)%60||4)];return Q({big:'What time is it?',line:'What time is it? Count every little minute mark.',scene:clock(h,m),ans:a,ch:sC(a,pool).map(c=>({...c,s:c.v})),help:minHelp(m),right:`${timeName(h,m)}!`,wide:true})}
 FAIR.forEach(f=>{LADS['f-'+f.id]=f.steps});
-const fairUnits=id=>{const w='f-'+id;return LADS[w].map((l,i)=>{const s=ST(w,i);return{y:l.y,name:l.name,i,sec:!!(s.p&&s.sec),pas:!!s.p}})};
+const fairUnits=id=>{const w='f-'+id;return LADS[w].map((l,i)=>{const s=ST(w,i);return{y:l.y,name:l.name,i,sec:!!(s.p&&s.sec),pas:!!s.p,go:{t:'L',w,i}}})};
 const fairNext=id=>{const w='f-'+id;if(!fairOpen(id))return -1;const c=curStep(w);return c<LADS[w].length&&(!window.LIT||LIT.gateOK(w,c))?c:-1};
 const fairOpen=id=>true;
 function fairStart(id,i){startLevel('f-'+id,i)}

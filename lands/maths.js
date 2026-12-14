@@ -26,7 +26,7 @@ function semKey(it){if(it&&it.k)return it.k;if(it&&typeof it==='object'&&it.line
 const plN=(n,one,many)=>`${n} ${n===1?one:many}`;
 function startLevel(w,lvl){const L=LADS[w];R={w,kind:w.startsWith('f-')?'fair':w,lvl,q:0,got:0,len:6,items:[],run:0,wrongRun:0,warm:false,warmRun:0,warmN:0};
  const seen=new Set();let tries=0;const main=[];while(main.length<6){const it=L[lvl].gen();const key=semKey(it);const prev=main.length?semKey(main.at(-1).it):null;if((seen.has(key)&&tries++<60)||(key===prev&&tries++<300))continue;seen.add(key);main.push({s:lvl,it})}
- const rv=reviewPicks(w,lvl).map(i=>({s:i,it:L[i].gen(),tag:'rev'}));R.items=rv.concat(main);R.len=R.items.length;
+ const rv=reviewPicks(w,lvl).map(i=>({s:i,it:L[i].gen(),tag:'rev'}));R.items=window.__DASHF?main.concat(rv):rv.concat(main);/* 14 Dec: opened from the dashboard, the chosen step comes first */R.len=R.items.length;
  VIEW='play';shell();nextQ()}
 function factQueue(w,k,len){const f=TB(w,k).f,ns=range(12).map(i=>i+1);const weak=ns.filter(n=>(f['n'+n]?.ok||0)<2),strong=shuffle(ns.filter(n=>(f['n'+n]?.ok||0)>=2));
  const q=weak.slice(0,strong.length?len-1:len);while(q.length<len&&strong.length)q.push(strong.pop());while(q.length<len)q.push(rnd(1,12));return shuffle(q)}

@@ -27,7 +27,7 @@ const stoN=(kind)=>STO().items.filter(x=>x.k===kind&&x.ok);
 const stoDays=(kind)=>new Set(stoN(kind).map(x=>x.d)).size;
 const stoPas=kind=>kind==='s'?stoN('s').length>=5&&stoDays('s')>=2:stoN('st').length>=3&&stoDays('st')>=2;
 const stoSec=kind=>kind==='s'?stoN('s').length>=10&&stoDays('s')>=3:stoN('st').length>=5&&stoDays('st')>=3;
-const storyUnits=()=>[{y:1,name:'Write own sentences (Story Studio)',pas:stoPas('s'),sec:stoSec('s')},{y:2,name:'Write a short story (Story Studio)',pas:stoPas('st'),sec:stoSec('st')}];
+const storyUnits=()=>[{y:1,name:'Write own sentences (Story Studio)',pas:stoPas('s'),sec:stoSec('s'),go:{t:'S',kind:'s'}},{y:2,name:'Write a short story (Story Studio)',pas:stoPas('st'),sec:stoSec('st'),go:{t:'S',kind:'st'}}];
 /* the big alphabet keyboard: one-shot capital key, space, marks, rub out */
 function kbHTML(){const rows=['abcdefghi','jklmnopqr','stuvwxyz'];
  return `<div class="so-kb">${rows.map(r=>`<div class="so-kr">${[...r].map(c=>`<button class="so-ky" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}<div class="so-kr"><button class="so-ky wide" data-k="CAP">⇧ Capital</button><button class="so-ky sp" data-k=" ">space</button><button class="so-ky" data-k=".">.</button><button class="so-ky" data-k="?">?</button><button class="so-ky" data-k="!">!</button><button class="so-ky" data-k=",">,</button><button class="so-ky" data-k="'">'</button><button class="so-ky wide" data-k="DEL">⌫</button></div></div>`}

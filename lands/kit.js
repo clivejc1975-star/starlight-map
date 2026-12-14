@@ -35,7 +35,7 @@ K.stepDone=(L,i)=>L.STEPS[i].skills.every(id=>K.sk(L.id,id).done);
    comes, to make a skill secure, but it no longer holds the next step back. */
 K.skPassed=(land,id)=>{const k=K.sk(land,id);return !!(k.done||k.chk)};
 K.stepPassed=(L,i)=>L.STEPS[i].skills.every(id=>K.skPassed(L.id,id));
-K.stepOpen=(L,i)=>H.S.unlockAll||i===0||K.stepPassed(L,i-1)||L.STEPS[i].skills.some(id=>K.sk(L.id,id).h.length>0);
+K.stepOpen=(L,i)=>!!(K.force&&K.force.land===L.id&&K.force.si===i)||H.S.unlockAll||i===0||K.stepPassed(L,i-1)||L.STEPS[i].skills.some(id=>K.sk(L.id,id).h.length>0);
 K.curStep=L=>{let i=0;while(i<L.STEPS.length-1&&K.stepPassed(L,i))i++;return i};
 K.skillLabel=(land,id)=>{const s=K.sk(land,id);if(s.done)return 'mastered';if(s.chk)return 'check '+(K.today()>=s.chk.due?'today':'tomorrow');return s.h.reduce((a,b)=>a+b,0)+' of last '+s.h.length};
 /* feed for the grown-ups' progress page: one row per step, with its school year */
@@ -101,7 +101,11 @@ K.stepCards=(L,skillNames)=>{const nx=L.STEPS.findIndex((s,i)=>K.stepOpen(L,i)&&
  return `<button class="lk-step ${open?'open':'lock'}${i===nx?' lit-next':''}" data-step="${i}"><span class="lit-num">${m===s.skills.length?'👑':open?(i===nx?'⭐':'')+(i+1):'🔒'}</span><div class="yr">${s.yr}</div><h3>${s.name}</h3><div class="lit-prog" style="font-size:16px;color:#c8c6ff">${m} of ${s.skills.length} mastered</div><div class="sk">${s.skills.map(id=>{const k=K.sk(L.id,id);return `<span class="${k.done?'m':k.chk?'c':''}">${k.done?'✓ ':k.chk?'⏳ ':''}${skillNames(id)}</span>`}).join('')}</div></button>`}).join('')}</div>`};
 
 /* pick the skill to practise next inside a step: due checks first, then weakest */
-K.plan=(land,skills,n)=>{const out=[];const L0=K.LANDS[land];const all=L0?[...new Set(skills.concat(L0.STEPS.flatMap(x=>x.skills)))]:skills;/* a check that is due comes up wherever she is in the land */const due=skills.filter(id=>K.checkDue(land,id)).concat(all.filter(id=>!skills.includes(id)&&K.checkDue(land,id)));
+/* 14 Dec 2026 (the parent: open a missing lesson straight from the grown-ups dashboard): while the dashboard opens one skill,
+   the round practises THAT skill (a due check of it first). K.focus is set and cleared around one synchronous tap, so it never leaks. */
+K.focusPlan=(land,skills,n)=>{const f=K.focus;if(!f||f.land!==land||!skills.includes(f.id))return null;const out=[];
+ if(K.checkDue(land,f.id))for(let i=0;i<3;i++)out.push({id:f.id,check:true});while(out.length<(n||5))out.push({id:f.id,check:false});return out};
+K.plan=(land,skills,n)=>{const fp=K.focusPlan(land,skills,n);if(fp)return fp;const out=[];const L0=K.LANDS[land];const all=L0?[...new Set(skills.concat(L0.STEPS.flatMap(x=>x.skills)))]:skills;/* a check that is due comes up wherever she is in the land */const due=skills.filter(id=>K.checkDue(land,id)).concat(all.filter(id=>!skills.includes(id)&&K.checkDue(land,id)));
  if(due.length){const id=due[0];for(let i=0;i<3;i++)out.push({id,check:true})}
  const todo=skills.filter(id=>!K.sk(land,id).done&&!K.sk(land,id).chk);const pool=todo.length?todo:skills;
  const sc=id=>{const h=K.sk(land,id).h;return h.length?h.reduce((a,b)=>a+b,0)/h.length:0};
@@ -121,7 +125,7 @@ K.fresh=(L,id,G,used)=>{const st=K.st(L.id),rec=st.recent||(st.recent=[]);let be
  best.__dup=bs===1e9;used.add(best.__k);rec.push(best.__k);if(rec.length>40)rec.splice(0,rec.length-40);return best};
 /* audit 5 Dec: the speaker buttons (hear) are shuffled WITH the cards (they used to say another card's name); a mount that renders from `this` can be reshuffled too */
 K.again=Q=>{if(!Q.opts||(Q.mount&&!Q.reshuffle))return null;const idx=K.shuffle(Q.opts.map((_,i)=>i));return Object.assign({},Q,{opts:idx.map(i=>Q.opts[i]),hear:Array.isArray(Q.hear)?idx.map(i=>Q.hear[i]):Q.hear,ans:idx.indexOf(Q.ans)})};
-K.round=(app,L,si,cfg,force)=>{const step=L.STEPS[si];const plan=(force||K.plan(L.id,step.skills,cfg.n||5)).slice();const R={q:0,got:0,plan,line:'',used:new Set()};L.R=R;
+K.round=(app,L,si,cfg,force)=>{const step=L.STEPS[si];const plan=(K.focusPlan(L.id,step.skills,cfg.n||(force&&force.length)||5)||force||K.plan(L.id,step.skills,cfg.n||5)).slice();const R={q:0,got:0,plan,line:'',used:new Set()};L.R=R;
  const next=()=>{if(L.R!==R)return;if(R.q>=R.plan.length)return finish();const it=R.plan[R.q];let Q=it.again||K.fresh(L,it.id,cfg.G,R.used);
   /* audit: if this skill has no unused question left, practise another skill of the step instead of asking the same thing again */
   if(!it.again&&Q.__dup){for(const o of K.shuffle(step.skills.filter(x=>x!==it.id&&cfg.G[x]))){const Q2=K.fresh(L,o,cfg.G,R.used);if(!Q2.__dup){Q=Q2;it.id=o;break}}}R.line=Q.sayAs||Q.say;window.__lkQ=Q;
@@ -142,5 +146,13 @@ const st=document.createElement('style');st.textContent='.lk-chip{display:inline
    Each land: L.row (default dashboard row), optional L.RW[skill]=row, step.y = school year index (0 Reception, 1 Year 1...), optional L.Y[skill]=y. */
 LK.feed=L=>{(window.__PROGRESS=window.__PROGRESS||[]);const rows=new Set([L.row,...Object.values(L.RW||{})]);
  rows.forEach(row=>window.__PROGRESS.push({row,land:L.id,units:()=>L.STEPS.flatMap(st=>st.skills.filter(id=>((L.RW||{})[id]||L.row)===row).map(id=>{const s=LK.sk(L.id,id);
-  return{y:(L.Y||{})[id]??st.y,name:(L.SKN?L.SKN(id):id)+' ('+L.name+')',pas:s.done||!!s.chk,sec:s.done}}))}))};
+  return{y:(L.Y||{})[id]??st.y,name:(L.SKN?L.SKN(id):id)+' ('+L.name+')',pas:s.done||!!s.chk,sec:s.done,go:{t:'K',land:L.id,si:L.STEPS.indexOf(st),id}}}))}))};
 
+
+/* 14 Dec 2026: open one skill's lesson from the grown-ups dashboard, in ONE tap: the land opens, its own step card is tapped
+   (so the land's own round, teaching and Back button are used), and the round practises that skill. A grown-up's tap may open a
+   step she has not reached yet: no age or date is involved, and nothing else unlocks (the override lasts for this tap only). */
+LK.openSkill=(land,si,id)=>{const L=LK.LANDS[land];if(!L||!L.STEPS[si])return false;LK.force={land,si};LK.focus={land,si,id};let ok=false;
+ try{window.__ISLES.go('land',land);const app=document.getElementById('app');
+  const c=land==='a-wri'?app.querySelector(`[data-w="${id}"]`):land==='a-show'?app.querySelector(`[data-t="${id}"]`):app.querySelector(`.lk-step[data-step="${si}"]`);
+  if(c){c.click();ok=true}}finally{LK.force=null;LK.focus=null}return ok};

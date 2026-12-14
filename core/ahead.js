@@ -34,13 +34,13 @@ const target=()=>{const y=schoolYear();return[y+1,y+2]};
 /* position on the year track: walk the years in order; each year's share is the fraction of its units done */
 function yearPos(units,doneKey){const ys=[...new Set(units.map(u=>u.y))].sort((a,b)=>a-b);if(!units.some(u=>u[doneKey]))return 0;let p=ys[0];
  for(const y of ys){const us=units.filter(u=>u.y===y),d=us.filter(u=>u[doneKey]).length;if(d===us.length){p=y+1;continue}p=y+d/us.length;break}return p}
-function ladUnits(w){return LADS[w].map((l,i)=>{const s=ST(w,i);return{y:l.y,name:l.name,i,sec:!!(s.p&&s.sec),pas:!!s.p}})}
+function ladUnits(w){return LADS[w].map((l,i)=>{const s=ST(w,i);return{y:l.y,name:l.name,i,sec:!!(s.p&&s.sec),pas:!!s.p,go:{t:'L',w,i}}})}
 function tableUnits(){const out=[];for(const k of ORDER){const t=TB('mul',k),d=TB('div',k),ty=TYEAR[k],c=t.c||[];
- MSTG.forEach((st,s)=>{const y=(ty===2&&s<2)?1:ty;const ok=!!(c[s]||s<t.done);out.push({y,name:`${k} times table: ${st.name}`,sec:ok,pas:ok})});
- DSTG.forEach((st,s)=>{const c2=d.c||[];const ok=!!(c2[s]||s<d.done);out.push({y:ty,name:`Sharing by ${k}: ${st.name}`,sec:ok,pas:ok})})}return out}
+ MSTG.forEach((st,s)=>{const y=(ty===2&&s<2)?1:ty;const ok=!!(c[s]||s<t.done);out.push({y,name:`${k} times table: ${st.name}`,sec:ok,pas:ok,go:{t:'T',w:'mul',k,s}})});
+ DSTG.forEach((st,s)=>{const c2=d.c||[];const ok=!!(c2[s]||s<d.done);out.push({y:ty,name:`Sharing by ${k}: ${st.name}`,sec:ok,pas:ok,go:{t:'T',w:'div',k,s}})})}return out}
 const WY=[0,1,2,3,3];
-function writeUnits(){const out=[];try{WSTG.forEach((g,s)=>g.items.forEach((it,i)=>{const ok=!!S.wri.t[wkey(s,i)]?.d;out.push({y:WY[s]??3,name:g.name,sec:ok,pas:ok})}))}catch(e){}return out}
-function readUnits(){try{if(typeof window.__READ!=='function')return null;const yi={'Reception':0,'Year 1':1,'Year 2':2,'Year 3':3,'Year 4':4,'Year 5':5,'Year 6':6};return window.__READ().map(r=>({y:yi[r.yr]??0,name:r.name,strand:r.strand,sec:!!r.done,pas:!!r.done,part:r.n?r.known/r.n:0}))}catch(e){return null}}
+function writeUnits(){const out=[];try{WSTG.forEach((g,s)=>g.items.forEach((it,i)=>{const ok=!!S.wri.t[wkey(s,i)]?.d;out.push({y:WY[s]??3,name:g.name,lbl:g.name+': '+it.t,sec:ok,pas:ok,go:{t:'W',s,i}})}))}catch(e){}return out}
+function readUnits(){try{if(typeof window.__READ!=='function')return null;const yi={'Reception':0,'Year 1':1,'Year 2':2,'Year 3':3,'Year 4':4,'Year 5':5,'Year 6':6};const rd=window.__READ();return rd.map((r,j)=>({y:yi[r.yr]??0,name:r.name,strand:r.strand,sec:!!r.done,pas:!!r.done,part:r.n?r.known/r.n:0,go:/^book\d+$/.test(r.id)?{t:'B',s:+r.id.slice(4)}:{t:'R',s:j}}))}catch(e){return null}}
 function subjects(){const subs=[{id:'add',n:'Adding',u:ladUnits('add')},{id:'sub',n:'Taking away',u:ladUnits('sub')},{id:'mul',n:'Times tables and sharing',u:tableUnits()}];
  if(typeof FAIR!=='undefined')STALLS.forEach(f=>subs.push({id:'fair:'+f.id,n:f.name,u:fairUnits(f.id)}));
  const r=readUnits();if(r)subs.push({id:'read',n:'Reading',u:r});subs.push({id:'wri',n:'Handwriting',u:writeUnits()});
@@ -206,13 +206,37 @@ function dashHTML(){const sy=schoolYear(),[t0,t1]=target(),cols=Math.max(7,t1+1)
   if(!us.length)return `<span class="dc na ${cls}">Not in app yet</span>`;
   const sec=us.filter(u=>u.sec).length,pas=us.filter(u=>u.pas).length,n=us.length;
   const lab=sec===n?'✓ Secure':pas===n?'Passed, check due':pas?`${pas} of ${n} passed`:`0 of ${n}`;
-  return `<span class="dc ${sec===n?'done':pas?'part':'zero'} ${cls}"><b>${lab}</b><span class="mb"><i class="s" style="width:${sec/n*100}%"></i><i class="p" style="width:${(pas-sec)/n*100}%"></i></span><small>${st?`teaches ${cov} of ${st.length}`:'ahead of the curriculum'}</small></span>`};
+  return `<button class="dc dgo ${sec===n?'done':pas?'part':'zero'} ${cls}" data-y="${y}" aria-label="${r.n}, ${YNAME[y]}: open the lessons"><b>${lab}</b><span class="mb"><i class="s" style="width:${sec/n*100}%"></i><i class="p" style="width:${(pas-sec)/n*100}%"></i></span><small>${st?`teaches ${cov} of ${st.length}`:'ahead of the curriculum'}</small></button>`};
  return `<h2>{KID}'s progress by subject</h2>
  <p class="who">{KID} is in <b>${YNAME[sy]}</b> (${YAGE[sy]}). Her target is <b>${YNAME[t0]} to ${YNAME[t1]}</b>, two years ahead, and it moves up each September. A step is <b>passed</b> at 9 of her last 10 right first time, and <b>secure</b> after 3 more right on a later day. "Teaches 3 of 4" means the app covers 3 of the 4 curriculum topics for that year. Tap a subject to see every topic. Science, geography, history, art, music and reasoning have no two-years-ahead target: they are measured by how widely and deeply she covers the National Curriculum, so Today's adventure never picks them as behind.</p>
  <div class="key"><span><i class="k s"></i>Secure</span><span><i class="k p"></i>Passed, check due</span><span><i class="k tg"></i>Her target years</span><span><i class="k sc"></i>Her school year</span><span><i class="k nt"></i>Not yet taught in the app</span></div>
  <div class="dash">${CURR.map(g=>`<div class="dg-g">${g.g}</div>${head}${g.rows.map(r=>{const units=r.src?r.src():null;return `<div class="dg-r" data-r="${r.id}"><button class="dn">${r.n}</button>${range(cols).map(y=>cell(r,y,units)).join('')}</div><div class="dg-x" id="dx-${r.id}" hidden></div>`}).join('')}`).join('')}</div>
  <p class="note">Years follow the England National Curriculum (2014), with the Early Years goals for Reception, summarised per year. A new national curriculum is due from September 2028, so the year labels will need checking then. Off-screen learning isn't recorded here.</p>`}
-function dashDetail(id){const r=CURR.flatMap(g=>g.rows).find(x=>x.id===id);const units=r.src?r.src():null;
- return r.y.map((st,y)=>st?`<div class="dx-y"><b>${YNAME[y]}</b><ul>${st.map(s=>`<li class="${s[1]?'in':'out'}">${s[1]?'In the app: ':'Not in the app yet: '}${s[0]}</li>`).join('')}</ul>${units?`<p>${units.filter(u=>u.y===y).map(u=>`<span class="chip ${u.sec?'s':u.pas?'p':''}">${u.name}${u.sec?' ✓':u.pas?' (check due)':''}</span>`).join('')}</p>`:''}</div>`:'').join('')}
-function wireDash(){app.querySelectorAll('.dn').forEach(b=>b.onclick=()=>{const id=b.parentElement.dataset.r,x=$('#dx-'+id);if(x.hidden){x.innerHTML=dashDetail(id);x.hidden=false}else x.hidden=true})}
+/* 14 Dec 2026 (the parent: "access the missing lessons directly rather than search"): every lesson listed on the dashboard is a button
+   that opens that exact lesson. Lessons not done yet come first in each year, marked ▶. Tapping a year's cell opens the subject at
+   that year. A grown-up's tap opens the lesson even if she has not reached it; nothing is locked or unlocked by age or date. */
+const DASHU={};
+function dashDetail(id){const r=CURR.flatMap(g=>g.rows).find(x=>x.id===id);const units=r.src?r.src():null;DASHU[id]=units||[];
+ const ys=[...new Set(r.y.map((st,y)=>st?y:-1).concat((units||[]).map(u=>u.y)))].filter(y=>y>=0).sort((a,b)=>a-b);
+ return ys.map(y=>{const st=r.y[y]||[];const us=(units||[]).map((u,k)=>[u,k]).filter(([u])=>u.y===y).sort((a,b)=>(a[0].pas-b[0].pas)||(a[1]-b[1]));const todo=us.filter(([u])=>!u.pas).length;
+  return `<div class="dx-y" data-y="${y}"><b>${YNAME[y]}</b>${st.length?`<ul>${st.map(s=>`<li class="${s[1]?'in':'out'}">${s[1]?'In the app: ':'Not in the app yet: '}${s[0]}</li>`).join('')}</ul>`:''}${us.length?`<p class="dx-todo">${todo?`${todo} not done yet. Tap one to open it:`:'All done. Tap one to practise it again:'}</p><p>${us.map(([u,k])=>`<button class="chip dgo-l ${u.sec?'s':u.pas?'p':'todo'}" data-u="${k}"${u.go?'':' disabled'}>${u.pas?'':'▶ '}${u.lbl||u.name}${u.sec?' ✓':u.pas?' (check due)':''}</button>`).join('')}</p>`:''}</div>`}).join('')}
+/* open one lesson from its dashboard unit; returns false only if the unit has no way in */
+function dashOpen(g){if(!g)return false;stopTalk();try{endRounds()}catch(e){}R=null;ARG=null;VIEW='play';document.body.dataset.v='play';window.scrollTo(0,0);
+ switch(g.t){case'L':window.__DASHF=1;try{startLevel(g.w,g.i)}finally{window.__DASHF=0}break;case'T':startStage(g.w,g.k,g.s);break;case'R':rStart(g.s);break;case'B':rStory(g.s);break;case'W':wStart(g.s,g.i);break;
+  case'S':stoHome();if(g.kind==='s')stoPick();else stoSpark();break;
+  case'K':if(!LK.openSkill(g.land,g.si,g.id)){go('parent');return false}break;default:go('parent');return false}
+ try{hud()}catch(e){}return true}
+function dashShow(id,y){const x=$('#dx-'+id);if(!x)return;x.innerHTML=dashDetail(id);x.hidden=false;
+ x.querySelectorAll('.dgo-l').forEach(b=>b.onclick=()=>{const u=DASHU[id][+b.dataset.u];if(u)dashOpen(u.go)});
+ if(y!=null){const yb=x.querySelector(`.dx-y[data-y="${y}"]`);if(yb){yb.classList.add('dx-hi');yb.scrollIntoView({block:'start'})}}}
+function wireDash(){app.querySelectorAll('.dn').forEach(b=>b.onclick=()=>{const id=b.parentElement.dataset.r,x=$('#dx-'+id);if(x.hidden)dashShow(id);else x.hidden=true});
+ app.querySelectorAll('.dg-r .dgo').forEach(b=>b.onclick=()=>dashShow(b.closest('.dg-r').dataset.r,+b.dataset.y))}
+window.__DASH={units:id=>{const r=CURR.flatMap(g=>g.rows).find(x=>x.id===id);return r&&r.src?r.src()||[]:[]},open:g=>dashOpen(g),show:(id,y)=>dashShow(id,y)};
 
+/* 14 Dec 2026: dashboard lesson buttons (finger-sized for the iPad) */
+{const st=document.createElement('style');st.textContent=`button.dc{border:0;color:inherit;font:inherit;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button.dc:active{transform:scale(.97)}
+.dx-y .dx-todo{margin:6px 0 2px;color:var(--soft);font-size:13px}
+button.chip{border:2px solid transparent;color:inherit;font:600 14px Fredoka,system-ui,sans-serif;min-height:44px;padding:6px 12px;border-radius:14px;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button.chip.todo{border-color:#ff5fa2;background:rgba(255,95,162,.16)}button.chip.s{color:#3b2a00}button.chip:active{transform:scale(.97)}
+.dx-y.dx-hi{outline:3px solid #ff5fa2;outline-offset:4px;border-radius:12px}`;document.head.appendChild(st)}
