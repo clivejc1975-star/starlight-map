@@ -1,0 +1,7 @@
+/* iPad Home Screen app only (6 Dec, fixed 14 Dec): the app draws under the iOS status bar (black-translucent),
+   so everything that touches an edge is pushed in by the device's safe areas. On claude.ai and in Safari these are 0. */
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+.top{padding-top:calc(10px + var(--sat))!important;padding-left:calc(max(3vw,12px) + var(--sal))!important;padding-right:calc(max(3vw,12px) + var(--sar))!important}
+#app{padding-left:var(--sal);padding-right:var(--sar);padding-bottom:var(--sab)}
+.ov,.offer,#tch,#kgate{padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))!important}
+.ov>*,.offer>*,#tch>*,#kgate>*{max-height:calc(100vh - 32px - var(--sat) - var(--sab));overflow:auto}
