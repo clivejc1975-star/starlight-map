@@ -149,7 +149,11 @@ function Tracer(box,item,mode,cb){
  const gLane=sv('g',{},svg),gInk=sv('g',{},svg),gStar=sv('g',{},svg),gTop=sv('g',{},svg),placed=[];
  b.strokes.forEach((d,si)=>{const s=samplePath(d);s.d=d;s.tap=s.len<12;T.strokes.push(s);
   sv('path',{d,fill:'none',stroke:mode===2?'rgba(200,198,255,.12)':'rgba(200,198,255,.2)','stroke-width':mode===2?30:4,'stroke-dasharray':mode===2?'':'3 10','stroke-linecap':'round','stroke-linejoin':'round'},gLane);
-  s.prog=sv('path',{d,fill:'none',stroke:'url(#wrb)','stroke-width':12,'stroke-linecap':'round','stroke-linejoin':'round',filter:'url(#wglow)','stroke-dasharray':`0 ${s.len+20}`},gInk);
+  /* 14 Dec: the ink had filter:url(#wglow). A filter's region is a share of the shape's bounding box, and a dead-straight up-down or
+     side-to-side stroke (I, T, the bar of t, E, F, H...) has a box with no width or no height, so the browser drew NO ink at all on those
+     strokes while the stars still lit. The glow is now a wider, fainter copy of the line underneath: no filter, and cheaper on the iPad. */
+  s.glow=sv('path',{d,fill:'none',stroke:'url(#wrb)','stroke-width':26,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.3,'stroke-dasharray':`0 ${s.len+30}`},gInk);
+  s.prog=sv('path',{d,fill:'none',stroke:'url(#wrb)','stroke-width':12,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':`0 ${s.len+20}`},gInk);
   s.st=[];if(s.tap){const[x,y]=s.pts[0];const g=sv('g',{},gStar);svUse('star',x,y,34,g);s.st.push({idx:s.pts.length-1,e:g});return}
   const n=Math.max(3,Math.round(s.len/36));
   for(let k=0;k<=n;k++){const idx=Math.round(k/n*(s.pts.length-1));const[x,y]=s.pts[idx];
@@ -171,8 +175,8 @@ function Tracer(box,item,mode,cb){
  const local=ev=>{const m=svg.getScreenCTM().inverse(),p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m);return[p.x,p.y]};
  const dist=(a,c)=>Math.hypot(a[0]-c[0],a[1]-c[1]);
  let tipT=0;const tip=(txt)=>{T.help++;const el=box.parentNode.querySelector('.wtip');if(el){el.textContent=txt;el.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>el.classList.remove('on'),2200)}cb.hint&&cb.hint(txt)};
- function lit(s){s.prog.setAttribute('stroke-dasharray',`${Math.min(s.len,T.i*3)} ${s.len+20}`);s.st.forEach(o=>{if(o.idx<=T.i&&!o.lit){o.lit=1;o.e.classList.add('wpop');o.e.setAttribute('filter','url(#wglow)')}})}
- function strokeDone(){const s=T.strokes[T.si];s.prog.setAttribute('stroke-dasharray',`${s.len+20} 0`);s.st.forEach(o=>{if(!o.lit){o.lit=1;o.e.classList.add('wpop')}});
+ function lit(s){s.prog.setAttribute('stroke-dasharray',`${Math.min(s.len,T.i*3)} ${s.len+20}`);s.glow.setAttribute('stroke-dasharray',`${Math.min(s.len,T.i*3)} ${s.len+30}`);s.st.forEach(o=>{if(o.idx<=T.i&&!o.lit){o.lit=1;o.e.classList.add('wpop');o.e.setAttribute('filter','url(#wglow)')}})}
+ function strokeDone(){const s=T.strokes[T.si];s.prog.setAttribute('stroke-dasharray',`${s.len+20} 0`);s.glow.setAttribute('stroke-dasharray',`${s.len+30} 0`);s.st.forEach(o=>{if(!o.lit){o.lit=1;o.e.classList.add('wpop')}});
   T.on=false;T.si++;T.i=0;cb.stroke&&cb.stroke();if(T.si>=T.strokes.length){T.done=true;T.si=T.strokes.length-1;T.draw();cb.done(T.help);return}T.draw()}
  function advance(p){const s=T.strokes[T.si],tl=tol(),win=Math.ceil(2.2*tl/3);let best=-1,bd=tl;
   for(let j=T.i;j<Math.min(s.pts.length,T.i+win);j++){const dd=dist(p,s.pts[j]);if(dd<bd){bd=dd;best=j}}
