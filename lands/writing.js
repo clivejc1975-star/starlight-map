@@ -163,9 +163,11 @@ function Tracer(box,item,mode,cb){
    if(!s.tap&&s.pts.length>12){const a=s.pts[Math.min(s.pts.length-1,10)],c=s.pts[Math.min(s.pts.length-1,14)],ang=Math.atan2(c[1]-a[1],c[0]-a[0])*180/Math.PI;
     const ar=sv('g',{transform:`translate(${a[0]},${a[1]}) rotate(${ang})`},marks);sv('path',{d:'M -9 -11 L 8 0 L -9 11',fill:'none',stroke:'#ff5fa2','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round'},ar)}}
   const nx=s.st.find(o=>o.idx>T.i)||s.st[0];if(T.i===0)s.st[0].e.classList.add('wpulse');else if(nx)nx.e.classList.add('wpulse');
-  if(T.on)sv('circle',{cx:x,cy:y,r:10,fill:'#fff',opacity:.9},marks)};
+  if(T.on)sv('circle',{cx:x,cy:y,r:10,fill:'#fff',opacity:.9},marks);
+  /* 14 Dec: after a lift, or while her finger is off the line, show where the ink stopped (it used to vanish) */
+  if(T.i>0&&(!T.on||T.stall)){sv('circle',{cx:x,cy:y,r:24,fill:'none',stroke:'#ff5fa2','stroke-width':6},marks).classList.add('wpulse');sv('circle',{cx:x,cy:y,r:9,fill:'#fff'},marks)}};
  const scale=()=>{try{return svg.getScreenCTM().a||1}catch(e){return 1}};
- const tol=()=>Math.max(30,(T.ptype==='touch'?36:26)/scale());
+ const tol=()=>Math.max(30,(T.ptype==='touch'?46:26)/scale());/* 14 Dec: 36px was about 7mm on the iPad, too narrow for a small finger */
  const local=ev=>{const m=svg.getScreenCTM().inverse(),p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m);return[p.x,p.y]};
  const dist=(a,c)=>Math.hypot(a[0]-c[0],a[1]-c[1]);
  let tipT=0;const tip=(txt)=>{T.help++;const el=box.parentNode.querySelector('.wtip');if(el){el.textContent=txt;el.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>el.classList.remove('on'),2200)}cb.hint&&cb.hint(txt)};
@@ -174,24 +176,30 @@ function Tracer(box,item,mode,cb){
   T.on=false;T.si++;T.i=0;cb.stroke&&cb.stroke();if(T.si>=T.strokes.length){T.done=true;T.si=T.strokes.length-1;T.draw();cb.done(T.help);return}T.draw()}
  function advance(p){const s=T.strokes[T.si],tl=tol(),win=Math.ceil(2.2*tl/3);let best=-1,bd=tl;
   for(let j=T.i;j<Math.min(s.pts.length,T.i+win);j++){const dd=dist(p,s.pts[j]);if(dd<bd){bd=dd;best=j}}
-  if(best>T.i){T.i=best;lit(s);T.draw()}
+  /* 14 Dec: she drifted off and rejoined the line further on: pick her up there (it used to stay stuck with no message) */
+  if(best<0){let cd=tl*0.75;for(let j=T.i+win;j<Math.min(s.pts.length,T.i+Math.ceil(4.5*tl/3));j++){const dd=dist(p,s.pts[j]);if(dd<cd){cd=dd;best=j}}}
+  const was=!!T.stall;T.stall=best<0;
+  if(best>T.i){T.i=best;lit(s);T.draw()}else if(was!==T.stall)T.draw();
   if((s.pts.length-1-T.i)*3<=tl*0.6)strokeDone();/* audit: stopping ~10px short used to leave her stuck with no message */
   else if(best<0&&dist(p,s.pts[T.i])>tl*3.2){T.on=false;T.draw();tip(T.mouse&&S.stick?'Oops! Click the twinkly star to carry on':'Oops! Go back to the twinkly star');}}
  svg.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});svg.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
- const palm=ev=>ev.pointerType==='touch'&&((T.on&&T.ptype==='pen')||Date.now()-(window.__penAt||0)<1500||(ev.width>70&&ev.height>70));
+ const palm=ev=>ev.pointerType==='touch'&&((T.on&&T.ptype==='pen')||Date.now()-(window.__penAt||0)<1500||(ev.width>96&&ev.height>96));/* 14 Dec: 70 could reject a flat finger or thumb */
  const penMark=ev=>{if(ev.pointerType==='pen')window.__penAt=Date.now()};['pointerdown','pointermove','pointerup'].forEach(t=>svg.addEventListener(t,penMark,true));
- svg.addEventListener('pointerdown',ev=>{if(T.done||T.demo||palm(ev))return;if(T.on&&T.pid!=null&&ev.pointerId!==T.pid)return;ev.preventDefault();T.ptype=ev.pointerType;const p=local(ev),s=T.strokes[T.si];
-  if(dist(p,s.pts[T.i])<tol()*1.6){if(s.tap){T.i=s.pts.length-1;lit(s);strokeDone();return}T.on=true;T.pid=ev.pointerId;T.mouse=ev.pointerType==='mouse';try{if(!(T.mouse&&S.stick))svg.setPointerCapture(ev.pointerId)}catch(e){}T.draw()}
+ svg.addEventListener('pointerdown',ev=>{if(T.done||palm(ev))return;if(T.demo)T.skip=true;/* 14 Dec: a touch ends the unicorn demo, it used to be ignored */if(T.on&&T.pid!=null&&ev.pointerId!==T.pid)return;ev.preventDefault();T.ptype=ev.pointerType;const p=local(ev),s=T.strokes[T.si];
+  const tl=tol();let near=dist(p,s.pts[T.i])<tl*1.6;
+  /* 14 Dec: carrying on after a lift, the pulsing star is AHEAD of the ink, so a touch on the line just ahead counts too. A new stroke must still start on its start star. */
+  if(!near&&T.i>0)for(let j=T.i;j<Math.min(s.pts.length,T.i+Math.ceil(3*tl/3));j++)if(dist(p,s.pts[j])<tl*1.2){near=true;break}
+  if(near){if(s.tap){T.i=s.pts.length-1;lit(s);strokeDone();return}T.on=true;T.stall=false;T.pid=ev.pointerId;T.mouse=ev.pointerType==='mouse';try{if(!(T.mouse&&S.stick))svg.setPointerCapture(ev.pointerId)}catch(e){}T.draw();if(T.i>0)advance(p)}
   else tip('Start at the twinkly star!')});
  svg.addEventListener('pointermove',ev=>{if(!T.on||T.done||ev.pointerId!==T.pid)return;if(ev.pointerType==='pen'&&ev.buttons===0)return;const evs=ev.getCoalescedEvents?ev.getCoalescedEvents():[];for(const e of(evs.length?evs:[ev])){if(!T.on||T.done)break;advance(local(e))}});
- const up=ev=>{if(ev.pointerId!==T.pid)return;if(T.on&&(ev.type==='pointercancel'||!(T.mouse&&S.stick))){T.on=false;T.draw()}};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ const up=ev=>{if(ev.pointerId!==T.pid)return;if(T.on&&(ev.type==='pointercancel'||!(T.mouse&&S.stick))){T.on=false;T.stall=false;T.draw()}};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
  T.screenPts=si=>{const m=svg.getScreenCTM();return T.strokes[si].pts.map(([x,y])=>{const q=new DOMPoint(x,y).matrixTransform(m);return[q.x,q.y]})};
  T.playDemo=async()=>{if(T.demo)return;T.demo=true;const tok=R,tot=T.strokes.reduce((a,s)=>a+s.len,0),ms=Math.min(6,7000/tot)*(window.__fast?0.04:1);
   const rev=[],rider=sv('g',{},gTop);
   for(const s of T.strokes){const r=sv('path',{d:s.d,fill:'none',stroke:'#fff6c8','stroke-width':14,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.85,'stroke-dasharray':`0 ${s.len+20}`},gTop);rev.push(r);
-   const t0=performance.now();await new Promise(res=>{const f=()=>{if(R!==tok||!svg.isConnected)return res();const k=Math.min(1,(performance.now()-t0)/(s.len*ms||1));r.setAttribute('stroke-dasharray',`${s.len*k} ${s.len+20}`);const idx=Math.round(k*(s.pts.length-1)),[x,y]=s.pts[idx];rider.innerHTML='';svUse('uni',x+10,y-34,88,rider);if(k>=1)res();else requestAnimationFrame(f)};f()});
-   await wait(window.__fast?20:250)}
-  await wait(window.__fast?20:500);rev.forEach(r=>r.remove());rider.remove();T.demo=false;T.demoDone=true;T.draw()};
+   const t0=performance.now();await new Promise(res=>{const f=()=>{if(R!==tok||!svg.isConnected||T.skip)return res();const k=Math.min(1,(performance.now()-t0)/(s.len*ms||1));r.setAttribute('stroke-dasharray',`${s.len*k} ${s.len+20}`);const idx=Math.round(k*(s.pts.length-1)),[x,y]=s.pts[idx];rider.innerHTML='';svUse('uni',x+10,y-34,88,rider);if(k>=1)res();else requestAnimationFrame(f)};f()});
+   if(T.skip)break;await wait(window.__fast?20:250)}
+  if(!T.skip)await wait(window.__fast?20:500);rev.forEach(r=>r.remove());rider.remove();T.demo=false;T.skip=false;T.demoDone=true;T.draw()};
  T.draw();return T}
 
 /* ---------- Star Writing: play ---------- */
