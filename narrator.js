@@ -78,6 +78,23 @@ if(typeof module!=='undefined'&&module.exports){module.exports=API;return}
 root.NARR=API;
 /* ---------- browser player ---------- */
 let IDX=null,loading=null;
+/* ---------- voice check (14 Dec 2026): WHY a line fell back to the built-in voice, counted on this iPad and shown on the
+   grown-ups page. Counts only: no audio, and the sentence text is kept with {KID} in place of the name. ---------- */
+let WHY='';
+const DKEY='voice-diag';
+const dload=()=>{try{const d=JSON.parse(localStorage.getItem(DKEY)||'null');if(d&&d.v===1)return d}catch(e){}return {v:1,since:Date.now(),ok:0,fb:{},by:{},last:[]}};
+let D=dload(),dT=0;
+const dsave=()=>{clearTimeout(dT);dT=setTimeout(()=>{try{localStorage.setItem(DKEY,JSON.stringify(D))}catch(e){}},800)};
+const where=()=>{try{if(typeof R!=='undefined'&&R&&R.w)return String(R.w)}catch(e){}try{if(typeof VIEW!=='undefined'&&VIEW)return String(VIEW)}catch(e){}return '?'};
+function note(ok,why,text){try{const w=where(),b=D.by[w]||(D.by[w]={ok:0,fb:0});if(ok){D.ok++;b.ok++}else{b.fb++;D.fb[why]=(D.fb[why]||0)+1;D.last.push({w,why,t:String(text||'').slice(0,70),at:Date.now()});if(D.last.length>8)D.last.shift()}dsave()}catch(e){}}
+API.diagReset=()=>{D={v:1,since:Date.now(),ok:0,fb:{},by:{},last:[]};try{localStorage.setItem(DKEY,JSON.stringify(D))}catch(e){}};
+API.diag=async()=>{const o={counts:D,packsTotal:IDX&&IDX.packs?IDX.packs.length:null,packsHere:null,usage:null,quota:null,audio:'not started',online:null,liveVoice:null,index:!!IDX};
+ try{o.online=navigator.onLine}catch(e){}
+ try{if(typeof AC!=='undefined'&&AC)o.audio=AC.state}catch(e){}
+ try{if(typeof ukVoice!=='undefined'&&ukVoice)o.liveVoice=ukVoice.name+' ('+ukVoice.lang+')'}catch(e){}
+ try{if(root.caches&&await caches.has('starlight-voice')){const c=await caches.open('starlight-voice');o.packsHere=(await c.keys()).length}else if(root.caches)o.packsHere=0}catch(e){}
+ try{const e=await navigator.storage.estimate();o.usage=e.usage;o.quota=e.quota}catch(e){}
+ return o};
 const ctx=()=>{try{root.AC=root.AC||new(root.AudioContext||root.webkitAudioContext)();if(root.AC.state==='suspended')root.AC.resume()}catch(e){}return root.AC};
 function getAC(){try{if(typeof AC!=='undefined'&&AC)return AC}catch(e){}const c=ctx();try{AC=c}catch(e){}return c}
 API.ready=()=>!!IDX;
@@ -89,28 +106,32 @@ const PK=new Map(),BF=new Map();
 async function pack(n){if(PK.has(n))return lru(PK,n,6);const p=fetch('voice/'+IDX.packs[n]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});PK.set(n,p);lru(PK,n,6);
  try{return await p}catch(e){PK.delete(n);throw e}}
 /* clip id = "pack.offset.length"; decoded once, then the encoder's silent padding is trimmed so pieces join without gaps */
-async function clip(id){if(BF.has(id))return lru(BF,id,40);const [p,o,l]=id.split('.').map(x=>parseInt(x,36));const ab=await pack(p);const c=getAC();if(!c)return null;
- const b=await new Promise((ok,no)=>{try{const pr=c.decodeAudioData(ab.slice(o,o+l),ok,no);pr&&pr.then&&pr.then(ok,no)}catch(e){no(e)}}).catch(()=>null);if(!b)return null;
+async function clip(id){if(BF.has(id))return lru(BF,id,40);const [p,o,l]=id.split('.').map(x=>parseInt(x,36));const ab=await pack(p);const c=getAC();if(!c){WHY='no-audio';return null}
+ const b=await new Promise((ok,no)=>{try{const pr=c.decodeAudioData(ab.slice(o,o+l),ok,no);pr&&pr.then&&pr.then(ok,no)}catch(e){no(e)}}).catch(()=>null);if(!b){WHY='decode';return null}
  const d=b.getChannelData(0);let s=0,e=d.length-1;const th=0.0015;while(s<e&&Math.abs(d[s])<th)s++;while(e>s&&Math.abs(d[e])<th)e--;
  const v={b,s:s/b.sampleRate,e:(e+1)/b.sampleRate};BF.set(id,v);lru(BF,id,40);return v}
 let SRCS=[];
 API.stop=()=>{for(const s of SRCS){try{s.stop()}catch(e){}}SRCS=[]};
 /* play one sentence's clips back to back; gap between pieces of one sentence is tiny */
-async function playSeq(ids,rate,isCur){const bs=[];for(const id of ids){const b=await clip(id);if(!b)return false;bs.push(b)}if(!isCur())return true;
- const c=getAC();if(!c)return false;
+async function playSeq(ids,rate,isCur){const bs=[];for(const id of ids){let b=null;
+  /* a voice pack that could not be read used to throw and send the WHOLE line to the built-in voice; now only this sentence, and the reason is counted */
+  try{b=await clip(id)}catch(e){let on=true;try{on=navigator.onLine!==false}catch(x){}WHY=on?'pack-failed':'pack-offline';return false}
+  if(!b){WHY=WHY||'decode';return false}bs.push(b)}if(!isCur())return true;
+ const c=getAC();if(!c){WHY='no-audio';return false}
  /* sound can't start until the iPad has had a tap: never queue audio that would burst out later */
- if(c.state!=='running'){try{await Promise.race([c.resume(),new Promise(r=>setTimeout(r,300))])}catch(e){}if(c.state!=='running')return false}let t=c.currentTime+0.03;const srcs=[];
+ if(c.state!=='running'){try{await Promise.race([c.resume(),new Promise(r=>setTimeout(r,300))])}catch(e){}if(c.state!=='running'){WHY='asleep:'+c.state;return false}}let t=c.currentTime+0.03;const srcs=[];
  bs.forEach((x,i)=>{const s=c.createBufferSource();s.buffer=x.b;try{s.playbackRate.value=rate}catch(e){}s.connect(c.destination);
   const lead=i===0?0:0.012,dur=x.e-x.s+lead;s.start(t,Math.max(0,x.s-lead),dur);t+=dur/rate+(ids.length>1?0.04:0);srcs.push(s)});
  SRCS.push(...srcs);
  await new Promise(r=>{const end=srcs[srcs.length-1];let fin=false;const done=()=>{if(!fin){fin=true;r()}};end.onended=done;setTimeout(done,(t-c.currentTime)*1000+400)});return true}
 /* speak text with recordings; resolves false if any sentence had no recording (that sentence goes to live speech) */
 /* returns 'none' when it did nothing (no recordings on this device): the caller then uses the live voice for the whole line */
-API.speak=async function(text,lang,isCur,live){if(!IDX)await API.load();if(!IDX)return 'none';const kid=root.KIDNAME;
- const P=plan(text,lang,IDX,kid);if(!P)return 'none';let all=true;
+API.speak=async function(text,lang,isCur,live){if(!IDX)await API.load();if(!IDX){note(false,'no-index','');return 'none'}const kid=root.KIDNAME;
+ const P=plan(text,lang,IDX,kid);if(!P){note(false,'no-index','');return 'none'}let all=true;
  const rate=1;/* never change playback rate: it changes pitch. Pace is set when the audio is made. */
  for(let i=0;i<P.length;i++){if(!isCur())return true;const x=P[i];
-  let ok=false;if(x.c)ok=await playSeq(x.c,rate,isCur);
+  let ok=false;WHY='';if(x.c)ok=await playSeq(x.c,rate,isCur);else WHY='unrecorded';
+  if(isCur())note(ok,WHY||'unknown',x.t);
   if(!ok){all=false;API.misses.push(x.t);if(API.misses.length>200)API.misses.shift();if(live&&isCur())await live(x.t)}
   if(i<P.length-1&&isCur())await new Promise(r=>setTimeout(r,180))}
  return all};

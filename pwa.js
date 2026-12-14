@@ -1,6 +1,6 @@
 /* Standalone iPad build only: offline app, grown-up gate, name, backup and restore. Loaded last. */
 (function(){
- var APPV='sm-a1e36c711e';
+ var APPV='sm-3b74a916d3';
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   navigator.serviceWorker.register('sw.js').catch(function(){})}
  var persisted=null;
@@ -36,7 +36,8 @@
     '<h3>Backup</h3><p>'+(lb?('Last backup: '+(days===0?'today':days===1?'yesterday':days+' days ago')+'.'):'<b>Never backed up.</b>')+' A backup is one small file. Keep it in Files or AirDrop it to your laptop. If the iPad is reset, restore it here.</p>'+
     '<p><button class="big go" id="kbk">Back up progress</button> <label class="big" style="display:inline-block;cursor:pointer"><input type="file" id="kre" accept=".json,application/json" hidden><span class="btnlike">Restore from a backup</span></label></p><p class="note" id="kmsg"></p>'+
     '<h3>Transfer code</h3><p>If you were given a transfer code, type it here to bring progress across from another device. It replaces the progress on this iPad.</p><p><input type="text" id="kcode" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"> <button class="big" id="ktc">Bring progress across</button></p>'+
-    '<p class="note">App version '+APPV+'. It updates itself the next time it opens with internet.</p>';
+    '<p class="note">App version '+APPV+'. It updates itself the next time it opens with internet.</p>'+
+    '<h3>Voice check</h3><div id="kvc"><p class="note">Checking…</p></div><p><button class="big" id="kvr">Start the count again</button></p>';
    var app=document.getElementById('app')||document.body;app.appendChild(s);
    var kn=s.querySelector('#kn');kn.value=localStorage.getItem('kid-name')||'';
    var msg=function(t){s.querySelector('#kmsg').textContent=t};
@@ -45,6 +46,22 @@
    s.querySelector('#ktc').onclick=async function(){var c=(s.querySelector('#kcode').value||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length<6){msg('Type the code exactly as given.');return}
     msg('Fetching…');try{var r=await fetch('transfer/'+c+'.json',{cache:'no-store'});if(!r.ok)throw 0;restore(new Blob([await r.text()]),msg)}catch(e){msg(navigator.onLine?'No transfer found for that code.':'You need the internet for a transfer code.')}};
    s.querySelector('#kre').onchange=function(e){var f=e.target.files&&e.target.files[0];if(f)restore(f,msg)};
+   /* voice check (14 Dec 2026): facts about the recorded narrator on this iPad, so a wrong voice can be explained, not guessed */
+   var WHYTXT={'pack-offline':'voice pack not on this iPad yet, and no internet','pack-failed':'voice pack could not be fetched','decode':'recording could not be decoded','no-audio':'no audio on this device','unrecorded':'this sentence has no recording','no-index':'the list of recordings did not load','unknown':'unknown'};
+   var why=function(k){return k.indexOf('asleep')===0?'iPad audio was asleep ('+k.slice(7)+')':(WHYTXT[k]||k)};
+   var esc=function(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};
+   var mb=function(n){return n==null?'?':(n>=1e9?(n/1e9).toFixed(1)+' GB':Math.round(n/1e6)+' MB')};
+   var vc=function(){var box=s.querySelector('#kvc');if(!window.NARR||!NARR.diag){box.innerHTML='<p class="note">No recorded narrator in this build.</p>';return}
+    NARR.diag().then(function(d){var c=d.counts,fb=0,h='';Object.keys(c.fb).forEach(function(k){fb+=c.fb[k]});
+     h+='<p>Voice packs on this iPad: <b>'+(d.packsHere==null?'?':d.packsHere)+' of '+(d.packsTotal==null?'?':d.packsTotal)+'</b>. Storage used: '+mb(d.usage)+' of '+mb(d.quota)+'. Internet: '+(d.online===false?'off':'on')+'.</p>';
+     h+='<p>Audio right now: <b>'+esc(d.audio)+'</b>. Built-in voice used when a recording cannot play: <b>'+esc(d.liveVoice||'none found')+'</b>.</p>';
+     h+='<p>Since '+new Date(c.since).toLocaleString('en-GB')+': recorded voice spoke <b>'+c.ok+'</b> sentences, built-in voice took over <b>'+fb+'</b> times.</p>';
+     var ks=Object.keys(c.fb).sort(function(a,b){return c.fb[b]-c.fb[a]});
+     if(ks.length){h+='<p>Why it took over:</p><ul>';ks.forEach(function(k){h+='<li>'+c.fb[k]+' × '+esc(why(k))+'</li>'});h+='</ul>'}
+     var ws=Object.keys(c.by);if(ws.length){h+='<p>By section (recorded / built-in): '+ws.map(function(w){return esc(w)+' '+c.by[w].ok+' / '+c.by[w].fb}).join(', ')+'</p>'}
+     if(c.last.length){h+='<p>Latest:</p><ul>';c.last.slice().reverse().forEach(function(x){h+='<li>['+esc(x.w)+'] '+esc(why(x.why))+(x.t?': “'+esc(x.t)+'”':'')+'</li>'});h+='</ul>'}
+     box.innerHTML=h}).catch(function(){box.innerHTML='<p class="note">Voice check failed.</p>'})};
+   vc();s.querySelector('#kvr').onclick=function(){try{NARR.diagReset()}catch(e){}vc()};
   }catch(e){}return out};
 })();
 
