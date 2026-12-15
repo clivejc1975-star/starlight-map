@@ -29,13 +29,19 @@ function word(w,lv){if(/^[a-z]$/i.test(String(w)))return lv>=2||(lv>=1&&LETTERS1
  if(l==null&&/'s$/.test(w)&&T.has(w.slice(0,-2)))l=Math.max(T.get(w.slice(0,-2)),12);/* Pip's: possessive from Year 2 suffixes */
  return l!=null&&l<=lv}
 const WORDS=t=>String(t).replace(/<[^>]*>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').split(/[\s /–—-]+/).map(x=>x.replace(/^[^a-z0-9'’]+|[^a-z0-9'’]+$/gi,'')).filter(x=>/[a-z]/i.test(x));
-/* how long a piece of text may be at each level: single words until she has proved sentence reading (stage 'sent'),
-   short sentences until Year 2 reading (stage 'y2s'), then any length */
-const maxWords=lv=>lv<5?3:lv<11?10:999;
-function text(t,lv){const ws=WORDS(t);if(!ws.length)return true;if(ws.length>maxWords(lv))return false;return ws.every(w=>word(w,lv))}
+/* how long a piece of text may be at each level (14 Dec 2026, the parent: "wordy sentence selections are too complex to read
+   for a 4 year old, and they don't all read out loud").
+   maxWords: where reading IS the lesson (written-form Bee steps, their gates): no longer than the sentences she has PROVED
+     on Rainbow Road: 3 words before 'Silly sentences' (stage 5, sentences of up to 6 words), 6 until 'Super sentences'
+     (stage 11, up to 9 words), 9 until Year 3 reading (stage 14), then any length.
+   choiceWords: an answer card, heading or label she would have to read to play: at most 3 words until she has proved
+     Year 2 sentence reading (stage 11). A choice between sentences is always read to her before that. */
+const maxWords=lv=>lv<5?3:lv<11?6:lv<14?9:999;
+const choiceWords=lv=>lv<11?3:maxWords(lv);
+function text(t,lv,practice){const ws=WORDS(t);if(!ws.length)return true;if(ws.length>(practice?maxWords(lv):choiceWords(lv)))return false;return ws.every(w=>word(w,lv))}
 const stages=()=>(typeof RSTG!=='undefined'?RSTG:[]);
 function level(){try{let n=0;const R=stages();while(n<R.length&&rWordsDone(n))n++;return n}catch(e){return 0}}
-const LIT=window.LIT={word,text,level,WORDS,maxWords,
+const LIT=window.LIT={word,text,level,WORDS,maxWords,choiceWords,
  lv:()=>window.__litLevel!=null?window.__litLevel:level(),
  need:t=>!text(t,LIT.lv())};
 
@@ -55,7 +61,9 @@ LIT.strip=strip;
 
 /* ---------- where reading IS the lesson: never read these to her ---------- */
 /* per land: the parts of the screen that are reading practice (the instruction is still spoken) */
-const PRACT={rea:'#choices, .stones, .rtext, .rsent, .rpg',wri:'#scene, #choices','f-rw':'#choices, #prompt, #scene'};
+/* Word Wizards (f-rw): only the word to sound out is practice; its answer cards (real word / alien word, and the meanings
+   in Word parts) are not reading practice and are read to her (14 Dec: they were silent at every level) */
+const PRACT={rea:'#choices, .stones, .rtext, .rsent, .rpg',wri:'#scene, #choices','f-rw':'#prompt, #scene'};
 /* Bee Garden steps whose answer cards differ only in how they are WRITTEN (spelling, capitals, commas, apostrophes, hyphens):
    reading them aloud would sound the same, so they stay as text, and the step opens only once her reading level can decode
    every card (LIT.gateOK). Keyed by step NAME, which is the progress key. */
@@ -71,10 +79,27 @@ LIT.practice=el=>{try{if(!el||!el.closest)return false;if(el.closest('[data-lit=
  /* French spelling (Lapin: build the French word from letters): the letters are what she is putting in order, and English letter names would mislead */
  if(LIT.frRound()&&el.closest('#lkO, #pzO')&&/^\s*[a-zà-ÿ]\s*$/i.test(noEmoji(el.innerText||el.textContent||'')))return true}catch(e){}return false};
 /* reading level a written-form step needs: the lowest level at which she can read every card of 12 sample questions */
+/* LIT.pool(list, cards): the items of a written-form step's list whose cards she can read at her level (practice limit);
+   if fewer than 8 (a round asks 6), the 8 easiest. The step's gate (stepNeed) samples the easiest items (LIT.sampling), so the step opens
+   as soon as its easiest sentences are readable, and longer sentences join as her reading grows (14 Dec 2026). */
+const PN=new Map();const itemNeed=(x,cards)=>{const k=JSON.stringify(x);if(PN.has(k))return PN.get(k);let m=0;for(const t of cards(x)){let l=0;while(l<16&&!text(strip(t),l,true))l++;m=Math.max(m,l)}PN.set(k,m);return m};
+LIT.sampling=false;
+LIT.pool=(list,cards)=>{const lv=LIT.sampling?0:LIT.lv();const ok=list.filter(x=>itemNeed(x,cards)<=lv);if(ok.length>=8)return ok;
+ return list.slice().sort((a,b)=>itemNeed(a,cards)-itemNeed(b,cards)).slice(0,8)};
 const NEED=new Map();
-LIT.stepNeed=(w,i)=>{const k=w+':'+i;if(NEED.has(k))return NEED.get(k);let need=0;
- try{for(let n=0;n<12;n++){const it=LADS[w][i].gen();for(const c of it.ch||[]){const tx=strip(c.h);let l=0;while(l<16&&!text(tx,l))l++;need=Math.max(need,l)}}}catch(e){need=16}
+LIT.stepNeed=(w,i)=>{const k=w+':'+i;if(NEED.has(k))return NEED.get(k);let need=0;LIT.sampling=true;
+ try{for(let n=0;n<40;n++){const it=LADS[w][i].gen();for(const c of it.ch||[]){const tx=strip(c.h);let l=0;while(l<16&&!text(tx,l,true))l++;need=Math.max(need,l)}}}catch(e){need=16}finally{LIT.sampling=false}
  NEED.set(k,need);return need};
+/* a written-form SENTENCE step (Sentence Stars: capitals, full stops, commas, speech marks...): the cards differ only in how
+   they are written, so they are never read out (that would give nothing away, or give the answer away). Instead the
+   sentence itself is said once, after the question, so she knows what it says and only has to look at how it is written.
+   Not said when two cards have the same letters split into different words (re-cover / recover): hearing it would tell. */
+const wkey=t=>WORDS(t).map(x=>x.toLowerCase().replace(/[^a-z0-9]/g,''));
+LIT.writtenLine=()=>{try{if(typeof VIEW==='undefined'||VIEW!=='play'||typeof R==='undefined'||!R||R.w!=='f-sn'||!R.items)return'';const e=R.items[R.q],it=e&&(e.it||e);
+  if(!it||!isWritten(R.w,e.s)||!it.ch)return'';const right=it.ch.find(c=>c.v===it.ans);if(!right)return'';const rt=strip(right.h),rk=wkey(rt);if(rk.length<2)return'';
+  for(const c of it.ch){const k=wkey(strip(c.h));if(k.join('')===rk.join('')&&k.join(' ')!==rk.join(' '))return''}
+  {const sw=new Set(WORDS(LIT.log.slice(QFROM).join(' ')).map(x=>x.toLowerCase().replace(/[^a-z0-9]/g,'')));if(rk.every(x=>sw.has(x)))return''}/* the question already said it (Join with and says both short sentences) */
+  return noEmoji(rt).replace(/[“”"«»]/g,'').replace(/\s*([,;:!?.])(?=\s|$)/g,' ').replace(/\s+/g,' ').trim()}catch(e){return''}};
 LIT.gateOK=(w,i)=>{if(navigator.webdriver&&!window.__litTest)return true;/* older play-through tests seed maths/spelling progress only */
  if(!isWritten(w,i))return true;try{if(passed(w,i))return true}catch(e){}return LIT.lv()>=LIT.stepNeed(w,i)};
 
@@ -116,6 +141,7 @@ async function readOpts(resume){const gen=++RG;WAITING=true;
  /* headings on screen that the spoken question did not already say (e.g. a number word, a temperature) */
  if(resume){/* after feedback: only cards not yet heard, and never once a card was answered right (the next question is coming) */
   const os=LIT.opts();if(os.some(b=>b.classList.contains('yes'))||document.querySelector('#lkO .yes, #pzO .yes, #choices .yes'))return}
+ {const wl=LIT.writtenLine();if(wl&&!(resume&&LIT.log.slice(QFROM).includes(wl))){LIT.self=true;let p;try{p=say(wl)}finally{LIT.self=false}const n=LIT.n;try{await p}catch(e){}if(gen!==RG||LIT.n!==n)return;await sleep(S&&S.voice?200:0)}}
  for(const h of LIT.heads()){const txt=noEmoji(h.innerText||h.textContent||'');if(!txt||LIT.practice(h)||!LIT.need(txt)||LIT.covered(txt,QFROM))continue;
   LIT.self=true;let p;try{p=say(txt)}finally{LIT.self=false}const n=LIT.n;try{await p}catch(e){}if(gen!==RG||LIT.n!==n)return;await sleep(S&&S.voice?200:0)}
  const cards=LIT.opts().filter(LIT.cardNeeds).filter(b=>!resume||!LIT.heardCard(b));
