@@ -239,7 +239,7 @@ const RDEMO=['le chat','noir','le poisson','trois','bonjour','la vache','rouge']
 const readLesson=ex=>{const w0=readOf(ex);
  const out=[en('No sound this time: you read the French word yourself. Say each sound, blend them, then think what it means.','No sound this time. You read the French word yourself. Say each sound, blend them, then think what it means.',''),
   en('Some French letters make different sounds from English ones. Learn these letter teams.','Some French letters make different sounds from English ones. Learn these letter teams. c h says sh. o u says oo. o i says wa. a u says oh. q u says k. u i says wee. Some are nose sounds, where you do not say the n.',RSOUNDS),
-  en('Lots of letters at the very end of a French word are silent, like the t at the end of « chat ».','Lots of letters at the very end of a French word are silent, like the t at the end of the word for cat.',big('cha<span style="opacity:.35">t</span>'))];
+  en('Lots of letters at the very end of a French word are silent, like the t at the end of « chat ».','Lots of letters at the very end of a French word are silent, like the t at the end of the word for cat.',big('cha<span style="opacity:.6">t</span>'))];
  const dw=pk(RDEMO.filter(x=>x!==w0)),dd=ROW[dw],tp=tipsFor(dw,'r');
  out.push(en(`Watch me first: « ${dw} ». ${tp.join(' ')}`,`Watch me first. ${tp.say}`,big(esc(dw))),
   fb(dw,big(esc(dw)),{text:`Blend it: « ${dw} »`}),
@@ -260,7 +260,7 @@ const WDEMO=[['chat','le','🐱'],['noir','','<i class="lp-sw" style="background
 const writeLesson=ex=>{const{w}=writeOf(ex||{});
  const out=[en('To write a French word: say it slowly, catch each sound, and write the letters for that sound. Then remember any silent letters.','To write a French word, say it slowly, catch each sound, and write the letters for that sound. Then remember any silent letters.',''),
   en('Some sounds are written with two or three letters in French.','Some sounds are written with two or three letters in French. The sh sound is c h. The oo sound is o u. The wa sound is o i. The oh sound is a u, or e a u. Nose sounds have an n you do not say.',V.table([['sh','ch'],['oo','ou'],['wa','oi'],['oh','au, eau'],['nose sounds','on, an, en, in']],{fs:20})),
-  en('Some French letters are silent: you write them, but you do not say them. Like the t at the end of « chat ».','Some French letters are silent. You write them, but you do not say them. Like the t at the end of the word for cat.',big('cha<span style="opacity:.35">t</span>'))];
+  en('Some French letters are silent: you write them, but you do not say them. Like the t at the end of « chat ».','Some French letters are silent. You write them, but you do not say them. Like the t at the end of the word for cat.',big('cha<span style="opacity:.6">t</span>'))];
  const dm=pk(WDEMO.filter(x=>x[0]!==w)),dch=CHUNK[dm[0]].split('|'),dtp=tipsFor(dm[0],'w');
  out.push(fb((dm[1]?dm[1]+' ':'')+dm[0],`<span style="font-size:70px">${dm[2]}</span>`,{text:`Watch me first: « ${(dm[1]?dm[1]+' ':'')+dm[0]} »`}),
   en(`I catch each part: ${dch.join(' | ')}. ${dtp.join(' ')}`,`I catch each part, one at a time. ${dtp.say}`,V.chips(dch.map(esc))),

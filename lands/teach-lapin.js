@@ -111,7 +111,7 @@ const readWalk=it=>{const w=String(it.key||'').replace(/^r/,'');const d=ALLW[w];
   fb(w,big(esc(w)),{text:`Blend it: « ${w} »`}),
   rv(`« ${w} » means ${d.en}. It is this picture: ${A(it)}`,pickPic(it),{say:`That word means ${d.en}. It is this picture.`})]};
 const readLesson=ex=>{const out=[en('No sound this time: you read the French word yourself. Say each sound, blend them, then think what it means.','No sound this time. You read the French word yourself. Say each sound, blend them, then think what it means.',big('chat')),
- en('Watch out: "ch" says "sh", and the t at the end is silent.','Watch out: the c h says sh, and the t at the end is silent.',big('<b>ch</b>a<span style="opacity:.35">t</span>')),
+ en('Watch out: "ch" says "sh", and the t at the end is silent.','Watch out: the c h says sh, and the t at the end is silent.',big('<b>ch</b>a<span style="opacity:.6">t</span>')),
  fb('chat',big('chat 🐱'),{text:'« chat » 🐱'})];
  if(!ex||!ex.opts)return out;out.push(...readWalk(ex).filter(x=>!x.reveal));out.push(pickTap(ex,'Which picture is it? You choose!',big(esc(String(ex.key||'').replace(/^r/,'')))));return out};
 
@@ -125,7 +125,7 @@ const writeWalk=it=>{const{w,art,sp}=writeOf(it);const ch=(CHUNK[w]||w).split('|
   rv(`It is spelled ${[...w].join(' ')}: ${w}.`,big(esc(w)),{say:'Here it is, letter by letter.'})]};
 const misspell=w=>{const s=new Set();if(w.length>3)s.add(w.slice(0,-1));if(w.length>3){const a=[...w];[a[1],a[2]]=[a[2],a[1]];s.add(a.join(''))}s.add(w+'e');s.delete(w);return[...s].slice(0,2)};
 const writeLesson=ex=>{const out=[en('To write a French word: say it slowly, catch each sound, and write the letters for that sound.','To write a French word, say it slowly, catch each sound, and write the letters for that sound.',V.chips(['ch','a','t'])),
- en('Some French letters are silent: you write them, but you do not say them. Like the t at the end of « chat ».','Some French letters are silent. You write them, but you do not say them. Like the t at the end of the word for cat.',big('cha<span style="opacity:.35">t</span> 🐱'))];
+ en('Some French letters are silent: you write them, but you do not say them. Like the t at the end of « chat ».','Some French letters are silent. You write them, but you do not say them. Like the t at the end of the word for cat.',big('cha<span style="opacity:.6">t</span> 🐱'))];
  if(!ex)return out;out.push(...writeWalk(ex).filter(x=>!x.reveal));const{w}=writeOf(ex);const o=shuf([w,...misspell(w)]);
  out.push({text:'Which spelling is right? You choose!',say:'Which spelling is right? You choose!',html:'',tap:{opts:o.map(esc),ans:o.indexOf(w),no:'Not that one. Check every sound, and the silent letters.'}});return out};
 

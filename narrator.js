@@ -92,7 +92,19 @@ async function pack(n){if(PK.has(n))return lru(PK,n,6);const p=fetch('voice/'+ID
 async function clip(id){if(BF.has(id))return lru(BF,id,40);const [p,o,l]=id.split('.').map(x=>parseInt(x,36));const ab=await pack(p);const c=getAC();if(!c)return null;
  const b=await new Promise((ok,no)=>{try{const pr=c.decodeAudioData(ab.slice(o,o+l),ok,no);pr&&pr.then&&pr.then(ok,no)}catch(e){no(e)}}).catch(()=>null);if(!b)return null;
  const d=b.getChannelData(0);let s=0,e=d.length-1;const th=0.0015;while(s<e&&Math.abs(d[s])<th)s++;while(e>s&&Math.abs(d[e])<th)e--;
- const v={b,s:s/b.sampleRate,e:(e+1)/b.sampleRate};BF.set(id,v);lru(BF,id,40);return v}
+ let v={b,s:s/b.sampleRate,e:(e+1)/b.sampleRate};
+ /* pace (14 Dec 2026, the parent: "the sentence is read very fast"): every recorded line plays PACE times slower at the same pitch (WSOLA) */
+ if(API.PACE<0.999)try{const y=stretch(d.subarray(s,e+1),b.sampleRate,API.PACE),nb=c.createBuffer(1,y.length,b.sampleRate);nb.getChannelData(0).set(y);v={b:nb,s:0,e:y.length/b.sampleRate}}catch(er){}
+ BF.set(id,v);lru(BF,id,40);return v}
+/* WSOLA time-stretch: rate<1 = slower, same pitch. 30 ms Hann frames, 15 ms output hop, each frame taken where it best continues the last (+-10 ms) */
+function stretch(x,sr,rate){const N=Math.round(sr*0.03)&~1,Hs=N>>1,Ha=Hs*rate,tol=Math.round(sr*0.01);
+ const w=new Float32Array(N);for(let i=0;i<N;i++)w[i]=0.5-0.5*Math.cos(2*Math.PI*i/N);
+ const outLen=Math.ceil(x.length/rate)+N,y=new Float32Array(outLen),nw=new Float32Array(outLen);let prev=0;
+ for(let k=0;;k++){const o=k*Hs;if(o+N>outLen)break;let a=Math.round(k*Ha);if(a+N+tol>x.length)break;
+  if(k>0){const nat=prev+Hs;let best=0,bv=-Infinity;for(let dd=-tol;dd<=tol;dd++){const st=a+dd;if(st<0||st+Hs>x.length)continue;let cc=0;for(let j=0;j<Hs;j+=2)cc+=x[st+j]*x[nat+j];if(cc>bv){bv=cc;best=dd}}a=Math.max(0,a+best)}
+  for(let j=0;j<N;j++){y[o+j]+=x[a+j]*w[j];nw[o+j]+=w[j]}prev=a}
+ const n=Math.floor(x.length/rate),z=new Float32Array(n);for(let i=0;i<n;i++)z[i]=nw[i]>1e-3?y[i]/nw[i]:0;return z}
+API.stretch=stretch;
 let SRCS=[];
 API.stop=()=>{for(const s of SRCS){try{s.stop()}catch(e){}}SRCS=[]};
 /* play one sentence's clips back to back; gap between pieces of one sentence is tiny */
@@ -112,9 +124,11 @@ API.speak=async function(text,lang,isCur,live){if(!IDX)await API.load();if(!IDX)
  for(let i=0;i<P.length;i++){if(!isCur())return true;const x=P[i];
   let ok=false;if(x.c)ok=await playSeq(x.c,rate,isCur);
   if(!ok){all=false;API.misses.push(x.t);if(API.misses.length>200)API.misses.shift();if(live&&isCur())await live(x.t)}
-  if(i<P.length-1&&isCur())await new Promise(r=>setTimeout(r,180))}
+  if(i<P.length-1&&isCur())await new Promise(r=>setTimeout(r,API.PACE<0.999?300:180))}
  return all};
 API.misses=[];API.played=0;
+/* pace: core/pace.js PACE.RATE (the same pace as the live voice); 0.85 until it has loaded */
+Object.defineProperty(API,'PACE',{get:()=>(root.PACE&&root.PACE.RATE>0&&root.PACE.RATE<=1)?root.PACE.RATE:0.85,configurable:true});
 /* hook: say() hands plain text to sayOne(text,my); French goes to frSay(text). Both now try the recordings first. */
 function install(){
  if(typeof sayOne==='function'&&!sayOne.__narr){const old=sayOne;

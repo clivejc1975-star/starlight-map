@@ -169,7 +169,7 @@ const mk=s=>Object.fromEntries(String(s).replace(/\s/g,'').split('').map(c=>[c,1
 const nOf=l=>l.charCodeAt(0)-64;
 const DIRW={'➡️':'right','⬅️':'left','⬇️':'down','⬆️':'up'};
 const B3=['🍎','🐸','🌸','🎈','🦊','🍄','🐚','🦋','🍩'];
-const board3=(path=[])=>`<div style="display:grid;grid-template-columns:repeat(3,64px);gap:6px">${B3.map((x,i)=>{const at=path.indexOf(i);return `<span style="height:64px;border-radius:12px;display:grid;place-items:center;font-size:36px;background:${i===4?'#ff5fa2':at>=0?'#3d7a5f':'#2a2f86'};position:relative">${x}${at>=0?`<b style="position:absolute;top:-4px;right:3px;font-size:16px;color:#ffe48a">${at+1}</b>`:''}</span>`}).join('')}</div>`;
+const board3=(path=[])=>`<div style="display:grid;grid-template-columns:repeat(3,64px);gap:6px">${B3.map((x,i)=>{const at=path.indexOf(i);return `<span style="height:64px;border-radius:12px;display:grid;place-items:center;font-size:36px;background:${i===4?'#ff5fa2':at>=0?'#3d7a5f':'#2a2f86'};position:relative">${x}${at>=0?`<b style="position:absolute;top:-4px;right:3px;font-size:16px;color:#fff">${at+1}</b>`:''}</span>`}).join('')}</div>`;
 const LA=s=>SP(s).replace(/(^|[.!?] )A(?= is \d)/g,'$1The letter A').replace(/(, |: )A(?= is \d)/g,'$1the letter A');
 const codeWord=Q=>(/What is ([A-Z ]+)\?/.exec(Q.say||'')||[])[1];
 T.fix('K:puz:g-code',{
@@ -187,7 +187,7 @@ T.fix('K:puz:g-code',{
     rv(`${ls.map(l=>`${l} is ${nOf(l)}`).join(', ')}. So ${ls.join(' ')} is ${a}.`,V.big(a),{say:LA(`${ls.map(l=>`${l} is ${nOf(l)}`).join(', ')}. So ${ls.join(' ')} is ${a}.`)})]}
   const d=D(Q.html);const cells=[...d.querySelectorAll('.pz-board span')];const st=cells.findIndex(c=>c.classList.contains('st'));const mv=[...d.querySelectorAll('.pz-moves span')].map(s=>s.textContent.trim());
   const DV={'➡️':[0,1],'⬅️':[0,-1],'⬇️':[1,0],'⬆️':[-1,0]};let r=Math.floor(st/4),c=st%4;const path=[];mv.forEach(m=>{const v=DV[m]||[0,0];r+=v[0];c+=v[1];path.push(r*4+c)});
-  const board=k=>`<div style="display:grid;grid-template-columns:repeat(4,58px);gap:5px">${cells.map((x,i)=>{const at=path.slice(0,k).lastIndexOf(i);return `<span style="height:58px;border-radius:12px;display:grid;place-items:center;font-size:32px;background:${i===st?'#ff5fa2':at>=0?'#3d7a5f':'#2a2f86'};position:relative">${x.textContent}${at>=0?`<b style="position:absolute;top:-4px;right:2px;font-size:16px;color:#ffe48a">${at+1}</b>`:''}</span>`}).join('')}</div>`;
+  const board=k=>`<div style="display:grid;grid-template-columns:repeat(4,58px);gap:5px">${cells.map((x,i)=>{const at=path.slice(0,k).lastIndexOf(i);return `<span style="height:58px;border-radius:12px;display:grid;place-items:center;font-size:32px;background:${i===st?'#ff5fa2':at>=0?'#3d7a5f':'#2a2f86'};position:relative">${x.textContent}${at>=0?`<b style="position:absolute;top:-4px;right:2px;font-size:16px;color:#fff">${at+1}</b>`:''}</span>`}).join('')}</div>`;
   const a=A(Q),end=cells[path[path.length-1]],ws=mv.map(m=>DIRW[m]||'');
   if(st<0||!mv.length||!end||end.textContent.trim()!==a)return[b('Find Fox on the pink square. Do one arrow at a time.',Q.html),b('Move one square for each arrow, in order.'),rv(`${str(Q.why||'')} So it is this one.`,ansH(Q))];
   return[b('Find Fox on the pink square. Do one arrow at a time.',Q.html),

@@ -136,7 +136,7 @@ const KB=(key,{lesson,items,why})=>{const qOf=Q=>Q&&(Q.key||Q.say)||'';
  return T.fix(key,{lesson,walk,cue,because,why:T.mcs(why)})};
 const lab=a=>`<div class="tv-row" style="flex-wrap:wrap;justify-content:center">${a.map(([e,t])=>`<div style="text-align:center;margin:4px 10px"><div style="font-size:44px;line-height:1.2">${e}</div><div style="font-size:18px;font-weight:600">${t}</div></div>`).join('')}</div>`;
 const E=(s,sz)=>`<div style="font-size:${sz||46}px;line-height:1.3;text-align:center">${s}</div>`;
-const layers=(rows)=>`<div style="width:260px;margin:auto">${rows.map(([c,t])=>`<div style="height:34px;background:${c};border:1px solid #8a6d3b;font-size:17px;font-weight:600;color:#2b2350;display:flex;align-items:center;justify-content:center">${t}</div>`).join('')}</div>`;
+const layers=(rows)=>`<div style="width:260px;margin:auto">${rows.map(([c,t])=>`<div style="height:34px;background:${c};border:1px solid #8a6d3b;font-size:17px;font-weight:600;color:#1a1030;display:flex;align-items:center;justify-content:center">${t}</div>`).join('')}</div>`;
 const W=T.esc;
 
 /* ---------- s3pjob: plant parts and their jobs ---------- */

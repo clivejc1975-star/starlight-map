@@ -1,6 +1,6 @@
 /* Standalone iPad build only: offline app, grown-up gate, name, backup and restore. Loaded last. */
 (function(){
- var APPV='sm-9841a37295';
+ var APPV='sm-7337918f31';
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   navigator.serviceWorker.register('sw.js').catch(function(){})}
  var persisted=null;
@@ -31,7 +31,7 @@
  var wp0=wParent;wParent=function(){var out=wp0.apply(this,arguments);try{
    var lb=+localStorage.getItem('kid-lastbackup')||0,days=lb?Math.floor((Date.now()-lb)/864e5):null;
    var s=document.createElement('section');s.className='band parent kpwa';
-   s.innerHTML='<h2>This iPad</h2><p>Progress is saved on this iPad only. Nothing is sent anywhere, and there is no AI in this app.'+(persisted===false?' <b>Safari has not promised to keep the data, so back up often.</b>':'')+'</p>'+
+   s.innerHTML='<h2>This iPad</h2><p>Progress is saved on this iPad only.'+(window.__playlog?' A private play log goes to your own store so problems can be fixed (see Play log below). No AI runs in this app.':' Nothing is sent anywhere, and there is no AI in this app.')+(persisted===false?' <b>Safari has not promised to keep the data, so back up often.</b>':'')+'</p>'+
     '<h3>Name</h3><p><input type="text" id="kn" maxlength="20" autocomplete="off"> <button class="big" id="kns">Save name</button></p>'+
     '<h3>Backup</h3><p>'+(lb?('Last backup: '+(days===0?'today':days===1?'yesterday':days+' days ago')+'.'):'<b>Never backed up.</b>')+' A backup is one small file. Keep it in Files or AirDrop it to your laptop. If the iPad is reset, restore it here.</p>'+
     '<p><button class="big go" id="kbk">Back up progress</button> <label class="big" style="display:inline-block;cursor:pointer"><input type="file" id="kre" accept=".json,application/json" hidden><span class="btnlike">Restore from a backup</span></label></p><p class="note" id="kmsg"></p>'+

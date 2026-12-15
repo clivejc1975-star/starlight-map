@@ -30,7 +30,7 @@ const W=ms=>new Promise(r=>setTimeout(r,window.__fast||window.__teachtest?Math.m
 /* ---------- state ---------- */
 T.level=key=>{const s=st(),n=s.ok[key]||0;return n<2?2:n<4?1:0};     /* hints fade: 2 = method, 1 = cue, 0 = none */
 T.needLesson=key=>{const s=st();return !s.seen[key]||s.seen[key]==='again'};
-T.res=(key,first)=>{if(!key||!T.on())return;const s=st();if(first){s.ok[key]=(s.ok[key]||0)+1;s.miss[key]=0}
+T.res=(key,first)=>{if(!key||!T.on())return;const s=st();if(first){s.ok[key]=(s.ok[key]||0)+1;s.miss[key]=0;T.endEp(key)}
  else{s.miss[key]=(s.miss[key]||0)+1;if(s.miss[key]>=2){s.seen[key]='again';s.ok[key]=0;s.miss[key]=0}}save()};
 
 /* ---------- the overlay ---------- */
@@ -60,6 +60,7 @@ T.play=(beats,opt={})=>new Promise(res=>{if(!beats||!beats.length)return res(fal
    ${b.tap?`<div class="tch-opts">${b.tap.opts.map((x,j)=>`<button class="tch-opt" data-j="${j}">${x}</button>`).join('')}</div>`:''}
    <div class="tch-row">${b.tap?'':`<button class="tch-go" id="tNext">${last?(opt.end||'Now you try! ▶'):'Next ▶'}</button>`}</div></div>`;
   o.hidden=false;if(opt.old)T.fixOld(o.querySelector('.tch-vis'));
+  if(opt.key)T.markShown(opt.key,b,opt.mode==='walk');
   window.__tch={mode:opt.mode||'lesson',key:opt.key,i,n:beats.length,tap:b.tap?b.tap.ans:null,cap:PHA.plain(strip(cap)),reveal:!!b.reveal};
   o.querySelector('#tX').onclick=close;o.querySelector('#tSay').onclick=()=>T.speakBeat(b,cap);
   T.speakBeat(b,cap);
@@ -83,13 +84,16 @@ const whyWalk=q=>{const r=strip(q.why||q.help||'');const a=q.opts?strip(q.opts[q
 T.walkFor=(key,item,full)=>{const sp=T.U[key];if(!sp||!sp.walk)return null;let b;try{b=item&&item.__why?whyWalk(item):sp.walk(item)}catch(e){console.warn('walk',key,e);return null}
  if(!b||!b.length)return null;if(full)return b;const pre=b.filter(x=>!x.reveal);return pre.length?pre:null};
 T.cueFor=(key,item,fallback)=>{const sp=T.U[key];if(!sp)return fallback||'';const c=typeof sp.cue==='function'?sp.cue(item):sp.cue;return c||fallback||''};
+/* does a text name this question's answer (where the question itself does not)? used by the hint strip and by the teaching overlay */
+T.leaker=(key,item)=>{let ans='',an2='',q='';try{ans=strip(T.A?T.A(item):'').toLowerCase()}catch(e){}if(/^(this|that) one$/.test(ans.trim()))ans='';const sp=T.U[key];try{an2=sp&&sp.ans?strip(String(sp.ans(item))).toLowerCase():''}catch(e){}
+ try{q=(strip(T.Q?T.Q(item):'')+' '+(item&&typeof item==='object'?['a','b','c','n','k','t'].map(f=>typeof item[f]==='number'?item[f]:'').join(' '):'')).toLowerCase()}catch(e){}
+ const has=(l,a)=>!!a&&(/^[\d.,\/−-]+$/.test(a)?new RegExp('(^|[^0-9.,/])'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^0-9]|$)').test(l):a.length>=3&&l.includes(a));
+ return x=>{x=String(x||'').toLowerCase();return (has(x,ans)&&!has(q,ans))||(has(x,an2)&&!has(q,an2))}};
 /* the hint strip (audit 7 Dec 2026): a short method cue for THIS question, never the walk-through and never the answer.
    It fades as she gets questions right first time (shown at level 2 and 1, gone at 0). No cue means no strip. */
 T.hintHTML=(key,item,fallback)=>{if(!T.on())return '';const lv=T.level(key);if(!lv)return '';
  const c=strip(T.cueFor(key,item,''));if(!c)return '';
- const ans=strip(T.A?T.A(item):'').toLowerCase();const sp=T.U[key];const an2=sp&&sp.ans?strip(String(sp.ans(item))).toLowerCase():'';const q=(strip(T.Q?T.Q(item):'')+' '+(item&&typeof item==='object'?['a','b','c','n','k','t'].map(f=>typeof item[f]==='number'?item[f]:'').join(' '):'')).toLowerCase();
- const has=(l,a)=>!!a&&(/^[\d.,\/−-]+$/.test(a)?new RegExp('(^|[^0-9.,/])'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^0-9]|$)').test(l):a.length>=3&&l.includes(a));
- const leak=x=>{x=x.toLowerCase();return (has(x,ans)&&!has(q,ans))||(has(x,an2)&&!has(q,an2))};
+ const leak=T.leaker(key,item);
  /* a cue sentence that would name the answer is dropped; the rest of the cue still shows */
  const keep=leak(c)?c.split(/(?<=[.!?:])\s+/).filter(x=>!leak(x)).join(' '):c;if(!keep.trim())return '';
  return `<p class="tch-h l${lv}" id="tchH"><b>💡</b> ${PHA.plain(keep)}</p>`};
@@ -97,11 +101,144 @@ T.oldFor=key=>{const sp=T.U[key];return !!(sp&&sp.y>=3)};
 /* a worked example must never be the question she is about to answer: draw a fresh one from the same generator */
 T.genFor=key=>{const m=/^L:([^:]+):(.*)$/.exec(key);if(m){const st0=(LADS[m[1]]||[]).find(x=>x.name===m[2]);return st0&&st0.gen}
  if(key.startsWith('K:'))return ORIG[key];return null};
-T.example=(key,cur)=>{const g=T.genFor(key);if(!g)return cur;const sig=x=>strip(JSON.stringify([x.big,x.say,x.line,x.a,x.b,x.speak,x.frWord,x.key,x.word,x.n,x.k,x.opts&&x.ans!=null?x.opts[x.ans]:null]));const ck=cur?sig(cur):'';let e=null;
- for(let i=0;i<25;i++){try{e=g()}catch(x){return cur}if(!e||e.__why)continue;if(sig(e)!==ck)return e}return e||cur};
-T.lesson=async(key,cur,why)=>{const example=T.example(key,cur);const b=T.lessonFor(key,example);if(!b)return false;st().seen[key]=new Date().toISOString().slice(0,10);save();
+/* 14 Dec 2026 (the parent: "the tutorials repeat the explanation"): the worked example is also chosen so the lesson never says a sentence
+   twice, and never says a sentence her own question's walk-through will say. Of 40 fresh draws the one with fewest repeats wins. */
+const sents=t=>strip(t).toLowerCase().split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.length>12);
+const capOf=b=>b.text!==undefined?b.text:b.say;
+T.sents=sents;
+T.repeats=(L,W)=>{let n=0;const seen=new Set();for(const b of L||[])for(const x of new Set(sents(capOf(b)))){if(seen.has(x))n++;seen.add(x)}
+ if(W){const w=new Set((W||[]).flatMap(b=>sents(capOf(b))));for(const x of seen)if(w.has(x))n++}return n};
+const isig=x=>{try{return strip(JSON.stringify(x&&typeof x==='object'?[x.big,x.say,x.line,x.a,x.b,x.speak,x.frWord,x.key,x.word,x.n,x.k,x.stage,x.opts&&x.ans!=null?x.opts[x.ans]:null,x.ans]:x))}catch(e){return String(x)}};
+T.isig=isig;
+/* 15 Dec 2026: a beat that works out HER question: one sentence holds her question (all its numbers, or its words) and names her
+   answer, or a tap beat on her question whose right tap is her answer. A lesson must never show one before she answers. */
+T.giveaway=(key,item)=>{if(!item||typeof item!=='object')return()=>false;const lk=T.leaker(key,item);
+ const nums=['a','b','c'].map(f=>item[f]).filter(v=>typeof v==='number').map(String);let q='';try{q=strip(T.Q?T.Q(item):'').toLowerCase().replace(/[?.!…]+$/,'').trim()}catch(e){}
+ /* her numbers count as many times as they occur (1 + 1 needs two 1s), so a small number that turns up in any count is not her question */
+ const cnt=a=>a.reduce((m,v)=>(m[v]=(m[v]||0)+1,m),{});const need=cnt(nums);
+ const same=x=>{x=String(x||'').toLowerCase();if(nums.length){const have=cnt(x.match(/\d+(?:\.\d+)?/g)||[]);return Object.keys(need).every(n=>(have[n]||0)>=need[n])}return q.length>=8&&x.includes(q)};
+ const f=b=>{const t=strip(capOf(b)||'');if(splitS(t).some(x=>same(x)&&lk(x)))return true;if(b.tap&&same(t)&&lk(String(b.tap.opts[b.tap.ans])))return true;return !!(nums.length&&same(t)&&lk(t))};
+ f.setup=b=>same(strip(capOf(b)||''));return f};
+T.example=(key,cur)=>{const g=T.genFor(key);if(!g)return cur;
+ /* no question on screen (the voice step lists lesson lines this way, with seeded random numbers): exactly the pre-15-Dec search,
+    draw for draw, so the recorded lines stay the same (any extra or missing random draw shifts every later line) */
+ if(!cur){const old=SAID[key];const W2=old?[{text:[...old].join('. ')+'.'}]:[];
+  let best=null,bs=1e9;for(let i=0;i<40;i++){let e;try{e=g()}catch(x){return best||cur}if(!e||e.__why||isig(e)==='')continue;
+   let sc=0;try{const LB=T.fresh(key,T.lessonFor(key,e)||[]);sc=T.repeats(LB,W2)}catch(x){sc=1e8}if(sc<bs){best=e;bs=sc}if(!sc)break}return best||cur}
+ const ck=isig(cur),gv=T.giveaway(key,cur);
+ let W=null;try{W=cur&&T.U[key]&&T.U[key].walk?T.U[key].walk(cur):null}catch(x){}
+ /* sentences she has already been shown in this unit count as repeats too, so a re-teach gets a new example */
+ const old=SAID[key];const W2=(W||[]).concat(old?[{text:[...old].join('. ')+'.'}]:[]);
+ let best=null,bs=1e9;for(let i=0;i<40;i++){let e;try{e=g()}catch(x){return best||cur}if(!e||e.__why||isig(e)===ck)continue;
+  let sc=0;try{const LB=T.fresh(key,T.lessonFor(key,e)||[]);sc=T.repeats(LB,W2);
+   /* a lesson that already holds a step of her question's walk-through leaves a wrong answer nothing new to show: avoid it first */
+   const ls=new Set(LB.map(bsig));sc+=1000*(W||[]).filter(b=>ls.has(bsig(b))).length;
+   /* 15 Dec: never an example with her answer, and never a lesson that works out her own question */
+   const a=ANS(e);if(a&&a===ANS(cur))sc+=1e6;sc+=1e6*LB.filter(gv).length}catch(x){sc=1e8}if(sc<bs){best=e;bs=sc}if(!sc)break}return best||cur};
+/* 14 Dec 2026: what she has already been shown in this unit is never shown again (a re-teach after two misses drops the beats she
+   saw, a second miss on the same question shows only the steps the first walk-through held back). Only "Show me how" replays all.
+   Scope: everything shown in this unit since the app opened. A beat is the same when its words, its picture and its tap
+   choices are the same; a walk-through about new numbers is new. When nothing new is left, no overlay opens: on a second miss the
+   right answer glows, and "Show me how" is always there to see it all again. */
+const SHOWN={},SAID={},EP={};/* the picture counts by its full markup: the same words over a different shape, ruler or map are a new step about her question */
+const bsig=b=>strip(capOf(b)).toLowerCase()+'|'+String(b.html||'').replace(/\s+/g,' ').trim()+'|'+(b.tap?[...b.tap.opts].sort().join('/'):'');
+T.shown=key=>SHOWN[key]||(SHOWN[key]=new Set());T.bsig=bsig;
+T.said=key=>SAID[key]||(SAID[key]=new Set());
+T.forget=key=>{if(key){delete SHOWN[key];delete SAID[key];delete LASTW[key];delete EP[key]}else for(const o of[SHOWN,SAID,LASTW,EP])for(const k in o)delete o[k]};
+/* two scopes. A lesson (or re-teach) never shows a beat she has seen in this unit since the app opened. A walk-through never shows a
+   beat she has seen (lesson or walk-through) since she last answered one right first time: after a right answer, a miss on a new
+   question gets its walk-through again, even where its steps are the lesson's own. */
+T.ep=key=>EP[key]||(EP[key]=new Set());T.endEp=key=>{delete EP[key];delete LASTW[key]};
+T.fresh=(key,b,walk)=>{if(!b)return b;const s=walk?null:SHOWN[key],e=EP[key];const f=b.filter(x=>{const k=bsig(x);return !(s&&s.has(k))&&!(e&&e.has(k))});
+ /* within one overlay, a beat identical to an earlier one is dropped too */const own=new Set();return f.filter(x=>{const k=bsig(x);if(own.has(k))return false;own.add(k);return true})};
+/* sentence level (14 Dec 2026): one overlay never says a statement twice, and the walk-through on a second miss never repeats a
+   sentence the first one said for the same question. Whole sentences are taken out of the words and the speech together (the narrator
+   plays sentence by sentence, so every sentence left still has its recording). A tap beat always keeps at least its last sentence
+   (an answer beat that only repeats goes: on a second miss the right answer glows anyway). A beat left with nothing new is dropped. */
+const normS=x=>strip(x).toLowerCase();
+/* what counts as saying the explanation again: a statement of 5+ words with no numbers in it. Questions back to her are prompts;
+   a French phrase being modelled is the language itself; a line with numbers is a step of working (a long division really does
+   "bring down" twice, a robot really does "go 1: clear" twice). */
+T.isStatement=n=>!/[?…]$/.test(n)&&!/^«/.test(n)&&!/\d/.test(n)&&n.split(/\s+/).length>=5;
+const splitS=t=>String(t??'').split(/(?<=[.!?…]["'”’)]*(?:<\/[a-z]+>)*)\s+(?=[^a-z])/).map(x=>x.trim()).filter(Boolean);
+T.splitS=splitS;T.normS=normS;
+T.trim=(beats,prior)=>{const said=new Set(prior||[]);const out=[];
+ for(const b of beats){const tx=b.text!==undefined&&b.text!==null?String(b.text):null;const capS=splitS(tx!==null?tx:b.say);
+  const keep=capS.map(x=>{const n=normS(x);return !(T.isStatement(n)&&said.has(n))});
+  if(b.tap&&capS.length&&!keep.some(Boolean))keep[keep.length-1]=true;
+  capS.forEach(x=>said.add(normS(x)));
+  if(keep.every(Boolean)){out.push(b);continue}
+  if(!keep.some(Boolean))continue;
+  const nb=Object.assign({},b,{__sig:b.__sig||bsig(b)}),pick=a=>a.filter((_,i)=>keep[i]).join(' ');
+  if(tx!==null)nb.text=pick(capS);
+  if(b.say!==undefined&&b.say!==null){const sayS=splitS(b.say);if(tx===null)nb.say=pick(capS);else if(sayS.length===capS.length)nb.say=pick(sayS);
+   else{/* the speech has other sentences too: take out the same sentences by their words */const gone=capS.filter((_,i)=>!keep[i]).map(normS);const left=sayS.filter(x=>!gone.includes(normS(x)));
+    if(sayS.length-left.length===gone.length)nb.say=left.join(' ');else{
+     /* the speech words a sentence differently ("c and h." where the words say "c and h: ch."): match each removed sentence to the
+        spoken sentence made of its words */
+     const wd=x=>normS(x).replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);const sL=String(b.say).split(/(?<=[.!?…])\s+/);const used=new Set();let ok=true;
+     for(const g of gone){const gw=new Set(wd(g));const i=sL.findIndex((x,j)=>{if(used.has(j))return false;const w=wd(x);return w.length>=Math.max(3,0.7*gw.size)&&w.every(t=>gw.has(t))});if(i<0){ok=false;break}used.add(i)}
+     /* no way to take the sentence out of the speech: the beat goes (a tap beat stays whole, she needs it to go on) */
+     if(ok)nb.say=sL.filter((_,j)=>!used.has(j)).join(' ');else{if(b.tap)out.push(b);continue}}}}
+  out.push(nb)}
+ return out};
+const LASTW={};
+/* the beats a lesson / walk-through will show, after the no-repeat rules; tests call these directly (tests/repeattest.js) */
+T.lessonBeats=(key,cur,why)=>{const example=T.example(key,cur);let b=T.lessonFor(key,example);if(!b)return null;
+ /* a fixed worked example in the lesson that is her own question is swapped for the full walk-through of another example */
+ if(cur&&why!=='show'){const gv=T.giveaway(key,cur);if(b.some(gv)){const sub=T.swapEx(key,cur);const out=[];let done=false;
+  /* the beats just before it that set up the same question (her numbers, no answer yet) go with it */
+  const drop=new Set();b.forEach((x,i)=>{if(!gv(x))return;drop.add(i);for(let j=i-1;j>=0&&!drop.has(j)&&gv.setup(b[j]);j--)drop.add(j)});
+  b.forEach((x,i)=>{if(!drop.has(i)){out.push(x);return}if(!done&&sub){out.push(...sub);done=true}});b=out;if(!b.length)return null}}
+ if(why!=='show'){b=T.fresh(key,b);if(!b.length)return null}b=T.trim(b);
+ /* a shortened beat can read exactly like one already shown from another source: check again after trimming */
+ if(why!=='show')b=T.fresh(key,b);return b.length?b:null};
+T.walkBeats=(key,item,full)=>{let b=T.walkFor(key,item,full);if(!b)return null;b=T.fresh(key,b,true);const sg=isig(item),lw=LASTW[key],prior=full&&lw&&lw.sig===sg?lw.said:null;
+ b=T.fresh(key,T.trim(b,prior),true);if(!b.length)b=T.angle(key,item,full&&lw&&lw.sig===sg?lw.said:null)||[];
+ /* nothing new anywhere (every question of the unit is the same task, the beat game): her own walk-through again, rather than nothing */
+ if(!b.length)b=(T.walkFor(key,item,full)||[]).map(x=>Object.assign({},x,{__again:1}));if(!b.length)return null;
+ LASTW[key]={sig:sg,said:new Set(b.flatMap(x=>splitS(capOf(x)).map(normS)).concat(prior?[...prior]:[]))};return b};
+/* 15 Dec 2026: every wrong answer gets some teaching. When her own walk-through would only repeat what she has just seen, she gets a
+   different angle instead: first a fresh worked example of the same kind (other numbers or words, a different answer from hers, and no
+   step that names her answer), shown in full; if the unit has no such example, the short method cue for her question. */
+/* the full walk-through of another example: not her question, not her answer, and no step names her answer */
+T.swapEx=(key,item)=>{const lk=T.leaker(key,item),gv=T.giveaway(key,item),a0=ANS(item),s0=isig(item);let g=null;try{g=T.genFor(key)}catch(e){}if(!g)return null;
+ for(let i=0;i<60;i++){let e;try{e=g()}catch(x){break}if(!e||e.__why||isig(e)===s0)continue;const a=ANS(e);if(a&&a===a0)continue;let W=null;try{W=T.walkFor(key,e,true)}catch(x){}
+  if(!W||W.some(b=>gv(b)||lk(strip(capOf(b)||''))||(b.tap&&lk(String(b.tap.opts[b.tap.ans])))))continue;return W.map(x=>Object.assign({},x,{reveal:false}))}return null};
+const ANS=x=>{let a='';try{a=strip(T.A?T.A(x):'').toLowerCase().trim()}catch(e){}
+ /* a choice labelled only "this one" (find the coin) is told apart by which item it is */
+ if(/^(this|that) one$/.test(a))a+='|'+String(x&&x.ans);return a};
+T.angle=(key,item,prior)=>{const lk=T.leaker(key,item),gv=T.giveaway(key,item),a0=ANS(item),s0=isig(item);let g=null;try{g=T.genFor(key)}catch(e){}
+ /* an example must not work out her question; with a word answer it must not say the word (a number answer can turn up in another
+    example's counting, 1, 2, 3, 4, without giving hers away) */
+ const num=/^[\d.,\/−-]+$/.test(a0)||(!a0&&!!item&&['a','b'].some(f=>typeof item[f]==='number'));
+ /* a question back to her that lists the choices ("curved brackets, dashes or commas?") names every answer, so it gives none away */
+ const said=b=>splitS(strip(capOf(b)||'')).some(x=>!/\?$/.test(x)&&lk(x));
+ const bad=b=>gv(b)||(!num&&(said(b)||(b.tap&&lk(String(b.tap.opts[b.tap.ans])))));
+ /* the line that brings in the other example: never one she has just heard for this question, and never one holding her answer word */
+ const pre=['Here is another one like it. ','Here is one more like it. ','Look at this one with me. '].find(x=>{const n=normS(x).trim().replace(/\.$/,'');return !lk(x)&&!(prior&&[...prior].some(y=>y.startsWith(n)))})||'';
+ const wrap=F=>F.map((x,j)=>{const y=Object.assign({},x,{reveal:false,__angle:1});if(!j){if(y.text!==undefined&&y.text!==null)y.text=pre+y.text;if(y.say!==undefined&&y.say!==null)y.say=pre+y.say;y.__sig=x.__sig||bsig(x);y.__base=bsig(x)}return y});
+ /* pass 1: an example whose steps she has not seen since her last first-time right answer; pass 2 (only when every example is used
+    up): any example with a different answer, minus the sentences of this question's last overlay */
+ for(const strict of[true,false]){let best=null,bs=1e9;if(g)for(let i=0;i<60;i++){let e;try{e=g()}catch(x){break}if(!e||e.__why||isig(e)===s0)continue;const a=ANS(e);if(a&&a===a0)continue;
+   let W=null;try{W=T.walkFor(key,e,true)}catch(x){}if(!W)continue;
+   if(strict){const F=T.fresh(key,T.trim(T.fresh(key,W,true),prior),true);if(!F.length||F.some(bad))continue;return wrap(F)}
+   /* every example used up: the one with the fewest steps she has seen; its method lines she has seen stay out, its own numbers stay in */
+   const ep=EP[key]||new Set();const F=T.trim(W.filter(b=>!ep.has(bsig(b))||/\d/.test(strip(capOf(b)||''))),prior);if(!F.length||F.some(bad))continue;
+   const sc=F.filter(b=>ep.has(bsig(b))).length;if(sc<bs){best=F;bs=sc}if(!sc)break}
+  /* still nothing (a word answer whose every example she has seen): the example she has seen least, whole */
+  if(!strict&&!best&&g)for(let i=0;i<60;i++){let e;try{e=g()}catch(x){break}if(!e||e.__why||isig(e)===s0)continue;const a=ANS(e);if(a&&a===a0)continue;
+   let W=null;try{W=T.walkFor(key,e,true)}catch(x){}if(!W)continue;const F=T.trim(W.slice(),prior);if(!F.length||F.some(bad))continue;
+   const ep=EP[key]||new Set();const sc=F.filter(b=>ep.has(bsig(b))).length;if(sc<bs){best=F;bs=sc}}
+  if(!strict&&best)return wrap(best).map(x=>Object.assign(x,{__again:1}));
+  if(strict){const c=strip(T.cueFor(key,item,'')||'');const keep=splitS(c).filter(x=>!lk(x)&&!(prior&&prior.has(normS(x)))).join(' ');
+   if(keep){const cb={text:keep,__angle:1};const ep=EP[key];if(!(ep&&ep.has(bsig(cb))))return [cb]}}}
+ return null};
+/* what play() records when a beat is on screen; a test marks a whole list as seen with it */
+T.markShown=(key,b,walk)=>{const k=bsig(b),sets=walk?[T.ep(key)]:[T.shown(key),T.ep(key)];for(const set of sets){set.add(k);if(b.__sig)set.add(b.__sig);/* 15 Dec: an example's first step as shown without its lead-in line (it may be a trimmed copy, whose __sig is the untrimmed step) */if(b.__base)set.add(b.__base)}const sd=T.said(key);sents(capOf(b)).forEach(x=>sd.add(x))};
+T.lesson=async(key,cur,why)=>{const b=T.lessonBeats(key,cur,why);st().seen[key]=new Date().toISOString().slice(0,10);save();if(!b)return false;
  return T.play(b,{mode:'lesson',key,old:T.oldFor(key),end:why==='again'?'Let\'s try again ▶':'Now you try! ▶'})};
-T.walk=async(key,item,full)=>{const b=T.walkFor(key,item,full);if(!b)return false;
+T.walk=async(key,item,full)=>{const b=T.walkBeats(key,item,full);if(!b)return false;
  return T.play(b,{mode:'walk',key,full,old:T.oldFor(key),end:full?'Now tap the answer ▶':'Now you try! ▶'})};
 /* an understanding question in neutral form -> an item the engine can render */
 T.whyQ=key=>{const sp=T.U[key];if(!sp||!sp.why||!sp.why.length)return null;const g=sp.why[Math.floor(Math.random()*sp.why.length)];const q=g();q.__why=1;return q};

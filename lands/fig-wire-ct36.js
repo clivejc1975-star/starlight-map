@@ -13,10 +13,10 @@ sp('code','loop',{subj:'comp',y:3,cov:0.55,note:'robot-grid items drawn exactly;
 sp('code','loopfix',{subj:'comp',y:3});sp('code','ifgrid',{subj:'comp',y:4});sp('code','cond',NO('selection: the program blocks (if, then, else) are the content'));
 rules('code','net',[[/Wi-Fi/,()=>F('network',{q:'wifi'})],[/router do/,()=>F('network',{})],[/seabed|cross the oceans/,()=>F('network',{q:'cable'})],[/Where are websites kept/,()=>F('network',{q:'server'})],[/What is the internet\?|computer network\?/,()=>F('network',{})],[/packets|travel across the internet/,()=>F('network',{packets:true,q:'packets'})]]);
 sp('code','net',{subj:'comp',y:3,cov:0.3,note:'network diagram for the 6 items about how networks work (router, Wi-Fi, servers, seabed cables, packets); URLs, browsers and links are words'});
-rules('code','search',[[/sends data to the right computer/,()=>F('network',{q:'router'})]]);
-sp('code','search',{subj:'comp',y:4,min:2,cov:0.05,note:'searching is a words skill; only the router item has a diagram'});
-rules('code','netsvc',[[/in the cloud/,()=>F('network',{q:'server'})],[/packets of data/,()=>F('network',{packets:true,q:'packets'})]]);
-sp('code','netsvc',{subj:'comp',y:4,cov:0.06,note:'cloud and packets items have the network diagram; other internet services are named in words'});
+/* 15 Dec: the router item lives in netsvc, not search (search has no router question), so search is words only */
+sp('code','search',NO('searching is a words skill: keywords, ranking, ads and checking results are ideas, and none has a true diagram'));
+rules('code','netsvc',[[/in the cloud/,()=>F('network',{q:'server'})],[/sends data to the right computer|passes each piece of data|passes data along a network/,()=>F('network',{q:'router'})]]);
+sp('code','netsvc',{subj:'comp',y:4,cov:0.12,note:'cloud item (server) and router item (router shown as ?) have the network diagram; the packets item gets none because the diagram would show the answer; other services are named in words'});
 rules('code','decomp',[[/rectangle mean/,()=>F('flowchart',{q:'rect'})],[/rounded shape mean/,()=>F('flowchart',{q:'term'})],[/diamond shape mean/,()=>F('flowchart',{q:'diamond'})]]);
 sp('code','decomp',{subj:'comp',y:6,cov:0.18,note:'flowchart symbols drawn for the 3 flowchart items; decomposition and abstraction are ideas in words'});
 sp('code','safe2',NO('online safety: words are the content'));sp('code','reliable',NO('judging what you read online: words are the content'));
