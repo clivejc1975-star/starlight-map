@@ -43,10 +43,13 @@ T.fixOld=root=>{if(!root)return;const bgOf=e=>{while(e&&e!==root.parentElement){
  for(const t of root.querySelectorAll('*')){if(t instanceof SVGElement)continue;const fg=_lum(getComputedStyle(t).color);if(fg==null)continue;const bg=bgOf(t);if((Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)<3)t.style.setProperty('color',bg>.4?'#23233a':'#fff','important')}};
 /* literacy 7 Dec: a French card with English words in it ("Say them with Lapin: « six » « sept »") says each part in its own
    language, in order, so a child who can't read yet hears the English instruction too */
+/* 16 Dec 2026 (talk queue, core/talkq.js): the card's own lines are marked, so a line from the screen behind the card
+   (the question's key repeat, its card read-out) is not spoken over the lesson. Every way a card closes says the question again. */
+const tsay=(t,...a)=>{window.__tchOwn=(window.__tchOwn||0)+1;try{return typeof t==='function'?t():say(t,...a)}finally{window.__tchOwn--}};
 T.speakBeat=async(b,cap)=>{const c=strip(cap||'');
  if(b.lang==='fr'&&window.H&&/«/.test(c)){const tok=OPEN,cur=window.__tch;const parts=c.split(/(«[^»]*»)/).map(s=>s.trim()).filter(s=>/[a-zà-ÿ]/i.test(s));
-  for(const s of parts){if(OPEN!==tok||window.__tch!==cur)return;if(s.startsWith('«'))await H.say(s.replace(/[«»]/g,'').trim(),{lang:'fr'});else await say(s.replace(/^[,:.;!?\s]+/,''))}return}
- if(b.lang==='fr'&&window.H)return H.say(b.say,{lang:'fr'});return say(b.say||c)};
+  for(const s of parts){if(OPEN!==tok||window.__tch!==cur)return;if(s.startsWith('«'))await tsay(()=>H.say(s.replace(/[«»]/g,'').trim(),{lang:'fr'}));else await tsay(s.replace(/^[,:.;!?\s]+/,''))}return}
+ if(b.lang==='fr'&&window.H)return tsay(()=>H.say(b.say,{lang:'fr'}));return tsay(b.say||c)};
 T.play=(beats,opt={})=>new Promise(res=>{if(!beats||!beats.length)return res(false);
  const o=el();const tok={};OPEN=tok;let i=0;stopTalk();
  const lab=opt.mode==='walk'?(opt.full?'Let me show you':'Let\'s work it out'):opt.mode==='why'?'Why?':'Let\'s learn';
@@ -63,12 +66,21 @@ T.play=(beats,opt={})=>new Promise(res=>{if(!beats||!beats.length)return res(fal
   if(opt.key)T.markShown(opt.key,b,opt.mode==='walk');
   window.__tch={mode:opt.mode||'lesson',key:opt.key,i,n:beats.length,tap:b.tap?b.tap.ans:null,cap:PHA.plain(strip(cap)),reveal:!!b.reveal};
   o.querySelector('#tX').onclick=close;o.querySelector('#tSay').onclick=()=>T.speakBeat(b,cap);
-  T.speakBeat(b,cap);
+  const spoken=T.speakBeat(b,cap);
+  /* 16 Dec 2026 (her logged session: a lesson card open 20 s, then 10 taps on the card in 1.3 s, then she left the app):
+     a card never just sits there. Taps on the card that hit no button (3 in 4 s), or 12 s of nothing after the beat has
+     been said, make the way on pulse and say how to carry on. At most twice a beat. */
+  {let nudges=0,taps=[];const bi=i;const here=()=>OPEN===tok&&window.__tch&&window.__tch.i===bi;
+   const nudge=()=>{if(!here()||nudges>=2)return;nudges++;const t=o.querySelector(b.tap?'.tch-opts':'#tNext');if(t){t.classList.remove('tch-nudge');void t.offsetWidth;t.classList.add('tch-nudge')}
+    tsay(b.tap?'Tap the answer you think it is.':'Tap the big button to carry on.')};
+   Promise.resolve(spoken).then(()=>{const arm=()=>setTimeout(()=>{if(!here())return;nudge();if(nudges<2)arm()},12000);arm()},()=>{});
+   const card=o.querySelector('.tch-card');card&&card.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const n=Date.now();taps=taps.filter(x=>n-x<4000);taps.push(n);if(taps.length>=3){taps=[];nudge()}});
+   if(!document.getElementById('tchNudgeCss')){const st=document.createElement('style');st.id='tchNudgeCss';st.textContent='@keyframes tchNudge{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}.tch-nudge{animation:tchNudge .7s ease-in-out 3}';document.head.appendChild(st)}}
   /* staged reveal: children marked .ts appear one by one, so a method unfolds step by step */
   const ts=[...o.querySelectorAll('.ts')];
   if(b.tap){o.querySelectorAll('.tch-opt').forEach(x=>x.onclick=async()=>{if(OPEN!==tok)return;const j=+x.dataset.j;
     if(j===b.tap.ans){x.classList.add('yes');chime();await W(700);if(OPEN!==tok)return;if(last)return close();i++;show()}
-    else{x.classList.add('no');boop();say(b.tap.no||'Not that one. Look again.')}})}
+    else{x.classList.add('no');boop();tsay(b.tap.no||'Not that one. Look again.')}})}
   else o.querySelector('#tNext').onclick=()=>{if(last)return close();i++;show()};
   /* staged reveal after the buttons work, so a quick tap is never lost */
   for(const t of ts){await W(650);if(OPEN!==tok||window.__tch&&window.__tch.i!==i)return;t.classList.add('in')}};

@@ -112,8 +112,15 @@ addStep('st','Bar charts',{name:'Tables',y:3,gen:()=>{const h=pick(TBL),rows=shu
 /* ---------- column and grid methods: she fills each box in the order the method is written, on a big number pad ---------- */
 function colPad(){return range(10).map(d=>`<button class="bub fb key" data-v="${d}" aria-label="${d}"><span>${d}</span></button>`).join('')}
 function colQ(q){const sc=$('#scene'),box=$('#choices');let pos=0,miss=0;const tok=R;R.first=true;R.lock=false;
+ /* 16 Dec 2026: replay says the sum and its key again (the question), then the step she is on */
+ const afterQ=async(r0)=>{const L=window.LIT;if(L){for(let g=0;g<40&&L.reading===r0;g++)await new Promise(r=>setTimeout(r,100));try{await L.reading}catch(e){}}};
+ R.replay=async()=>{if(R!==tok)return;const r0=window.LIT&&LIT.reading;say(q.line);await afterQ(r0);const st=q.seq[pos];if(R===tok&&st&&!R.lock)say(st.say)};
  sc.innerHTML=`<div class="fscene">${q.grid}</div>`;box.innerHTML=colPad();box.classList.add('pad');
- const show=()=>{sc.querySelectorAll('.cs').forEach(e=>e.classList.remove('now'));const st=q.seq[pos];const el=$('#'+st.slot);el&&el.classList.add('now');window.__ans=+st.v;$('#sub').textContent=st.say;R.line=st.say;say(st.say)};
+ const show=()=>{sc.querySelectorAll('.cs').forEach(e=>e.classList.remove('now'));const st=q.seq[pos];const el=$('#'+st.slot);el&&el.classList.add('now');window.__ans=+st.v;$('#sub').textContent=st.say;R.line=st.say;
+  /* 16 Dec 2026 (talk queue): the first step waits for the question and its key ("38 | add | 50") to be said, so the
+     sum is heard before the method; it used to cut the question off */
+  if(pos===0&&!show.said){show.said=true;const p0=pos,r0=window.LIT&&LIT.reading;
+   afterQ(r0).then(()=>{if(R===tok&&pos===p0)say(st.say)})}else say(st.say)};
  box.querySelectorAll('.bub').forEach(b=>b.onclick=()=>{if(R!==tok||R.lock)return;const st=q.seq[pos],d=b.dataset.v;
   if(d===st.v){const el=$('#'+st.slot);el.textContent=(el.dataset.pre||'')+d;el.classList.add('on');(st.cross||[]).forEach(id=>$('#'+id)&&$('#'+id).classList.add('x'));(st.reveal||[]).forEach(id=>$('#'+id)&&$('#'+id).classList.add('show'));tone([520+pos*30],.08);pos++;miss=0;
    if(pos>=q.seq.length){R.lock=true;window.__ans=-2;box.classList.remove('pad');sc.querySelectorAll('.cs').forEach(e=>e.classList.remove('now'));lvlRec(R.w,R.first,q.sum);$('#sum').innerHTML=`<b>${q.sum}</b>`;done(R.first,`${praise()} ${q.right}`)}else show()}
@@ -174,4 +181,4 @@ FAIR.push({id:'wm',name:'Number Tower',what:'Story sums and methods',icon:'gem',
 ]});
 LADS['f-gp']=FAIR.find(f=>f.id==='gp').steps;LADS['f-wm']=FAIR.find(f=>f.id==='wm').steps;
 /* fairQ renders the new column and grid questions */
-{const _fq=fairQ;fairQ=function(x){const q=x.it;if(q.col){wPrompt(q.big,'',q.line);colQ(q);return}$('#choices').classList.remove('pad');return _fq(x)}}
+{const _fq=fairQ;fairQ=function(x){const q=x.it;if(q.col){wPrompt(q.big,'',q.line);colQ(q);return}if(R)R.replay=null;$('#choices').classList.remove('pad');return _fq(x)}}

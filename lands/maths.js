@@ -2,7 +2,7 @@
 function shell(){setGround(R.w);app.innerHTML=`<section class="band play w-${R.w}"><div class="ptop"><button class="icon" id="pback" aria-label="Back">${ico('back')}</button><div class="ppips" id="pp"></div><button class="icon" id="hear" aria-label="Say it again">${ico('ear')}</button></div>
  <p class="prompt" id="prompt"></p><p class="sub" id="sub"></p><div class="scene" id="scene"></div><div class="choices" id="choices"></div><div class="sum" id="sum"></div></section>`;
  $('#pback').onclick=()=>{const r=R;if(LADS[r.w])go('world',r.w);else go('table',{w:r.w,k:r.k})};
- $('#hear').onclick=()=>R&&say(R.line)}
+ $('#hear').onclick=()=>R&&(R.replay?R.replay():say(R.line))}
 function pips(){$('#pp').innerHTML=range(R.len).map(i=>`<i class="${i<R.q?'on':''}"></i>`).join('')}
 function wPrompt(big,sub,line){$('#prompt').innerHTML=big;$('#sub').textContent=sub||'';R.line=line;say(line)}
 function reprompt(sub,line){$('#sub').textContent=sub;R.line=line;say(line)}

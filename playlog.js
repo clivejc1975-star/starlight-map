@@ -22,9 +22,22 @@ var ON=function(){try{return localStorage.getItem('kid-playlog')!=='off'}catch(e
 var T0=Date.now(),now=function(){return Date.now()};
 var LID=(function(){try{var k=localStorage.getItem('kid-logid');if(!k){k=Math.random().toString(36).slice(2,10)+now().toString(36);localStorage.setItem('kid-logid',k)}return k}catch(e){return 'x'}})();
 var SID=now().toString(36)+Math.random().toString(36).slice(2,6);
+/* ---------- her name, sealed (16 Dec 2026, the parent gave her name). The public site must never carry her name, so it
+   is sealed (AES-GCM) under this iPad's own private random id; only her iPad can open it. Used only when no name was
+   typed on the grown-ups page; stores it and reloads once. Made by seal_name.py in the private play-log tools. ---------- */
+var SEALS=[{"iv": "U/wQ5550o9EDUzzU", "ct": "XbkVUAYdPCFBOixe/ZOVQnhHktI7fA=="}];
+(async function(){try{if(localStorage.getItem('kid-name')||!SEALS.length||!(window.crypto&&crypto.subtle))return;var lid=localStorage.getItem('kid-logid');if(!lid)return;
+ var te=new TextEncoder(),b64=function(x){return Uint8Array.from(atob(x),function(c){return c.charCodeAt(0)})};
+ var key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',te.encode(lid+'|starlight-name')),'AES-GCM',false,['decrypt']);
+ for(var i=0;i<SEALS.length;i++){try{var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(SEALS[i].iv),additionalData:te.encode('starlight')},key,b64(SEALS[i].ct));
+   var n=new TextDecoder().decode(pt).replace(/[{}<>]/g,'').trim();if(!n)continue;localStorage.setItem('kid-name',n);localStorage.setItem('kid-name-src','sealed');
+   if(localStorage.getItem('kid-name')===n)location.reload();return}catch(e){}}}catch(e){}})();
 /* ---------- her name never leaves the iPad ---------- */
 function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
-function scrub(s){if(typeof s!=='string')return s;try{var n=window.KIDNAME;if(n&&n.length>1&&n!=='{KID}')s=s.replace(new RegExp(esc(n),'gi'),'{KID}')}catch(e){}return s}
+/* 16 Dec: only a name typed on the iPad is private. The build's default name ("Star") is not, and scrubbing it turned
+   "Starlight" and "Start at the star" into {KID}. A typed name is matched as a whole word only. */
+function scrub(s){if(typeof s!=='string')return s;try{var typed=localStorage.getItem('kid-name');var n=typed&&typed.trim();
+ if(n&&n.length>1&&n!=='{KID}')s=s.replace(new RegExp('(^|[^A-Za-z\u00C0-\u024F])'+esc(n)+'(?![A-Za-z\u00C0-\u024F])','gi'),'$1{KID}')}catch(e){}return s}
 function cut(s,n){s=scrub(String(s==null?'':s));return s.length>n?s.slice(0,n)+'…':s}
 /* ---------- the queue: IndexedDB, so it can never fill the storage that keeps her progress ---------- */
 var DBP=null;
@@ -71,6 +84,8 @@ var lastQ='';
 function qkey(){try{var a=window.__ans;var p=document.querySelector('#app h2, #app .q, #app .prompt, #app #q');return String(a)+'|'+(p?p.textContent.slice(0,60):'')}catch(e){return ''}}
 var lastV='';
 setInterval(function(){try{var vv=cv();if(vv!==lastV){if(lastV&&vv!==VIEWN)ev('view',{to:vv,via:'direct'});lastV=vv;if(vv!==VIEWN){VIEWN=vv;idleArm()}}}catch(e){}},700);
+function tchK(){try{var t=window.__tch;return t?(t.mode||'')+':'+(t.key||'')+':'+t.i:''}catch(e){return ''}}var lastT='';
+setInterval(function(){try{var t=tchK();if(t!==lastT){lastT=t;if(t)setTimeout(layout,800)}}catch(e){}},700);
 setInterval(function(){try{var k=qkey();if(k!==lastQ){lastQ=k;QN++;QWRONG=0;if(k!=='undefined|')ev('q',{q:cut(k,90)});setTimeout(layout,600)}}catch(e){}},700);
 /* ---------- answers (the app's own sounds: chime = right, boop = wrong). Most questions have 3 choices, so 2 wrong on one question = guessing ---------- */
 try{if(typeof tone==='function'){var tone1=tone;tone=function(fs){try{var s=(fs||[]).join(',');
@@ -91,14 +106,23 @@ var TSEL='button,a,.bub,[data-v],[onclick],label,input,select,textarea,canvas,.b
 function hit(el){try{var b=el&&el.closest&&el.closest(TSEL);return b&&b!==document.body&&b!==document.documentElement?b:null}catch(e){return null}}
 function desc(el){try{var b=hit(el)||el;var t=(b.innerText||b.getAttribute('aria-label')||b.getAttribute('title')||'').trim().replace(/\s+/g,' ');
  return cut((b.tagName||'').toLowerCase()+(b.id?'#'+b.id:'')+(b.className&&typeof b.className==='string'?'.'+b.className.trim().split(/\s+/).slice(0,2).join('.'):'')+(b.dataset&&b.dataset.v!=null?'[v='+b.dataset.v+']':'')+(t?' "'+t.slice(0,30)+'"':''),90)}catch(e){return ''}}
+/* 16 Dec: a replay is a tap on a replay/sound BUTTON itself, not on a card whose text has a sound icon somewhere in it;
+   a drag (tracing a letter, drawing) is a stroke, not a tap, so it is never a dead tap */
 var REPLAY=/replay|again|hear|listen|🔊|🔈|🔁/i;
-addEventListener('pointerdown',function(e){try{if(!ON())return;idleArm();var d=desc(e.target);LASTTAP=d;var x=Math.round(e.clientX),y=Math.round(e.clientY);
- var live=!!hit(e.target);
+function isReplay(el){try{var b=el.closest('button,a,[role=button]');if(!b||b===document.body)return false;
+ return REPLAY.test((b.getAttribute('aria-label')||'')+' '+(b.getAttribute('title')||'')+' '+(b.innerText||'').slice(0,40))}catch(e){return false}}
+var DOWN=null;
+addEventListener('pointerdown',function(e){try{if(!ON())return;idleArm();LASTTAP=desc(e.target);DOWN={x:e.clientX,y:e.clientY,t:now(),el:e.target}}catch(x){}},true);
+addEventListener('pointerup',function(e){try{if(!ON()||!DOWN)return;var d0=DOWN;DOWN=null;var x=Math.round(d0.x),y=Math.round(d0.y);
+ var moved=Math.hypot(e.clientX-d0.x,e.clientY-d0.y);var d=desc(d0.el);
+ if(moved>12){ev('stroke',{x:x,y:y,len:Math.round(moved),el:d});return}
+ var live=!!hit(d0.el);
  ev('tap',{x:x,y:y,el:d,dead:live?undefined:1});
- if(REPLAY.test(d))ev('replay',{el:d});
+ if(isReplay(d0.el))ev('replay',{el:d});
  TAPS.push({t:now(),x:x,y:y});TAPS=TAPS.filter(function(p){return now()-p.t<2000});
  var near=TAPS.filter(function(p){return Math.abs(p.x-x)<70&&Math.abs(p.y-y)<70});
  if(near.length>=5){ev('rage',{x:x,y:y,el:d,n:near.length});snap('rage',{el:d});TAPS=[]}}catch(x){}},true);
+addEventListener('pointercancel',function(){DOWN=null},true);
 /* ---------- idle: a question left untouched ---------- */
 var idleT=0;
 function idleArm(){clearTimeout(idleT);idleT=setTimeout(function(){try{if(document.hidden||!ON())return;if(!document.querySelector('#choices,#lkO,#pzO'))return;if(speaking)return idleArm();ev('idle',{q:cut(lastQ,90)});snap('idle')}catch(e){}},60000)}
@@ -108,18 +132,22 @@ var LAYSEEN={};
 function scrW(){try{var v=window.visualViewport;if(v&&v.scale)return Math.round(v.width*v.scale)}catch(e){}return innerWidth}
 function scrH(){try{var v=window.visualViewport;if(v&&v.scale)return Math.round(v.height*v.scale)}catch(e){}return innerHeight}
 function layout(){try{if(!ON()||document.hidden)return;var W=scrW(),H=scrH(),ins=insets()||[0,0,0,0],out=[];
- var root=document.getElementById('app');if(!root)return;
+ var app=document.getElementById('app');if(!app)return;
+ /* 16 Dec 2026: lesson cards (#tch) and every other layer on top of the screen are checked too, not just the screen */
+ var roots=[app];[].forEach.call(document.body.children,function(c){if(c===app||roots.length>6||/^(SCRIPT|STYLE|TEMPLATE)$/.test(c.tagName)||c.hidden)return;var cs=getComputedStyle(c);if(cs.display==='none'||cs.visibility==='hidden')return;var r=c.getBoundingClientRect();if(r.width&&r.height)roots.push(c)});
  if(document.documentElement.scrollWidth>W+4)out.push({k:'pagewide',sw:document.documentElement.scrollWidth});var docScroll=document.scrollingElement&&document.scrollingElement.scrollHeight>H+4;
- var els=root.querySelectorAll('*');for(var i=0;i<els.length&&i<3000;i++){var el=els[i];var r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
+ var inScroller=function(el){for(var a=el.parentElement;a&&a!==document.body;a=a.parentElement){var y=getComputedStyle(a).overflowY;if((y==='auto'||y==='scroll')&&a.scrollHeight>a.clientHeight+4)return true}return false};
+ var els=[];roots.forEach(function(rt){var l=[].slice.call(rt.querySelectorAll('*'));if(rt!==app&&getComputedStyle(rt).position==='fixed'){l.forEach(function(e){e.__plFixed=1})}els=els.concat(l)});
+ for(var i=0;i<els.length&&i<4000;i++){var el=els[i];var r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
   var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity===0)continue;
   var hasText=el.childNodes.length&&[].some.call(el.childNodes,function(n){return n.nodeType===3&&n.data.trim()});
   var tap=el.matches('button,a,.bub,[data-v],input,select');
   if((hasText||tap)&&(r.right>W+2||r.left<-2))out.push({k:'offx',el:desc(el),r:[r.left|0,r.top|0,r.right|0,r.bottom|0]});
-  else if(tap&&!docScroll&&r.top>H-ins[2]-4)out.push({k:'below',el:desc(el),r:[r.left|0,r.top|0,r.right|0,r.bottom|0]});
+  else if(tap&&(!docScroll||el.__plFixed)&&r.top>H-ins[2]-4&&!inScroller(el))out.push({k:'below',el:desc(el),r:[r.left|0,r.top|0,r.right|0,r.bottom|0]});
   else if(tap&&r.top<ins[0]-2&&r.bottom>0&&cs.position==='fixed')out.push({k:'undersb',el:desc(el)});
   if(hasText&&(cs.overflow==='hidden'||cs.overflowX==='hidden'||cs.textOverflow==='ellipsis')&&el.scrollWidth>el.clientWidth+3)out.push({k:'clip',el:desc(el),sw:el.scrollWidth,cw:el.clientWidth});
   if(out.length>=12)break}
- if(!out.length)return;var key=cv()+'|'+lastQ+'|'+out.map(function(o){return o.k+o.el}).join(';');if(LAYSEEN[key])return;LAYSEEN[key]=1;
+ if(!out.length)return;var key=cv()+'|'+lastQ+'|'+tchK()+'|'+out.map(function(o){return o.k+o.el}).join(';');if(LAYSEEN[key])return;LAYSEEN[key]=1;
  ev('layout',{w:W,h:H,items:out});snap('layout',{items:out.slice(0,5)})}catch(e){}}
 addEventListener('resize',function(){clearTimeout(layout.t);layout.t=setTimeout(layout,900)});
 /* ---------- grown-ups' report: the moment is caught when the Grown-ups button is pressed (15 Dec: a corner flag covered
