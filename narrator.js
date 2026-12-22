@@ -50,7 +50,13 @@ function compose(v){let m,o=[];v=v.trim();
 /* plan a line: list of sentences, each a list of clip ids, or null (= live voice) */
 function plan(text,lang,IDX,kid){const L=lang==='fr'?'fr':'en',t=canon(text,kid);if(!t)return [];const X=IDX&&IDX[L];if(!X)return null;
  const whole=X.s[h(t)];if(whole)return [{c:[whole],t}];
- return sentences(t).map(s=>{const w=X.s[h(s)];if(w)return {c:[w],t:s};
+ /* 22 Dec 2026: "So the answer is: To hear the order of the words." had no recording and was said in the live voice. A sentence
+    "<label>: <rest>" that has no clips of its own is said as the recorded label ("So the answer is:") then the recorded rest
+    (with or without its last full stop), so every such line needs only its label recorded once. */
+ const one=s=>{const r=one0(s);if(r.c||L!=='en')return r;const m=/^([A-Za-z][^:]{1,40}?):\s+(\S.*)$/.exec(s);if(!m)return r;
+  const lc=X.s[h(m[1]+':')];if(!lc)return r;let q=one0(m[2]);if(!q.c&&/[.!?]$/.test(m[2]))q=one0(m[2].replace(/[.!?]+$/,''));if(!q.c)return r;return {c:[lc,...q.c],t:s}};
+ return sentences(t).map(one);
+ function one0(s){const w=X.s[h(s)];if(w)return {c:[w],t:s};
   if(L!=='en'){if(s.indexOf('{KID}')<0)return {c:null,t:s};const sg=segments(s),o=[];
    for(let i=0;i<sg.length;i++){const z=sg[i];if(z.k==='p'){if(!/[A-Za-zÀ-ÿ]/.test(z.t))continue;const c=X.s[h(z.t.trim())];if(!c)return {c:null,t:s};o.push(c)}
     else if(z.k==='n'){const c=IDX.en.n[h(String(kid||'').toLowerCase()+'|'+nameVar(sg,i))];if(!c)return {c:null,t:s};o.push(c)}else return {c:null,t:s}}
@@ -72,7 +78,7 @@ function plan(text,lang,IDX,kid){const L=lang==='fr'?'fr':'en',t=canon(text,kid)
    if(!c&&ctx)return {c:null,t:s};
    if(!c&&x.k==='s'){const ch=compose(xt);if(ch){const cs=ch.map(z=>X.g[h('c:'+z)]);if(cs.every(Boolean)){out.push(...cs);continue}}}
    if(!c)return {c:null,t:s};out.push(c)}
-  return {c:out,t:s}})}
+  return {c:out,t:s}}}
 const API={sentences,segments,shape,canon,h,plan,nameVar,compose};
 if(typeof module!=='undefined'&&module.exports){module.exports=API;return}
 root.NARR=API;

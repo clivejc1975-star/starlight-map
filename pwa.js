@@ -1,8 +1,20 @@
 /* Standalone iPad build only: offline app, grown-up gate, name, backup and restore. Loaded last. */
 (function(){
- var APPV='sm-5df989117e';
+ var APPV='sm-44a677610b';
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   navigator.serviceWorker.register('sw.js').catch(function(){})}
+/* 17 Dec 2026 (her play log): iOS kept the app alive in the background overnight. At 06:31 she came back to the lesson card
+   she had left the evening before, still on the old version (the fix for that card had gone live 4 hours earlier), tapped it
+   9 times and left. After 30 minutes away the app now looks for an update and starts again on the map (progress is saved
+   as she goes). kid-resume-ms shortens the wait for tests only. */
+(function(){var hidAt=0,LONG=+(localStorage.getItem('kid-resume-ms')||1800000);
+ document.addEventListener('visibilitychange',function(){if(document.hidden){hidAt=Date.now();return}
+  if(!hidAt||Date.now()-hidAt<LONG){hidAt=0;return}hidAt=0;
+  var done=false,fin=function(){if(done)return;done=true;try{location.replace(location.pathname)}catch(e){location.reload()}};
+  setTimeout(fin,15000);
+  try{if(!('serviceWorker' in navigator)){fin();return}
+   navigator.serviceWorker.getRegistration().then(function(r){if(!r){fin();return}navigator.serviceWorker.addEventListener('controllerchange',fin);
+    r.update().then(function(){var w=r.installing||r.waiting;if(!w){fin();return}w.addEventListener('statechange',function(){if(w.state==='activated'||w.state==='redundant')fin()})},fin)},fin)}catch(e){fin()}})})();
  var persisted=null;
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(function(p){persisted=p})}catch(e){}
  try{syncNote='Saved on this iPad.'}catch(e){}
