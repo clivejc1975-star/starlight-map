@@ -92,7 +92,7 @@ T.lessonFor=(key,example)=>{const sp=T.U[key];if(!sp)return null;let b=typeof sp
  if(!b&&sp.walk&&example)b=sp.walk(example);return b&&b.length?b:null};
 /* an understanding question carries its own reason: walk through it instead of the step's method parser */
 const whyWalk=q=>{const r=strip(q.why||q.help||'');const a=q.opts?strip(q.opts[q.ans]):q.ch?strip((q.ch.find(c=>String(c.v)===String(q.ans))||{}).s):'';
- return[{text:'Read each answer slowly. Which one really explains it, not just sounds right?'},{text:'Think it through: '+r},{text:`So the answer is: ${a}.`,reveal:true}]};
+ return[{text:'Read each answer slowly. Which one really explains it, not just sounds right?'},{text:'Think it through: '+r},{text:`So the answer is: ${a}${/[.!?]$/.test(a)?'':'.'}`,reveal:true}]};
 T.walkFor=(key,item,full)=>{const sp=T.U[key];if(!sp||!sp.walk)return null;let b;try{b=item&&item.__why?whyWalk(item):sp.walk(item)}catch(e){console.warn('walk',key,e);return null}
  if(!b||!b.length)return null;if(full)return b;const pre=b.filter(x=>!x.reveal);return pre.length?pre:null};
 T.cueFor=(key,item,fallback)=>{const sp=T.U[key];if(!sp)return fallback||'';const c=typeof sp.cue==='function'?sp.cue(item):sp.cue;return c||fallback||''};
@@ -289,11 +289,20 @@ T.ladWrong=async()=>{if(!T.on())return false;const key=ladKey();if(!key||!T.U[ke
 const wrapWrong=(fn,onWrongArg)=>function(){const a=[...arguments];const ow=a[onWrongArg];
  a[onWrongArg]=function(b){const key=T.on()&&ladKey();if(key&&T.U[key]&&!T.U[key].native&&T.U[key].walk){T.ladWrong();return}return ow&&ow.apply(this,arguments)};return fn.apply(this,a)};
 askC=wrapWrong(askC,4);ask=wrapWrong(ask,3);
-/* Bee letter and word tiles: a wrong tile is caught before the tile handler runs */
+/* Bee letter and word tiles: a wrong tile is caught before the tile handler runs.
+   22 Dec 2026 (the parent, Sentence Stars: "the tutorial kept interfering mid question", and not only after a wrong word): this used to
+   open a walk-through card on EVERY wrong tile, and it took a tap on a tile's 🔊 hear button for choosing that tile. The read-out
+   layer (LIT.sayCard) presses those hear buttons itself to read the tiles aloud, so cards also opened with no tap at all, after
+   right answers. Now: the hear button is never a choice; the game's own help (wobble, the hint, then the next tile glows and is
+   said) runs on the first two misses; a walk-through opens only on the third miss in a row on the same slot (or Show me how). */
 const _build=buildQ;
 buildQ=function(q){_build.apply(this,arguments);const box=document.getElementById('choices');if(!box)return;
- box.addEventListener('click',e=>{const b=e.target.closest('.bub');if(!b||!T.on()||!R||R.lock||b.classList.contains('used'))return;
-  const t=q.tiles[+b.dataset.v],want=q.tiles[window.__ans];if(want!==undefined&&t!==want)setTimeout(()=>T.ladWrong(),0)},true)};
+ if(box.__tchTiles)box.removeEventListener('click',box.__tchTiles,true);
+ const tok=R,slot=()=>box.querySelectorAll('.bub.used').length;let at=-1,miss=0;
+ box.__tchTiles=e=>{if(R!==tok||!e.target.closest||e.target.closest('.hearb'))return;const b=e.target.closest('.bub');if(!b||!T.on()||!R||R.lock||b.classList.contains('used'))return;
+  const t=q.tiles[+b.dataset.v],want=q.tiles[window.__ans];if(want===undefined)return;const s=slot();if(s!==at){at=s;miss=0}
+  if(t===want){miss=0;return}if(++miss<3)return;miss=0;setTimeout(()=>T.ladWrong(),0)};
+ box.addEventListener('click',box.__tchTiles,true)};
 const _lvl=lvlRec;
 lvlRec=function(w,first){try{T.res(ladKey(),first)}catch(e){}return _lvl.apply(this,arguments)};
 const _rec=rec;
@@ -325,8 +334,15 @@ LK.ask=function(box,Q,onRight){const key=Q&&Q.__tk;
  else go()};
 const _top=LK.topbar;
 LK.topbar=function(){const s=_top.apply(this,arguments);if(!T.on())return s;return s.replace('<button class="lk-ic say"','<button class="lk-ic tch-b" id="tchBtn" aria-label="Show me how">💡</button><button class="lk-ic say"')};
+/* 22 Dec 2026: island tile games that build an answer one tile at a time (Lapin's letter tiles, French sentence building, tap in
+   order) sound H.wrong on every wrong tile, mid-answer. Like the Bee tiles: the game's own help on the first two misses in a row,
+   the walk-through card only on the third (a right tile starts the count again). */
+const TILES='.lp-tile,#lbT button,.pl-order .lk-opt';let TAP=null;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(TILES);if(!b||e.target.closest('.lk-say,.hearb'))return;const Q=window.__lkQ;
+ const me=TAP={Q,wrong:false};setTimeout(()=>{if(TAP===me){TAP=null;if(!me.wrong&&Q)Q.__tileMiss=0}},0)},true);
 const _wrong=H.wrong;
-H.wrong=function(){const r=_wrong.apply(this,arguments);try{const Q=window.__lkQ;const key=Q&&Q.__tk;
+H.wrong=function(){if(TAP&&TAP.Q&&TAP.Q===window.__lkQ){TAP.wrong=true;const Q=TAP.Q;Q.__tileMiss=(Q.__tileMiss||0)+1;if(Q.__tileMiss<3)return _wrong.apply(this,arguments);Q.__tileMiss=0}
+ const r=_wrong.apply(this,arguments);try{const Q=window.__lkQ;const key=Q&&Q.__tk;
  if(T.on()&&key&&T.U[key]&&T.U[key].walk&&!T.U[key].native&&document.querySelector('.lk-q')&&!OPEN){Q.__wn=(Q.__wn||0)+1;const full=Q.__wn>=2;
   setTimeout(async()=>{if(window.__lkQ!==Q)return;await T.walk(key,Q,full);if(window.__lkQ===Q&&full){const o=document.querySelectorAll('#lkO .lk-opt,#pzO .lk-opt');o[Q.ans]&&o[Q.ans].classList.add('glow')}},60)}}catch(e){}return r};
 /* the "Show me how" button anywhere */

@@ -85,10 +85,24 @@ function qkey(){try{var a=window.__ans;var p=document.querySelector('#app h2, #a
 var lastV='';
 setInterval(function(){try{var vv=cv();if(vv!==lastV){if(lastV&&vv!==VIEWN)ev('view',{to:vv,via:'direct'});lastV=vv;if(vv!==VIEWN){VIEWN=vv;idleArm()}}}catch(e){}},700);
 function tchK(){try{var t=window.__tch;return t?(t.mode||'')+':'+(t.key||'')+':'+t.i:''}catch(e){return ''}}var lastT='';
-setInterval(function(){try{var t=tchK();if(t!==lastT){lastT=t;if(t)setTimeout(layout,800)}}catch(e){}},700);
+/* 22 Dec 2026 (Reported 22 Dec: in Sentence Stars "the tutorial kept interfering with a question mid question"; the log only showed it
+   indirectly, as walk-through lines and card closes between tile taps): a teach card that opens while a tile answer is part-built.
+   placed = tiles already placed; run = wrong taps in a row just before; show = Show me how was pressed. By design a card may open
+   mid-answer only after 3 misses in a row or from Show me how, so anything else is a fault (triage: certain). */
+var BOOPRUN=0,SHOWT=0;
+try{document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('#tchBtn,.tch-b'))SHOWT=now()}catch(x){}},true)}catch(e){}
+function midPlaced(){try{var d=document,n=0;
+ if(d.querySelector('#choices .bub.tile-l,#choices.pad')){if(window.__ans===-2)return 0;n+=d.querySelectorAll('#choices .bub.used').length+d.querySelectorAll('#scene .cs.on').length}
+ if(d.querySelector('.lp-tile')){if(window.__tile===-1)return 0;[].forEach.call(d.querySelectorAll('.lp-slot'),function(x){if(x.textContent.trim())n++})}
+ if(d.querySelector('#lbT')){if(window.__ans===undefined)return 0;n+=d.querySelectorAll('#lbS span').length}
+ if(d.querySelector('.pl-order')){if(!window.__order)return 0;n+=d.querySelectorAll('.pl-order .lk-opt.yes').length}
+ return n}catch(e){return 0}}
+setInterval(function(){try{var t=tchK();if(t!==lastT){var was=lastT;lastT=t;if(t)setTimeout(layout,800);
+ if(t&&!was){var n=midPlaced();if(n>0){var w=window.__tch||{};ev('midcard',{mode:w.mode||'',key:cut(w.key||'',80),placed:n,run:BOOPRUN,show:now()-SHOWT<4000?1:undefined})}}}}catch(e){}},700);
 setInterval(function(){try{var k=qkey();if(k!==lastQ){lastQ=k;QN++;QWRONG=0;if(k!=='undefined|')ev('q',{q:cut(k,90)});setTimeout(layout,600)}}catch(e){}},700);
 /* ---------- answers (the app's own sounds: chime = right, boop = wrong). Most questions have 3 choices, so 2 wrong on one question = guessing ---------- */
 try{if(typeof tone==='function'){var tone1=tone;tone=function(fs){try{var s=(fs||[]).join(',');
+ if(s==='330,262')BOOPRUN++;else BOOPRUN=0;
  if(s==='660,880,1320'){ev('right',{q:cut(lastQ,90),n:QWRONG});QWRONG=0}
  else if(s==='330,262'){QWRONG++;ev('wrong',{q:cut(lastQ,90),tap:LASTTAP,n:QWRONG});if(QWRONG===2)snap('wrong2',{q:cut(lastQ,90)})}}catch(e){}return tone1.apply(this,arguments)}}}catch(e){}
 /* ---------- voice: every line, and what actually played ---------- */
@@ -102,7 +116,8 @@ try{var N=window.NARR;if(N&&N.speak&&!N.speak.__pl){var sp1=N.speak;N.speak=func
 try{if(window.PHA&&PHA.play){var ph1=PHA.play;PHA.play=function(id){return Promise.resolve(ph1.apply(this,arguments)).then(function(r){if(r===false)ev('phfail',{id:String(id)});return r})}}}catch(e){}
 /* ---------- taps ---------- */
 var TAPS=[];
-var TSEL='button,a,.bub,[data-v],[onclick],label,input,select,textarea,canvas,.btn,.card,.tile';
+/* 22 Dec 2026: a tile's own 🔊 hear button is its own control (it was logged as a tap on the tile, so every tile tap looked like a replay) */
+var TSEL='.hearb,.lk-say,button,a,.bub,[data-v],[onclick],label,input,select,textarea,canvas,.btn,.card,.tile';
 function hit(el){try{var b=el&&el.closest&&el.closest(TSEL);return b&&b!==document.body&&b!==document.documentElement?b:null}catch(e){return null}}
 function desc(el){try{var b=hit(el)||el;var t=(b.innerText||b.getAttribute('aria-label')||b.getAttribute('title')||'').trim().replace(/\s+/g,' ');
  return cut((b.tagName||'').toLowerCase()+(b.id?'#'+b.id:'')+(b.className&&typeof b.className==='string'?'.'+b.className.trim().split(/\s+/).slice(0,2).join('.'):'')+(b.dataset&&b.dataset.v!=null?'[v='+b.dataset.v+']':'')+(t?' "'+t.slice(0,30)+'"':''),90)}catch(e){return ''}}
