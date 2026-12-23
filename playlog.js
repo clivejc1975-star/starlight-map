@@ -51,7 +51,7 @@ function del(keys){return db().then(function(d){if(!d||!keys.length)return;retur
 /* the app's own current screen (VIEW is set by go() and by startLevel and other screens directly) */
 function cv(){try{return String(typeof VIEW!=='undefined'?VIEW:VIEWN)}catch(e){return VIEWN}}
 var EV=[],VIEWN='',ARGN='',QN=0,QWRONG=0,LASTTAP=null,SNAPS_TODAY=0,LASTSNAP={};
-function ev(type,o){if(!ON())return;o=o||{};o.e=type;o.t=now()-T0;o.v=cv();if(ARGN)o.a=ARGN;EV.push(o);if(EV.length>=150)flushEv()}
+function ev(type,o){if(!ON())return;o=o||{};o.e=type;o.t=now()-T0;o.v=cv();if(ARGN)o.a=ARGN;EV.push(o);if(window.__plTap)try{window.__plTap.push(o)}catch(x){}if(EV.length>=150)flushEv()}
 function flushEv(){if(!EV.length)return Promise.resolve();var b={kind:'ev',sid:SID,t0:T0,ev:EV};EV=[];return put(b)}
 /* ---------- the screen, as it is (the nightly run rebuilds it pixel for pixel from the same app version) ---------- */
 function insets(){try{var p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(p);var c=getComputedStyle(p),r=[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(parseFloat);p.remove();return r}catch(e){return null}}
@@ -80,38 +80,128 @@ function setView(v,a){VIEWN=String(v||'');ARGN=a==null?'':cut(typeof a==='object
 try{if(typeof go==='function'){var go1=go;go=function(v,a){var r=go1.apply(this,arguments);try{ev('view',{to:String(v),arg:cut(a==null?'':typeof a==='object'?JSON.stringify(a):a,60)});setView(v,a)}catch(e){}return r}}}catch(e){}
 try{VIEWN=window.VIEW||''}catch(e){}
 /* a question screen changes without a view change: watch the answers box */
-var lastQ='';
-function qkey(){try{var a=window.__ans;var p=document.querySelector('#app h2, #app .q, #app .prompt, #app #q');return String(a)+'|'+(p?p.textContent.slice(0,60):'')}catch(e){return ''}}
+var lastQ='',RIDS=null,RIDN=0;try{RIDS=new WeakMap()}catch(e){}
+/* 22 Dec 2026, third pass (found by tests/midaudit.js): (1) an island question is its question object, not its words: some islands
+   ask every question with the same words, so a new question looked like the same one; (2) a ladder or reading question ends when
+   the next one is on screen, not when the game counts it done: during the praise the old answers are still showing, and a
+   walk-through for the finished question opens there; (3) the reading sound stones, the Next pill and taps on answer slots are not answers (a slot tap reset the miss count, so a
+   walk-through after 3 misses looked like one after 2). */
+var LRID=-1,LRAW='',LKEY='',LCH=null;
+function chNode(){var c=document.querySelector('#choices');return c?(c.firstElementChild||c):null}
+function oid(o){if(!RIDS||!o||typeof o!=='object')return 0;var n=RIDS.get(o);if(!n){n=++RIDN;RIDS.set(o,n)}return n}
+function qkey(){try{var Q=window.__lkQ;if(Q&&document.querySelector('.lk-q'))return 'K|'+oid(Q)+'|'+String(Q.__tk||'')+'|'+String(Q.say||'').slice(0,60);
+ var p=document.querySelector('#app h2, #app .q, #app .prompt, #app #q');
+ var r=null;try{r=(typeof R!=='undefined'&&R&&typeof R==='object')?R:null}catch(x){}
+ /* a ladder or reading question is one question until it is finished (tile answers change __ans at every tile); a new round is a new R */
+ if(r&&(typeof r.q==='number'||typeof r.i==='number')&&document.querySelector('#choices')){var rid=oid(r);
+  var raw='L|'+rid+'|'+String(r.w||'')+':'+String(r.s==null?'':r.s)+':'+String(r.q==null?'':r.q)+':'+String(r.i==null?'':r.i);
+  var ch=chNode();if(rid!==LRID){LRID=rid;LRAW=raw;LKEY=raw;LCH=ch;return raw}
+  if(raw===LRAW){LCH=ch;return LKEY}
+  if(ch!==LCH){LRAW=raw;LKEY=raw;LCH=ch}return LKEY}
+ var a=window.__ans;return String(a)+'|'+(p?p.textContent.slice(0,60):'')}catch(e){return ''}}
 var lastV='';
 setInterval(function(){try{var vv=cv();if(vv!==lastV){if(lastV&&vv!==VIEWN)ev('view',{to:vv,via:'direct'});lastV=vv;if(vv!==VIEWN){VIEWN=vv;idleArm()}}}catch(e){}},700);
 function tchK(){try{var t=window.__tch;return t?(t.mode||'')+':'+(t.key||'')+':'+t.i:''}catch(e){return ''}}var lastT='';
-/* 22 Dec 2026 (Reported 22 Dec: in Sentence Stars "the tutorial kept interfering with a question mid question"; the log only showed it
-   indirectly, as walk-through lines and card closes between tile taps): a teach card that opens while a tile answer is part-built.
-   placed = tiles already placed; run = wrong taps in a row just before; show = Show me how was pressed. By design a card may open
-   mid-answer only after 3 misses in a row or from Show me how, so anything else is a fault (triage: certain). */
-var BOOPRUN=0,SHOWT=0;
-try{document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('#tchBtn,.tch-b'))SHOWT=now()}catch(x){}},true)}catch(e){}
+/* 22 Dec 2026, second pass. A grown-up found the mid-answer tutorial before the log did, because the log could not see it: it
+   never recorded a teach card opening or closing, and a hear-button tap that opened one made no boop, so not even a wrong
+   answer showed. The log must find every fault itself. Now:
+   - every teach card is logged when it opens ('card': why it opened, the question, tiles or steps already done, wrong answers
+     before it on this question and in a row, the tap just before it and how long before) and when it closes ('cardx': how,
+     beats seen, time open);
+   - any card, other overlay, hint strip or spoken teach line that starts while an answer is part-way done is an 'interrupt'
+     event with a snapshot (by design a card may open mid-answer only after 3 misses in a row, or from Show me how);
+   - wrong and right answers are taken from every route a game reports them (the boop and chime, H.wrong for the islands,
+     rWrong for reading, TEACH.res when a question is finished), so a walk-through with no wrong answer before it is
+     visible too (triage: certain fault, either the app or the log is wrong). */
+var BOOPRUN=0,SHOWT=0,LASTTAPT=0,QT=now(),JUDGET=0,LASTWRONG=0,ACC=0,CARD=null,WHY=null,CTRLT=0;
+try{document.addEventListener('click',function(e){try{var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#tchBtn,.tch-b,.tch-card-b'))SHOWT=now();
+ if(CARD){if(t.closest('#tX'))CARD.how='x';else if(t.closest('#tNext'))CARD.how='next'}}catch(x){}},true)}catch(e){}
+/* tiles or steps already placed in a multi-tap answer (0 when the answer is finished) */
 function midPlaced(){try{var d=document,n=0;
- if(d.querySelector('#choices .bub.tile-l,#choices.pad')){if(window.__ans===-2)return 0;n+=d.querySelectorAll('#choices .bub.used').length+d.querySelectorAll('#scene .cs.on').length}
- if(d.querySelector('.lp-tile')){if(window.__tile===-1)return 0;[].forEach.call(d.querySelectorAll('.lp-slot'),function(x){if(x.textContent.trim())n++})}
- if(d.querySelector('#lbT')){if(window.__ans===undefined)return 0;n+=d.querySelectorAll('#lbS span').length}
- if(d.querySelector('.pl-order')){if(!window.__order)return 0;n+=d.querySelectorAll('.pl-order .lk-opt.yes').length}
+ /* only what is on screen: a screen left behind in the page (hidden) is not her answer */
+ var V=function(sel){var e=d.querySelector(sel);return e&&e.getClientRects().length?e:null};
+ var C=function(sel){return [].filter.call(d.querySelectorAll(sel),function(x){return x.getClientRects().length}).length};
+ if(V('#choices .bub.tile-l')||V('#choices.pad')){if(window.__ans!==-2)n+=C('#choices .bub.used')+C('#scene .cs.on')}
+ if(V('.lp-tile')){if(window.__tile!==-1)[].forEach.call(d.querySelectorAll('.lp-slot'),function(x){if(x.getClientRects().length&&x.textContent.trim())n++})}
+ if(V('#lbT')){if(window.__ans!==undefined)n+=C('#lbS span')}
+ if(V('.pl-order')){if(window.__order)n+=C('.pl-order .lk-opt.yes')}
  return n}catch(e){return 0}}
-setInterval(function(){try{var t=tchK();if(t!==lastT){var was=lastT;lastT=t;if(t)setTimeout(layout,800);
- if(t&&!was){var n=midPlaced();if(n>0){var w=window.__tch||{};ev('midcard',{mode:w.mode||'',key:cut(w.key||'',80),placed:n,run:BOOPRUN,show:now()-SHOWT<4000?1:undefined})}}}}catch(e){}},700);
-setInterval(function(){try{var k=qkey();if(k!==lastQ){lastQ=k;QN++;QWRONG=0;if(k!=='undefined|')ev('q',{q:cut(k,90)});setTimeout(layout,600)}}catch(e){}},700);
+/* any other game: a tap on an answer control that the game neither marks right nor wrong is a step of a part-done answer */
+var CHOICE='.bub,.lk-opt,.lp-tile,[data-v],[data-i],[data-p],[data-j],.tile,.key,.lk-opts button,#choices button,#lkO button,#pzO button';
+var AREA='#choices,#scene,#lkO,#pzO,.lk-panel,.lk-opts';
+var NOTCHOICE='.slot,.lp-slot,.stone,.lk-pill,#lpNext,.hearb,.lk-say,.ear2,[data-say],.hear,.say,.lk-hear,#hear,#tch,#tchBtn,.tch-b,.tch-card-b';
+function accTap(el,t){try{if(!el||!el.closest)return;if(el.closest(NOTCHOICE)||isReplay(el)){CTRLT=t;return}var c=el.closest(CHOICE);if(!c||!c.closest(AREA)){if(hit(el))CTRLT=t;return}var qn=QN;
+ setTimeout(function(){try{if(JUDGET<t&&QN===qn&&!window.__tch){ACC++;BOOPRUN=0}}catch(x){}},450)}catch(e){}}
+function busy(){syncQ();return {placed:midPlaced(),acc:ACC}}
+var ISNAP=-1;
+function interrupt(what,o){try{o=o||{};var x={what:what};for(var k in o)if(o[k]!==undefined)x[k]=o[k];ev('interrupt',x);
+ if(ISNAP!==QN){ISNAP=QN;snap('interrupt',{what:what,key:o.key||'',placed:o.placed,acc:o.acc,run:o.run})}}catch(e){}}
+/* 22 Dec 2026 (found by tests/midaudit.js): the walk-through for a 3rd tile miss opens a few ms BEFORE that miss's boop, so the
+   card saw 2 misses and looked like a mid-answer fault. A miss in the first 400 ms of a card is the miss that opened it. */
+function markWrong(src){try{var t=now();JUDGET=t;var own=CARD&&!CARD.sent&&t-CARD.t<400;if(window.__tch&&!own){ev('cardwrong',{src:src});return}if(t-LASTWRONG<400)return;LASTWRONG=t;ACC=0;
+ BOOPRUN++;QWRONG++;if(own){CARD.run=BOOPRUN;CARD.wq=QWRONG}ev('wrong',{q:cut(lastQ,90),tap:LASTTAP,n:QWRONG,run:BOOPRUN,src:src});if(QWRONG===2)snap('wrong2',{q:cut(lastQ,90)})}catch(e){}}
+var LASTRIGHT=0;
+/* a right step (a tile in the right place) is not the end of the question: the question change resets the counts */
+function markRight(src){try{var t=now();JUDGET=t;BOOPRUN=0;if(window.__tch)return;if(t-LASTRIGHT<1500)return;LASTRIGHT=t;ev('right',{q:cut(lastQ,90),n:QWRONG,src:src})}catch(e){}}
+/* teach cards: why each one opened, and what was on screen at that moment */
+function openCard(opt,beats){try{var b=busy(),w=WHY&&now()-WHY.t<2000?WHY:null;WHY=null;var show=now()-SHOWT<6000;
+ var c={mode:opt.mode||'lesson',key:cut(opt.key||'',80),why:show?'show':w?w.why:'other',full:w&&w.full?1:undefined,n:beats.length,q:cut(lastQ,90),placed:b.placed,acc:b.acc,
+  tap:LASTTAP,ms:LASTTAPT?now()-LASTTAPT:undefined,wq:QWRONG,run:BOOPRUN,sinceq:now()-QT,t:now(),i:0,how:'',mid:!!(b.placed||b.acc)};
+ if(CARD)closeCard(CARD,'replaced');CARD=c;setTimeout(function(){sendCard(c)},400);return c}catch(e){return null}}
+function sendCard(c){try{if(c.sent)return;c.sent=1;
+ ev('card',{mode:c.mode,key:c.key,why:c.why,full:c.full,n:c.n,q:c.q,placed:c.placed,acc:c.acc,tap:c.tap,ms:c.ms,wq:c.wq,run:c.run,sinceq:c.sinceq});
+ if(c.mid)interrupt('card',{mode:c.mode,key:c.key,why:c.why,placed:c.placed,acc:c.acc,run:c.run,tap:c.tap,ms:c.ms});
+ else if(c.mode==='walk'&&c.why!=='show'&&c.wq===0)snap('nowrongcard',{key:c.key,why:c.why})}catch(e){}}
+function closeCard(c,how){try{if(!c||c.closed)return;sendCard(c);c.closed=1;if(CARD===c)CARD=null;ev('cardx',{mode:c.mode,key:c.key,how:how||c.how||'other',seen:c.i+1,n:c.n,ms:now()-c.t})}catch(e){}}
+setInterval(function(){try{if(CARD&&window.__tch&&window.__tch.i>CARD.i)CARD.i=window.__tch.i}catch(e){}},300);
+function hookTeach(){try{var T=window.TEACH;if(!T||!T.play||T.play.__pl)return;var L0=T.lesson,W0=T.walk,P0=T.play,C0=T.close;
+ if(L0)T.lesson=function(key,cur,why){WHY={why:why==='show'?'show':why==='again'?'again':'start',t:now()};return L0.apply(this,arguments)};
+ if(W0)T.walk=function(key,item,full){WHY={why:'wrong',full:!!full,t:now()};return W0.apply(this,arguments)};
+ T.play=function(beats,opt){var c=beats&&beats.length?openCard(opt||{},beats):null;var p=P0.apply(this,arguments);if(c)Promise.resolve(p).then(function(){closeCard(c)},function(){closeCard(c)});return p};T.play.__pl=1;
+ if(C0)T.close=function(){var c=CARD;var r=C0.apply(this,arguments);if(c&&!window.__tch)closeCard(c,'closed');return r};
+ if(T.res&&!T.res.__pl){var R0=T.res;T.res=function(key,first){if(first)markRight('res');else if(!QWRONG){syncQ();if(!QWRONG)markWrong('res')}/* a custom screen that reports a miss only when the question ends (float or sink) */return R0.apply(this,arguments)};T.res.__pl=1}}catch(e){}}
+hookTeach();
+/* the islands and reading report wrong answers through their own functions too */
+try{if(window.H&&H.wrong&&!H.wrong.__pl){var hw=H.wrong;H.wrong=function(){markWrong('island');return hw.apply(this,arguments)};H.wrong.__pl=1}}catch(e){}
+try{if(typeof rWrong==='function'&&!rWrong.__pl){var rw=rWrong;rWrong=function(){markWrong('reading');return rw.apply(this,arguments)};rWrong.__pl=1}}catch(e){}
+/* other overlays, and the hint strip, appearing while an answer is part-way done */
+var OVS=[],HINT=null,HINTTX='',HINTQ=-1,ovT=0;
+function odesc(c){try{return cut((c.tagName||'').toLowerCase()+(c.id?'#'+c.id:'')+(c.className&&typeof c.className==='string'?'.'+c.className.trim().split(/\s+/).slice(0,2).join('.'):''),60)}catch(e){return ''}}
+function ovScan(){ovT=0;try{var W=innerWidth,H2=innerHeight,vis=[];
+ [].forEach.call(document.body.children,function(c){if(c.id==='tch'||c.id==='app'||c.id==='sky'||c.id==='kgate'||/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(c.tagName)||c.hidden)return;
+  var cs=getComputedStyle(c);if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden'||cs.pointerEvents==='none')return;var r=c.getBoundingClientRect();if(r.width*r.height<W*H2*0.4)return;vis.push(c)});
+ vis.forEach(function(c){if(OVS.indexOf(c)>=0)return;var b=busy(),own=now()-CTRLT<1500,d=odesc(c);ev('overlay',{el:d,placed:b.placed,acc:b.acc,own:own?1:undefined,tap:LASTTAP,ms:LASTTAPT?now()-LASTTAPT:undefined,q:cut(lastQ,90)});
+  if((b.placed||b.acc)&&!own)interrupt('overlay',{el:d,placed:b.placed,acc:b.acc,run:BOOPRUN,tap:LASTTAP})});
+ OVS.forEach(function(c){if(vis.indexOf(c)<0)ev('overlayx',{el:odesc(c)})});OVS=vis;
+ /* the hint strip is re-drawn with the question; only a NEW hint (other words) part-way through an answer is an interruption */
+ var h=document.getElementById('tchH');if(h&&h!==HINT){HINT=h;var tx=cut(h.textContent||'',200),b2=busy();if(!(tx===HINTTX&&HINTQ===QN)&&(b2.placed||b2.acc))interrupt('hint',{tx:tx,placed:b2.placed,acc:b2.acc,run:BOOPRUN,tap:LASTTAP});HINTTX=tx;HINTQ=QN}else if(!h)HINT=null}catch(e){}}
+try{new MutationObserver(function(){if(!ovT)ovT=setTimeout(ovScan,60)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
+/* a teach line that starts while an answer is part-way done (and no card already logged for it) */
+function teachLine(tx){try{var teach=!!window.__tch||(window.__tchOwn||0)>0;if(!teach)return false;var b=busy();
+ if((b.placed||b.acc)&&!(CARD&&CARD.mid))interrupt('line',{tx:cut(tx,120),placed:b.placed,acc:b.acc,run:BOOPRUN,card:CARD?CARD.mode:undefined});return true}catch(e){return false}}
+setInterval(function(){try{var t=tchK();if(t!==lastT){lastT=t;if(t)setTimeout(layout,800)}}catch(e){}},700);
+/* 22 Dec 2026, blind spots found by the audit (tests/midaudit.js and the play-log README):
+   - progress that fails to save: store.js swallows the error, so nothing on screen or in the log showed it
+   - the app freezing: a frozen page sends nothing, so a gap in the heartbeat is logged once it comes back */
+try{var SI=Storage.prototype.setItem;if(!SI.__pl){Storage.prototype.setItem=function(k,v){try{return SI.call(this,k,v)}catch(e){try{ev('savefail',{k:cut(String(k),40),n:String(v).length,err:cut(e&&e.name||String(e),40)});snap('savefail')}catch(x){}throw e}};Storage.prototype.setItem.__pl=1}}catch(e){}
+var BEAT=now(),BEATH=document.hidden;setInterval(function(){try{var t=now(),gap=t-BEAT;if(!document.hidden&&!BEATH&&gap>4000)ev('stall',{ms:gap,q:cut(lastQ,90),card:CARD?CARD.mode:undefined});BEAT=t;BEATH=document.hidden}catch(e){}},1000);
+/* the question change is checked again whenever something needs it (a card, hint or overlay at the start of a new question
+   must not see the last question's steps), and every 700 ms */
+function syncQ(){try{var k=qkey();if(k!==lastQ){lastQ=k;QN++;QWRONG=0;ACC=0;BOOPRUN=0;QT=now();if(k!=='undefined|')ev('q',{q:cut(k,90)});setTimeout(layout,600)}}catch(e){}}
+setInterval(syncQ,700);
 /* ---------- answers (the app's own sounds: chime = right, boop = wrong). Most questions have 3 choices, so 2 wrong on one question = guessing ---------- */
 try{if(typeof tone==='function'){var tone1=tone;tone=function(fs){try{var s=(fs||[]).join(',');
- if(s==='330,262')BOOPRUN++;else BOOPRUN=0;
- if(s==='660,880,1320'){ev('right',{q:cut(lastQ,90),n:QWRONG});QWRONG=0}
- else if(s==='330,262'){QWRONG++;ev('wrong',{q:cut(lastQ,90),tap:LASTTAP,n:QWRONG});if(QWRONG===2)snap('wrong2',{q:cut(lastQ,90)})}}catch(e){}return tone1.apply(this,arguments)}}}catch(e){}
+ if(s==='660,880,1320')markRight('chime');else if(s==='330,262')markWrong('boop');else if(s==='700,940')ev('traceok',{})}catch(e){}return tone1.apply(this,arguments)}}}catch(e){}
 /* ---------- voice: every line, and what actually played ---------- */
 var SPK=0,speaking=0;
-try{var N=window.NARR;if(N&&N.speak&&!N.speak.__pl){var sp1=N.speak;N.speak=function(text,lang,isCur,live){var id=++SPK,t=now(),m0=N.misses.length,ac=(function(){try{return (window.AC&&window.AC.state)||''}catch(e){return ''}})();speaking++;
+try{var N=window.NARR;if(N&&N.speak&&!N.speak.__pl){var sp1=N.speak;N.speak=function(text,lang,isCur,live){var tl=teachLine(text),id=++SPK,t=now(),m0=N.misses.length,ac=(function(){try{return (window.AC&&window.AC.state)||''}catch(e){return ''}})();speaking++;
  return Promise.resolve(sp1.apply(this,arguments)).then(function(r){speaking--;var miss=N.misses.slice(m0);
   var cutoff=!!(isCur&&!isCur());
-  ev('say',{id:id,l:lang,tx:cut(text,160),r:r===true?'rec':r==='none'?'none':'part',ms:now()-t,cut:cutoff||undefined,ac:ac!=='running'?ac:undefined,live:miss.length?miss.map(function(x){return cut(x,120)}):undefined});
+  ev('say',{id:id,l:lang,teach:tl?1:undefined,tx:cut(text,160),r:r===true?'rec':r==='none'?'none':'part',ms:now()-t,cut:cutoff||undefined,ac:ac!=='running'?ac:undefined,live:miss.length?miss.map(function(x){return cut(x,120)}):undefined});
   if(r==='none')snap('novoice',{tx:cut(text,120)});return r},function(e){speaking--;ev('say',{id:id,tx:cut(text,160),r:'fail',err:cut(e&&e.message||e,120)});throw e})};N.speak.__pl=1}}catch(e){}
+/* no recorded narrator (the laptop app, tests): teach lines are seen as they are asked for */
+try{if(!window.NARR&&typeof say==='function'&&!say.__pl){var say0=say;say=function(t){teachLine(t);return say0.apply(this,arguments)};for(var k0 in say0)if(Object.prototype.hasOwnProperty.call(say0,k0))say[k0]=say0[k0];say.__pl=1;window.say=say}}catch(e){}
 /* lone phoneme recordings (phonics) */
 try{if(window.PHA&&PHA.play){var ph1=PHA.play;PHA.play=function(id){return Promise.resolve(ph1.apply(this,arguments)).then(function(r){if(r===false)ev('phfail',{id:String(id)});return r})}}}catch(e){}
 /* ---------- taps ---------- */
@@ -124,14 +214,16 @@ function desc(el){try{var b=hit(el)||el;var t=(b.innerText||b.getAttribute('aria
 /* 16 Dec: a replay is a tap on a replay/sound BUTTON itself, not on a card whose text has a sound icon somewhere in it;
    a drag (tracing a letter, drawing) is a stroke, not a tap, so it is never a dead tap */
 var REPLAY=/replay|again|hear|listen|🔊|🔈|🔁/i;
-function isReplay(el){try{var b=el.closest('button,a,[role=button]');if(!b||b===document.body)return false;
- return REPLAY.test((b.getAttribute('aria-label')||'')+' '+(b.getAttribute('title')||'')+' '+(b.innerText||'').slice(0,40))}catch(e){return false}}
+function isReplay(el){try{if(el.closest('.hearb,.lk-say,.ear2'))return true;var b=el.closest('button,a,[role=button]');if(!b||b===document.body)return false;
+ /* 22 Dec: an answer tile with its own little 🔊 inside is a tile, not a replay button (only the 🔊 itself is) */
+ var tx=(b.innerText||'');if(b.querySelector('.hearb,.lk-say,.ear2'))tx=tx.replace(/\uD83D[\uDD08-\uDD0A]/g,'');
+ return REPLAY.test((b.getAttribute('aria-label')||'')+' '+(b.getAttribute('title')||'')+' '+tx.slice(0,40))}catch(e){return false}}
 var DOWN=null;
-addEventListener('pointerdown',function(e){try{if(!ON())return;idleArm();LASTTAP=desc(e.target);DOWN={x:e.clientX,y:e.clientY,t:now(),el:e.target}}catch(x){}},true);
+addEventListener('pointerdown',function(e){try{if(!ON())return;idleArm();LASTTAP=desc(e.target);LASTTAPT=now();DOWN={x:e.clientX,y:e.clientY,t:now(),el:e.target}}catch(x){}},true);
 addEventListener('pointerup',function(e){try{if(!ON()||!DOWN)return;var d0=DOWN;DOWN=null;var x=Math.round(d0.x),y=Math.round(d0.y);
  var moved=Math.hypot(e.clientX-d0.x,e.clientY-d0.y);var d=desc(d0.el);
  if(moved>12){ev('stroke',{x:x,y:y,len:Math.round(moved),el:d});return}
- var live=!!hit(d0.el);
+ var live=!!hit(d0.el);accTap(d0.el,d0.t);
  ev('tap',{x:x,y:y,el:d,dead:live?undefined:1});
  if(isReplay(d0.el))ev('replay',{el:d});
  TAPS.push({t:now(),x:x,y:y});TAPS=TAPS.filter(function(p){return now()-p.t<2000});
@@ -220,8 +312,13 @@ try{if(typeof wParent==='function'){var wp1=wParent;wParent=function(){var out=w
  on.onclick=function(){try{localStorage.setItem('kid-playlog',ON()?'off':'on')}catch(e){}var rp=s.querySelector('#plrep');if(ON())reportUI(rp);else rp.innerHTML='';draw()};
  s.querySelector('#plsend').onclick=function(){stt.textContent='Sending…';flushEv().then(send).then(draw)};draw();if(ON())reportUI(s.querySelector('#plrep'))}catch(e){}return out}}}catch(e){}
 /* ---------- start ---------- */
-function start(){ev('start',{app:APPV,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,ua:cut(navigator.userAgent,200),standalone:!!navigator.standalone,online:navigator.onLine,
+/* 22 Dec 2026: an app that stopped while she was using it (a crash or a reload, not iOS closing it in the background) shows as
+   a start whose last session never went to the background */
+var ALIVE='kid-pl-alive';function alive(v){try{localStorage.setItem(ALIVE,v)}catch(e){}}
+document.addEventListener('visibilitychange',function(){alive(document.hidden?'0':'1')});addEventListener('pagehide',function(){alive('0')});
+function start(){var un=false;try{un=localStorage.getItem(ALIVE)==='1'}catch(e){}alive(document.hidden?'0':'1');if(un)ev('unclean',{});
+ ev('start',{app:APPV,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,ua:cut(navigator.userAgent,200),standalone:!!navigator.standalone,online:navigator.onLine,
  voice:(function(){try{return {narr:!!(window.NARR&&NARR.ready&&NARR.ready()),played:NARR.played}}catch(e){return null}})()});trim();schedule(8000);setTimeout(layout,1500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-window.__playlog={ev:ev,snap:snap,send:send,flush:flushEv,all:all,layout:layout,ep:function(u){EP=u}};
+window.__playlog={busy:busy,card:function(){return CARD},ev:ev,snap:snap,send:send,flush:flushEv,all:all,layout:layout,ep:function(u){EP=u}};
 })();

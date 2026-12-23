@@ -67,7 +67,7 @@ const _rDone=rDone;rDone=async function(first,line){if(!(R&&R.place&&R.place.typ
  if(first){P.k++;if(P.k>=RNEED){S.rea.pl=S.rea.pl||{};if(!rWordsDone(P.s)){S.rea.pl[P.s]=today();P.cred.push(P.s)}P.k=0;P.miss=0;P.s++;while(P.s<RSTG.length&&rWordsDone(P.s))P.s++}}
  else{P.miss++;P.k=0}
  if(P.miss>=2)P.end='miss';else if(P.s>=RSTG.length)P.end='top';else if(P.asked>=MAXQ)P.end='max';else PL.rPush();
- R.q++;save();hud();pips();await Promise.all([say(line),wait(1500)]);if(R!==tok)return;if(R.q<R.len)rNext();else PL.result(P)};
+ R.q++;save();hud();pips();await Promise.all([say(line),wait(1500)]);if(R!==tok)return;if(R.q<R.len){if(document.getElementById('pp'))rNext()}else PL.result(P)};
 
 /* ---- French (island kit): skill by skill, 3 right first time schedules the usual 3-question memory check (due today) ---- */
 PL.lkRun=land=>{const L=LK.LANDS[land];if(!L)return PL.hub('French is not in this build.');

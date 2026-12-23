@@ -105,7 +105,7 @@ function rStart(s){const g=RSTG[s],idx=range(g.items.length);const weak=shuffle(
 function rNext(){pips();$('#choices').innerHTML='';$('#scene').innerHTML='';const i=R.items[R.q];R.i=i;R.first=true;R.lock=false;({word:rWord,tricky:rTricky,sent:rSent})[R.kind](RSTG[R.s].items[i])}
 function rRec(first){const e=RK(R.s,R.i),h=rHist(R.s);h.push(first?1:0);if(h.length>10)h.shift();if(first)e.ok++;else{e.bad++;noteMiss('Reading: '+rLabel(R.s,R.i))}}
 async function rDone(first,line){const tok=R;rRec(first);if(first){S.stars++;R.got++}else if(!R.again.has(R.i)){R.again.add(R.i);R.items.push(R.i);R.len++}R.q++;save();hud();pips();
- await Promise.all([say(line),wait(1700)]);if(R!==tok)return;if(R.q<R.len)rNext();else rFinish()}
+ await Promise.all([say(line),wait(1700)]);if(R!==tok)return;/* 22 Dec 2026 (found by midaudit.js): if she left the reading screen while the praise played, there is no next word to show (finishing still saves) */if(R.q<R.len){if(document.getElementById('pp'))rNext()}else rFinish()}
 function rWrong(b){b.classList.add('no');b.disabled=true;boop();R.first=false}
 
 /* A: sound stepping stones */

@@ -63,6 +63,10 @@ T.play=(beats,opt={})=>new Promise(res=>{if(!beats||!beats.length)return res(fal
    ${b.tap?`<div class="tch-opts">${b.tap.opts.map((x,j)=>`<button class="tch-opt" data-j="${j}">${x}</button>`).join('')}</div>`:''}
    <div class="tch-row">${b.tap?'':`<button class="tch-go" id="tNext">${last?(opt.end||'Now you try! ▶'):'Next ▶'}</button>`}</div></div>`;
   o.hidden=false;if(opt.old)T.fixOld(o.querySelector('.tch-vis'));
+  /* 22 Dec 2026 (found by tests/stalltest.js): picture answers (the 3D shapes are 272 px drawings with a name beside them)
+     wrapped into 3 rows and the last answer sat below the screen, so she could not see it. Pictures in answer buttons
+     shrink until the whole card fits, never below 70 px. */
+  T.fitOpts(o);o.querySelectorAll('.tch-opt img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>T.fitOpts(o),{once:true})});
   if(opt.key)T.markShown(opt.key,b,opt.mode==='walk');
   window.__tch={mode:opt.mode||'lesson',key:opt.key,i,n:beats.length,tap:b.tap?b.tap.ans:null,cap:PHA.plain(strip(cap)),reveal:!!b.reveal};
   o.querySelector('#tX').onclick=close;o.querySelector('#tSay').onclick=()=>T.speakBeat(b,cap);
@@ -273,11 +277,18 @@ startLevel=function(w,lvl){_start(w,lvl);if(!T.on()||!R||R.w!==w)return;
 for(const k of Object.keys(GEN)){const g=GEN[k];GEN[k]=function(x){if(x&&x.it&&x.it.__why&&k!=='fair')return GEN.fair(x);return g.apply(this,arguments)}}
 const _next=nextQ;
 nextQ=function(){_next.apply(this,arguments);T.afterQ()};
+/* 22 Dec 2026 (found by tests/midaudit.js): the step lesson is chosen a moment after the question appears; on a slow iPad she
+   may already have placed a letter by then, and the card landed mid-answer. Taps on the answer area are counted, and a lesson
+   whose question has already been started waits for the next question instead. */
+T.fitOpts=o=>{const c=o.querySelector('.tch-card');const ps=[...o.querySelectorAll('.tch-opt svg,.tch-opt img')];if(!c||!ps.length)return;
+ const sz=ps.map(p=>{const r=p.getBoundingClientRect();return [r.width||1,r.height||1]});let h=Math.max(...sz.map(z=>z[1]));
+ for(let n=0;n<20&&c.scrollHeight>c.clientHeight+1&&h>70;n++){h=Math.max(70,Math.round(h*0.85));ps.forEach((p,j)=>{const k=Math.min(1,h/sz[j][1]);p.style.width=Math.round(sz[j][0]*k)+'px';p.style.height=Math.round(sz[j][1]*k)+'px'})}};
+T.qTaps=0;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#choices,#scene,#lkO,#pzO'))T.qTaps++},true);
 T.afterQ=async()=>{if(!T.on())return;const key=ladKey();if(!key||!T.U[key])return;const item=ladItem(),tok=R;
  /* hint strip under the question */
  const h=T.hintHTML(key,item,item&&item.help);const old=document.getElementById('tchH');old&&old.remove();
  if(h){const sub=document.getElementById('sub');sub&&sub.insertAdjacentHTML('afterend',h)}
- if(T.needLesson(key)){const again=st().seen[key]==='again';await W(60);if(R!==tok)return;await T.lesson(key,item,again?'again':'');if(R!==tok)return;say(R.line)}};
+ if(T.needLesson(key)){const again=st().seen[key]==='again';const n0=T.qTaps;await W(60);if(R!==tok)return;/* she has already started answering: the lesson waits for the next question */if(T.qTaps!==n0)return;await T.lesson(key,item,again?'again':'');if(R!==tok)return;say(R.line)}};
 const _shell=shell;
 shell=function(){_shell.apply(this,arguments);const h=document.getElementById('hear');if(h&&T.on()&&!document.getElementById('tchBtn'))h.insertAdjacentHTML('beforebegin',`<button class="icon tch-b" id="tchBtn" aria-label="Show me how">💡<small>Show me how</small></button>`)};
 /* a wrong answer on a ladder question */
@@ -320,7 +331,7 @@ const tagG=(landId,G)=>{if(!G||G.__tch)return;Object.defineProperty(G,'__tch',{v
    const Q=g.apply(this,arguments);if(Q&&typeof Q==='object'){Q.__tk=key;if(Q.mount&&!Q.mount.__tch){const m=Q.mount;Q.mount=function(box,answer){const self=this;
      const go=()=>{const r=m.call(self,box,(first)=>{T.res(key,first);
       /* 7 Dec: a custom screen that reports a miss without the shared wrong sound (the float-or-sink experiment) still gets the full method walk-through before the next question */
-      if(!first&&!Q.__wn&&T.on()&&T.U[key]&&T.U[key].walk&&!T.U[key].native&&!OPEN){Q.__wn=2;return T.walk(key,Q,true).then(()=>answer(first))}return answer(first)});try{const q=document.querySelector('.lk-q');document.getElementById('tchH')?.remove();const h=T.hintHTML(key,Q,Q.cue);if(q&&h)q.insertAdjacentHTML('afterend',h)}catch(e){}return r};
+      if(!first&&!Q.__wn&&!Q.__tileGame&&T.on()&&T.U[key]&&T.U[key].walk&&!T.U[key].native&&!OPEN){Q.__wn=2;return T.walk(key,Q,true).then(()=>answer(first))}return answer(first)});try{const q=document.querySelector('.lk-q');document.getElementById('tchH')?.remove();const h=T.hintHTML(key,Q,Q.cue);if(q&&h)q.insertAdjacentHTML('afterend',h)}catch(e){}return r};
      if(T.on()&&T.needLesson(key)){const again=st().seen[key]==='again';T.lesson(key,Q,again?'again':'').then(()=>{if(box.isConnected){go();say(Q.say)}})}else go()};Q.mount.__tch=1}}
    return Q}}};
 for(const L of Object.values(LK.LANDS))tagG(L.id,L.G);
@@ -339,7 +350,7 @@ LK.topbar=function(){const s=_top.apply(this,arguments);if(!T.on())return s;retu
    the walk-through card only on the third (a right tile starts the count again). */
 const TILES='.lp-tile,#lbT button,.pl-order .lk-opt';let TAP=null;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(TILES);if(!b||e.target.closest('.lk-say,.hearb'))return;const Q=window.__lkQ;
- const me=TAP={Q,wrong:false};setTimeout(()=>{if(TAP===me){TAP=null;if(!me.wrong&&Q)Q.__tileMiss=0}},0)},true);
+ if(Q)Q.__tileGame=1;/* its misses were handled tile by tile: no extra walk-through when the answer is finished */const me=TAP={Q,wrong:false};setTimeout(()=>{if(TAP===me){TAP=null;if(!me.wrong&&Q)Q.__tileMiss=0}},0)},true);
 const _wrong=H.wrong;
 H.wrong=function(){if(TAP&&TAP.Q&&TAP.Q===window.__lkQ){TAP.wrong=true;const Q=TAP.Q;Q.__tileMiss=(Q.__tileMiss||0)+1;if(Q.__tileMiss<3)return _wrong.apply(this,arguments);Q.__tileMiss=0}
  const r=_wrong.apply(this,arguments);try{const Q=window.__lkQ;const key=Q&&Q.__tk;
@@ -372,6 +383,7 @@ const css=document.createElement('style');css.textContent=`
 .tch-go{font:800 30px 'Baloo 2',Fredoka,sans-serif;min-height:80px;padding:12px 40px;border-radius:40px;border:4px solid #ffe48a;background:linear-gradient(#ff7ab8,#ff4f98);color:#fff;cursor:pointer;touch-action:manipulation}
 .tch-card.old .tch-go{background:#2d4a8a;border-color:#2d4a8a;font-family:Georgia,serif;font-size:26px}
 .tch-opts{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.tch-opt:has(svg),.tch-opt:has(img){display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .tch-opt{min-width:120px;min-height:100px;padding:8px 16px;border-radius:24px;border:4px solid #3d4299;background:#1f2366;color:#fff;font:700 36px Fredoka,sans-serif;cursor:pointer;touch-action:manipulation}
 .tch-card.old .tch-opt{background:#fff;color:#23233a;border-color:#c9b98f;font-family:Georgia,serif}
 .tch-opt.yes{border-color:#6ee7a8;box-shadow:0 0 30px rgba(110,231,168,.8)}.tch-opt.no{opacity:.35}
@@ -399,7 +411,7 @@ const item=()=>{try{return RSTG[R.s].items[R.i]}catch(e){return null}};
 window.__readKey=key;
 const _n=rNext;rNext=function(){_n.apply(this,arguments);if(!T.on())return;const k=key();if(!k||!T.U[k])return;R.__wn=0;const tok=R;
  const sub=document.getElementById('sub');document.getElementById('tchH')?.remove();const h=T.hintHTML(k,item(),T.U[k].cue);if(h&&sub)sub.insertAdjacentHTML('afterend',h);
- if(T.needLesson(k)){const again=(S.teach.seen||{})[k]==='again';setTimeout(async()=>{if(R!==tok)return;await T.lesson(k,item(),again?'again':'');if(R===tok&&R.line)say(R.line)},60)}};
+ if(T.needLesson(k)){const again=(S.teach.seen||{})[k]==='again';const n0=T.qTaps;setTimeout(async()=>{if(R!==tok||T.qTaps!==n0)return;await T.lesson(k,item(),again?'again':'');if(R===tok&&R.line)say(R.line)},60)}};
 const _w=rWrong;rWrong=function(){const r=_w.apply(this,arguments);try{const k=T.on()&&key();if(k&&T.U[k]&&T.U[k].walk){R.__wn=(R.__wn||0)+1;const full=R.__wn>=2,tok=R;
  /* word stones already sound the word out in place after a first miss, so the card comes on the second */
  if(R.kind==='word'&&!full)return r;setTimeout(async()=>{if(R!==tok)return;await T.walk(k,item(),full);if(R===tok&&R.line)say(R.line)},R.kind==='word'?2600:80)}}catch(e){}return r};
