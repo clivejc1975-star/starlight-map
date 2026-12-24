@@ -1,6 +1,6 @@
 /* Standalone iPad build only: offline app, grown-up gate, name, backup and restore. Loaded last. */
 (function(){
- var APPV='sm-81f92d2868';
+ var APPV='sm-91026f94b3';window.__APPV=APPV;/* 24 Dec 2026: the play log reads the app version from here (it loads before this file) */
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   navigator.serviceWorker.register('sw.js').catch(function(){})}
 /* 17 Dec 2026 (her play log): iOS kept the app alive in the background overnight. At 06:31 she came back to the lesson card

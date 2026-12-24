@@ -16,8 +16,13 @@
 (function(){
 'use strict';
 var EP='https://firestore.googleapis.com/v1/projects/starlight-log/databases/(default)/documents/inbox';
-var APPV=(document.querySelector('script[src="pwa.js"]')&&window.__APPV)||'';
-try{var m=/sm-[0-9a-f]{10}/.exec(document.documentElement.innerHTML);if(m)APPV=m[0]}catch(e){}
+/* 24 Dec 2026 (found by the nightly run): every entry since the log went live had an EMPTY app version: this file loads before
+   pwa.js, which holds the version, and the page itself never names it. So nobody could tell which build she was on. Now the
+   version is read when it is known (pwa.js sets window.__APPV; the offline cache name is the fallback) and a 'ver' event says it. */
+var APPV='';function appv(){try{if(!APPV){var w=window.__APPV;if(w&&/^sm-[0-9a-f]{10}$/.test(w))APPV=w}if(!APPV){var m=/sm-[0-9a-f]{10}/.exec(document.documentElement.innerHTML);if(m)APPV=m[0]}}catch(e){}return APPV}
+function verLater(){try{if(appv()){ev('ver',{app:appv()});return}
+ if(window.caches&&caches.keys)caches.keys().then(function(k){if(APPV)return;for(var i=0;i<k.length;i++)if(/^sm-[0-9a-f]{10}$/.test(k[i])){APPV=k[i];ev('ver',{app:appv(),via:'cache'});return}ev('ver',{app:'',via:'none'})}).catch(function(){})}catch(e){}}
+if(document.readyState==='complete')setTimeout(verLater,0);else window.addEventListener('load',function(){setTimeout(verLater,0)});
 var ON=function(){try{return localStorage.getItem('kid-playlog')!=='off'}catch(e){return true}};
 var T0=Date.now(),now=function(){return Date.now()};
 var LID=(function(){try{var k=localStorage.getItem('kid-logid');if(!k){k=Math.random().toString(36).slice(2,10)+now().toString(36);localStorage.setItem('kid-logid',k)}return k}catch(e){return 'x'}})();
@@ -65,7 +70,7 @@ function snap(reason,extra){try{if(!ON())return P0;var day=new Date().toDateStri
  /* live state the cloned HTML loses */
  var live=document.querySelectorAll('#app *'),cl=c.querySelectorAll('#app *');
  for(var i=0;i<live.length&&i<cl.length&&i<4000;i++){var L=live[i];if(L.tagName==='CANVAS'){cl[i].setAttribute('data-pl-canvas',L.width+'x'+L.height)}if(L.scrollTop||L.scrollLeft)cl[i].setAttribute('data-pl-scroll',L.scrollLeft+','+L.scrollTop)}
- var meta={reason:reason,at:now(),w:scrW(),h:scrH(),lw:innerWidth,lh:innerHeight,dpr:devicePixelRatio,sx:scrollX,sy:scrollY,ins:insets(),view:cv(),arg:ARGN,app:APPV,
+ var meta={reason:reason,at:now(),w:scrW(),h:scrH(),lw:innerWidth,lh:innerHeight,dpr:devicePixelRatio,sx:scrollX,sy:scrollY,ins:insets(),view:cv(),arg:ARGN,app:appv(),
   orient:(screen.orientation&&screen.orientation.type)||'',ua:navigator.userAgent,extra:extra||null};
  var html=scrub('<!DOCTYPE html>'+c.outerHTML);
  ev('snap',{reason:reason});
@@ -280,7 +285,7 @@ function reportUI(box){var pk={},m=heldSnap&&now()-heldSnap.at<15*60000?heldSnap
 /* ---------- sending ---------- */
 var sending=false,sendT=0,lastSent=+(localStorage.getItem('kid-playlog-sent')||0);
 function schedule(ms){clearTimeout(sendT);sendT=setTimeout(function(){send()},ms)}
-function doc(d){return {fields:{k:{stringValue:'sl1'},v:{stringValue:APPV.slice(0,40)},i:{stringValue:LID.slice(0,40)},d:{stringValue:d}}}}
+function doc(d){return {fields:{k:{stringValue:'sl1'},v:{stringValue:appv().slice(0,40)},i:{stringValue:LID.slice(0,40)},d:{stringValue:d}}}}
 async function post(body,keep){var r=await fetch(EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep&&JSON.stringify(body).length<60000,mode:'cors',credentials:'omit',cache:'no-store'});if(!r.ok)throw new Error('store '+r.status);return true}
 /* tests run the app on this computer: they never send to the real store unless they ask to (e2e) */
 var LOCAL=location.protocol==='file:'||/^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(location.hostname),REALEP=EP;
@@ -289,7 +294,7 @@ async function send(keep){if(sending||!ON()||!navigator.onLine)return;if(LOCAL&&
  /* events go up in batches; each snapshot is its own entry (an entry may hold at most 800 kB) */
  var evs=q.filter(function(x){return x.v.kind==='ev'}),sn=q.filter(function(x){return x.v.kind==='snap'});
  var batch=[],size=0,keys=[];
- async function flushB(){if(!batch.length)return;await post(doc(JSON.stringify({kind:'ev',lid:LID,app:APPV,sent:now(),b:batch})),keep);await del(keys);batch=[];keys=[];size=0}
+ async function flushB(){if(!batch.length)return;await post(doc(JSON.stringify({kind:'ev',lid:LID,app:appv(),sent:now(),b:batch})),keep);await del(keys);batch=[];keys=[];size=0}
  for(var i=0;i<evs.length;i++){var s=JSON.stringify(evs[i].v);if(s.length>700000){await del([evs[i].k]);continue}if(size+s.length>700000)await flushB();batch.push(evs[i].v);keys.push(evs[i].k);size+=s.length}
  await flushB();
  for(var j=0;j<sn.length;j++){var d=JSON.stringify(sn[j].v);if(d.length>790000){var v=sn[j].v;d=JSON.stringify({kind:'snap',sid:v.sid,meta:v.meta,z:'',html:'',toobig:v.html.length})}
@@ -317,7 +322,7 @@ try{if(typeof wParent==='function'){var wp1=wParent;wParent=function(){var out=w
 var ALIVE='kid-pl-alive';function alive(v){try{localStorage.setItem(ALIVE,v)}catch(e){}}
 document.addEventListener('visibilitychange',function(){alive(document.hidden?'0':'1')});addEventListener('pagehide',function(){alive('0')});
 function start(){var un=false;try{un=localStorage.getItem(ALIVE)==='1'}catch(e){}alive(document.hidden?'0':'1');if(un)ev('unclean',{});
- ev('start',{app:APPV,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,ua:cut(navigator.userAgent,200),standalone:!!navigator.standalone,online:navigator.onLine,
+ ev('start',{app:appv(),w:innerWidth,h:innerHeight,dpr:devicePixelRatio,ua:cut(navigator.userAgent,200),standalone:!!navigator.standalone,online:navigator.onLine,
  voice:(function(){try{return {narr:!!(window.NARR&&NARR.ready&&NARR.ready()),played:NARR.played}}catch(e){return null}})()});trim();schedule(8000);setTimeout(layout,1500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 window.__playlog={busy:busy,card:function(){return CARD},ev:ev,snap:snap,send:send,flush:flushEv,all:all,layout:layout,ep:function(u){EP=u}};
