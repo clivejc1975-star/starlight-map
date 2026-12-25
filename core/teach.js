@@ -78,7 +78,7 @@ T.play=(beats,opt={})=>new Promise(res=>{if(!beats||!beats.length)return res(fal
    const nudge=()=>{if(!here()||nudges>=2)return;nudges++;const t=o.querySelector(b.tap?'.tch-opts':'#tNext');if(t){t.classList.remove('tch-nudge');void t.offsetWidth;t.classList.add('tch-nudge')}
     tsay(b.tap?'Tap the answer you think it is.':'Tap the big button to carry on.')};
    Promise.resolve(spoken).then(()=>{const arm=()=>setTimeout(()=>{if(!here())return;nudge();if(nudges<2)arm()},12000);arm()},()=>{});
-   const card=o.querySelector('.tch-card');card&&card.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const n=Date.now();taps=taps.filter(x=>n-x<4000);taps.push(n);if(taps.length>=3){taps=[];nudge()}});
+   const card=o.querySelector('.tch-card');card&&card.addEventListener('pointerdown',e=>{if(e.target.closest('button')||window.COUNT&&COUNT.at(e))return;/* counting the picture is not mashing */const n=Date.now();taps=taps.filter(x=>n-x<4000);taps.push(n);if(taps.length>=3){taps=[];nudge()}});
    if(!document.getElementById('tchNudgeCss')){const st=document.createElement('style');st.id='tchNudgeCss';st.textContent='@keyframes tchNudge{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}.tch-nudge{animation:tchNudge .7s ease-in-out 3}';document.head.appendChild(st)}}
   /* staged reveal: children marked .ts appear one by one, so a method unfolds step by step */
   const ts=[...o.querySelectorAll('.ts')];

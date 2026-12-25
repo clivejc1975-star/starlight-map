@@ -135,7 +135,7 @@ function midPlaced(){try{var d=document,n=0;
 /* any other game: a tap on an answer control that the game neither marks right nor wrong is a step of a part-done answer */
 var CHOICE='.bub,.lk-opt,.lp-tile,[data-v],[data-i],[data-p],[data-j],.tile,.key,.lk-opts button,#choices button,#lkO button,#pzO button';
 var AREA='#choices,#scene,#lkO,#pzO,.lk-panel,.lk-opts';
-var NOTCHOICE='.slot,.lp-slot,.stone,.lk-pill,#lpNext,.hearb,.lk-say,.ear2,[data-say],.hear,.say,.lk-hear,#hear,#tch,#tchBtn,.tch-b,.tch-card-b';
+var NOTCHOICE='.cnt,.slot,.lp-slot,.stone,.lk-pill,#lpNext,.hearb,.lk-say,.ear2,[data-say],.hear,.say,.lk-hear,#hear,#tch,#tchBtn,.tch-b,.tch-card-b';
 function accTap(el,t){try{if(!el||!el.closest)return;if(el.closest(NOTCHOICE)||isReplay(el)){CTRLT=t;return}var c=el.closest(CHOICE);if(!c||!c.closest(AREA)){if(hit(el))CTRLT=t;return}var qn=QN;
  setTimeout(function(){try{if(JUDGET<t&&QN===qn&&!window.__tch){ACC++;BOOPRUN=0}}catch(x){}},450)}catch(e){}}
 function busy(){syncQ();return {placed:midPlaced(),acc:ACC}}
@@ -212,7 +212,7 @@ try{if(window.PHA&&PHA.play){var ph1=PHA.play;PHA.play=function(id){return Promi
 /* ---------- taps ---------- */
 var TAPS=[];
 /* 22 Dec 2026: a tile's own 🔊 hear button is its own control (it was logged as a tap on the tile, so every tile tap looked like a replay) */
-var TSEL='.hearb,.lk-say,button,a,.bub,[data-v],[onclick],label,input,select,textarea,canvas,.btn,.card,.tile';
+var TSEL='.cnt,#scene.cntbox,.hearb,.lk-say,button,a,.bub,[data-v],[onclick],label,input,select,textarea,canvas,.btn,.card,.tile';
 function hit(el){try{var b=el&&el.closest&&el.closest(TSEL);return b&&b!==document.body&&b!==document.documentElement?b:null}catch(e){return null}}
 function desc(el){try{var b=hit(el)||el;var t=(b.innerText||b.getAttribute('aria-label')||b.getAttribute('title')||'').trim().replace(/\s+/g,' ');
  return cut((b.tagName||'').toLowerCase()+(b.id?'#'+b.id:'')+(b.className&&typeof b.className==='string'?'.'+b.className.trim().split(/\s+/).slice(0,2).join('.'):'')+(b.dataset&&b.dataset.v!=null?'[v='+b.dataset.v+']':'')+(t?' "'+t.slice(0,30)+'"':''),90)}catch(e){return ''}}
@@ -233,7 +233,8 @@ addEventListener('pointerup',function(e){try{if(!ON()||!DOWN)return;var d0=DOWN;
  if(isReplay(d0.el))ev('replay',{el:d});
  TAPS.push({t:now(),x:x,y:y});TAPS=TAPS.filter(function(p){return now()-p.t<2000});
  var near=TAPS.filter(function(p){return Math.abs(p.x-x)<70&&Math.abs(p.y-y)<70});
- if(near.length>=5){ev('rage',{x:x,y:y,el:d,n:near.length});snap('rage',{el:d});TAPS=[]}}catch(x){}},true);
+ /* 25 Dec 2026: counting the bunnies one after another is what they are for, not a burst of frustrated taps */
+ if(near.length>=5&&!(d0.el.closest&&d0.el.closest('.cnt,#scene.cntbox'))){ev('rage',{x:x,y:y,el:d,n:near.length});snap('rage',{el:d});TAPS=[]}}catch(x){}},true);
 addEventListener('pointercancel',function(){DOWN=null},true);
 /* ---------- idle: a question left untouched ---------- */
 var idleT=0;

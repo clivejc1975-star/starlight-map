@@ -145,7 +145,7 @@ const fix=(key,spec)=>T.fix(key,spec);
     return spot(`A rectangle with an area of ${Ar} cm² is ${a} cm by ${c} cm. What is its perimeter?`,[`The sides are ${a}, ${c}, ${a} and ${c} cm.`,`${a} + ${c} = ${s2}.`,`2 × ${s2} = ${p2}, so the perimeter is ${p2} cm.`],bad,`Step ${bad+1} should say ${bad===1?`${a} + ${c} = ${s}`:`2 × ${s} = ${p}`}. The perimeter is ${p} cm.`)}]});}
 
 /* =============================== CHARTS (f-st) =============================== */
-const TALLY=n=>`<span style="font:700 34px monospace;letter-spacing:2px;color:#fff">${'<span class="t5">||||</span>'.repeat(Math.floor(n/5))}${'|'.repeat(n%5)}</span>`;
+const TALLY=n=>`<span style="font:700 34px monospace;letter-spacing:2px;color:#fff">${'<span class="t5">||||</span>'.repeat(Math.floor(n/5))}${'<span class="t1">|</span>'.repeat(n%5)}</span>`;
 
 /* ---------- Tally charts (Year 2) ---------- */
 {const key=K('f-st','Tally charts');

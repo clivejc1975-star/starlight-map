@@ -9,10 +9,11 @@ const PL={uni:'unicorns',bun:'bunnies',cat:'kittens',duck:'ducklings',cake:'cupc
 const SG={uni:'unicorn',bun:'bunny',cat:'kitten',duck:'duckling',cake:'cupcake',berry:'strawberry',gem:'gem',star:'star'};
 const ix=k=>ORDER.indexOf(k), cre=k=>CRE[ix(k)%4], tre=k=>TRE[ix(k)%4];
 const pick=a=>a[rnd(0,a.length-1)];
+/* all: her bunny taps count every bunny (that step's lesson teaches counting all). Every later step counts on: see core/count.js. */
 /* Adding and taking away: small steps, each tagged with its school year (0 Reception, 1 Year 1, ...).
    Sources: England National Curriculum 2014 and DfE ready-to-progress criteria (1AS, 2AS, 3AS). */
 const ADD=[
- {name:'Add within 5',y:0,gen:()=>{const s=rnd(2,5),a=rnd(1,s-1);return{a,b:s-a}}},
+ {name:'Add within 5',y:0,all:true,gen:()=>{const s=rnd(2,5),a=rnd(1,s-1);return{a,b:s-a}}},
  {name:'Add within 10',y:0,gen:()=>{const s=rnd(4,10),a=rnd(1,s-1);return{a,b:s-a}}},
  {name:'Number bonds to 10',y:0,miss:10,gen:()=>{const a=rnd(1,9);return{a,b:10-a}}},
  {name:'Doubles',y:1,gen:()=>{const a=rnd(1,10);return{a,b:a}}},

@@ -44,7 +44,8 @@ root.PACE=PACE;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const voiceOn=()=>{try{return !!(S&&S.voice)}catch(e){return false}};
 /* after the question finishes: pause, the key again, then the cards (the literacy read-out) */
-const wrap=()=>{if(!root.LIT||!LIT.readOpts||LIT.readOpts.__pace)return;const orig=LIT.readOpts;let G=0;
+let G=0;
+const wrap=()=>{if(!root.LIT||!LIT.readOpts||LIT.readOpts.__pace)return;const orig=LIT.readOpts;
  const f=function(){const me=++G,q=LIT.qline,args=arguments;const p=(async()=>{
   for(let k=0;k<20;k++){const n=LIT.n;try{await LIT.cur}catch(e){}await sleep(voiceOn()?250:0);if(LIT.n===n)break}
   if(me!==G||LIT.qline!==q)return;const key=PACE.key(q);if(!key)return;
@@ -53,6 +54,8 @@ const wrap=()=>{if(!root.LIT||!LIT.readOpts||LIT.readOpts.__pace)return;const or
   for(const [i,part] of PACE.parts(key).entries()){if(me!==G||LIT.qline!==q)return;if(i)await sleep(PACE.PART);LIT.self=true;let sp;try{sp=say(part)}finally{LIT.self=false}try{await sp}catch(e){}}})();
   const all=p.then(()=>me===G?orig.apply(LIT,args):undefined);LIT.reading=all;return all};
  f.__pace=1;LIT.readOpts=f};
+/* she has started counting the picture (core/count.js): do not say the key again between her numbers. Replay still does. */
+PACE.hush=()=>{G++};
 PACE.log=[];wrap();PACE.wrap=wrap;
 /* big replay buttons: no stylesheet size (15 Dec: drawing them 68-92 px took room, and a screen already at fit.js's 0.6 floor,
    Fair "How many more?" at 1133x680, went 2 px off). PACE.grow() below sizes each one to BTN on screen, taking no room. */
