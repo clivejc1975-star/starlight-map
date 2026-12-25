@@ -71,13 +71,13 @@ const progWalk=rel=>it=>{const P=progInfo(it,rel);const g0=grid(P.n,P.cells,P.st
    :t.bump>=0?`Instruction ${t.bump+1} is the bug: it bumps. Keep the instructions before it, and fix it from there.`:t.ok?'This one works!':`Every instruction helped, but the program stops too soon: the robot needs ${left} more ${rel?'instruction':'arrow'}${left===1?'':'s'} to reach the flower. Add ${left===1?'it':'them'}!`;
   const bugSay=off>=0&&(t.bump<0||off<t.bump)?bug.replace(SYM[her[off]],SAYW[her[off]]):bug;
   out.push(b(bug,wrap(gh,steps(t.lines.map(esc))),{say:bugSay}))}
- else out.push(b('Put your finger on the robot. Each instruction moves it, or turns it, one step at a time.',g0));
+ else out.push(b('Put your finger on the robot. Each step moves it or turns it.',g0));
  const dr=P.goal[0]-P.start[0],dc=P.goal[1]-P.start[1];
  if(!rel){const parts=[];if(dr)parts.push(`${Math.abs(dr)} ${dr>0?'down':'up'}`);if(dc)parts.push(`${Math.abs(dc)} ${dc>0?'right':'left'}`);
   out.push(b(`Plan it: count the squares to the flower. It is ${parts.join(' and ')}. That is one arrow for each square: ${P.sol.length} arrows.`,g0))}
- else out.push(b(`Plan it: the robot faces ${FACE[P.h0]}. Turn it on the spot until it faces the way you need, then go forward one square at a time.${P.rocks.size?' Go round the rock.':''}`,g0));
+ else out.push(b(`The robot looks ${FACE[P.h0]}. Turn it the way you need. Then go forward.${P.rocks.size?' Go round the rock.':''}`,g0));
  const ts=trace(P,P.sol,rel);
- out.push(rv(`A program that works: ${P.sol.map(s=>SYM[s]).join(' ')}. Check it: the robot lands on the flower. Now press the arrows and Go!`,wrap(grid(P.n,P.cells,ts.end,ts.path.slice(1),rel?ts.h:undefined),steps(ts.lines.map(esc))),{say:'Here is a program that works. Follow it with your finger: the robot lands on the flower. Now press the arrows and Go!'}));
+ out.push(rv(`A program that works: ${P.sol.map(s=>SYM[s]).join(' ')}. Check it: the robot lands on the flower. Now press the arrows and Go!`,wrap(grid(P.n,P.cells,ts.end,ts.path.slice(1),rel?ts.h:undefined),steps(ts.lines.map(esc))),{say:'Here is a program that works. Follow it with your finger. Now press the arrows and Go!'}));
  return out};
 const progLesson=rel=>ex=>{const out=rel?[b('This robot can only go FORWARD, the way its yellow nose points. To change direction it turns on the spot: ↺ turn left or ↻ turn right.',V.chips(['⬆️ forward','↺ turn left','↻ turn right'])),
   {text:'The robot faces up. The flower is on its right. What should it do first?',say:'The robot faces up. The flower is on its right. What should it do first?',html:grid(2,{'0,1':'🌸'},[0,0],null,0),tap:{opts:['⬆️ forward','↻ turn right','↺ turn left'],ans:1,no:'Not that one. Which way must its nose point?'}}]
@@ -110,7 +110,7 @@ const dbgWalk=it=>{const m=/^dbg(\d),(\d)(\d),(\d)([UDLR]+)$/.exec(it.key||'');c
   rv(`Step ${bi+1}, ${SAYW[bug[bi]]}: that is the bug! ${SYM[bug[bi]]} goes ${SAYW[bug[bi]]}, but the next dotted square is ${SAYW[good[bi]]||'another way'}. Fix it to ${SYM[good[bi]]||''}.`,steps([...checks,`Step ${bi+1} ${SYM[bug[bi]]} ✗ should be ${SYM[good[bi]]||'?'} ${SAYW[good[bi]]||''}`]))]};
 
 /* ---- steps in order ---- */
-const orderWalk=it=>{const m=/^First (.*), next (.*), last (.*)\. Steps/.exec(it.why||'');const w=(/comes (first|next|last)\?/.exec(it.say)||[])[1]||'first';const t=it.say.split('.')[0];
+const orderWalk=it=>{const m=/^First (.*?)\. Next (.*?)\. Last (.*?)\./.exec(it.why||'');const w=(/comes (first|next|last)\?/.exec(it.say)||[])[1]||'first';const t=it.say.split('.')[0];
  const ord=m?[m[1],m[2],m[3]]:[];const ch=T.choices(it);
  return[b(`${t}: picture yourself doing it. What has to happen before anything else can?`,V.chips(ch.map(esc))),
   b(`Try each step as the ${w} one. Does it make sense there, or would something be missing?`),
@@ -154,11 +154,11 @@ fact(m('tool'),['Every tool has a job. Ask yourself: what job do I need to do? C
 fact(m('join'),['A join holds things together. Choose the join for what it must do.',b('Must it move round? A split pin. Must it come undone? A paper clip. Fabric? Sew it. Boxes, quickly? Tape. A flap like a door? A tape hinge.'),b('A hot glue gun is for grown-ups only.')],
  [T.mc('You want a puppet\'s arm to swing. Which join?','a split pin',['glue','staples'],'A split pin holds the parts but still lets them turn.'),T.mc('What should you think about first when choosing a join?','What the join must do',['Which join is shiniest','Which join is newest'],'Moving, undoing, strong or quick: the job decides the join.')],{cue:'Must it move, come undone, or be strong?'});
 fact(m('pickmat'),['Choose a material by what it must do. Ask: must it be soft, stiff, waterproof, see-through, light or shiny?',b('Waterproof: plastic. Stiff: thick card or lolly sticks. Soft and warm: fabric or wool. See-through: clear plastic. Shiny: foil.')],
- [T.mc('Why would you NOT make a teddy\'s raincoat from paper?','Paper is not waterproof',['Paper is too shiny','Paper is too heavy'],'A raincoat must keep water out, so it needs a waterproof material.')],{cue:'What must the material be? Soft, stiff, waterproof?'});
+ [T.mc('Why would you NOT make a teddy\'s raincoat from paper?','Paper is not waterproof',['Paper is too shiny','Paper is too heavy'],'A raincoat must keep water out. So it must be waterproof.')],{cue:'What must the material be? Soft, stiff, waterproof?'});
 fact(m('food'),['All our food comes from plants or animals.',b('From animals: milk and cheese from cows, eggs from hens, honey from bees.',V.chips(['🐄 milk','🐔 eggs','🐝 honey'])),b('From plants: bread from wheat, chips from potatoes, and all fruit and vegetables.',V.chips(['🌾 bread','🥔 chips','🍎 fruit']))],
  [T.mc('Cheese is made from milk. So where does cheese come from in the end?','an animal, like a cow',['a plant','a factory only'],'Cheese is made from milk, and milk comes from cows (or goats and sheep).')],{cue:'Did it come from a plant or an animal?'});
 fact(m('healthy'),['Before you cook, always wash your hands. Clean hands keep germs out of food.',b('A healthy plate: lots of fruit and vegetables, some starchy food like bread or pasta, some protein like beans, fish or eggs, and water to drink.'),b('Sweets and fizzy drinks are treats, for sometimes. Try for at least five portions of fruit and vegetables a day.')],
- [T.mc('Why do we eat lots of different foods?','Different foods give our bodies different things they need',['So every meal looks the same','Because one food has everything'],'A varied diet gives energy, helps us grow, and keeps us well.')],{cue:'Is it clean, safe and good for your body?'});
+ [T.mc('You eat just chips. Is that good for you?','Different foods give our bodies different things they need',['So every meal looks the same','Because one food has everything'],'A varied diet gives energy, helps us grow, and keeps us well.')],{cue:'Is it clean, safe and good for your body?'});
 /* structures: three picture questions draw towers and bridges; their speaker labels are fixed (see report), so the walk names the right one from the question key */
 const SLAB={'st-tower':['the wide, low tower','A wide base and a low shape make a structure stable. Tall thin and top-heavy towers topple.'],'st-tri':['the triangle shape','A triangle with a wide base is very hard to push over.'],'st-br':['the bridge with triangles under it','Triangles under a bridge make it strongest. Folding helps too. A flat sheet bends.']};
 const SINTRO=['A structure must stand up and carry weight. Three tricks make it strong: a WIDE base, TRIANGLES, and FOLDING or ROLLING.',b('Wide base: it does not tip over. Triangles: they do not squash out of shape. Folds and tubes: card gets much stiffer.',V.chips(['🔺 triangles','▭ wide base','📜 tube'])),b('Heavy things go at the bottom, not the top.')];

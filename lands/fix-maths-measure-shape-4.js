@@ -100,7 +100,7 @@ const fix=(key,spec)=>T.fix(key,spec);
   return[b('Cut the slanted end off and slide it to the other side: it makes a rectangle with the same base and height.'),
    b(`So the area is base × height: ${B} × ${H}. Use the straight-up height, and do not halve: halving is only for triangles.`),
    rv(`${B} × ${H} = ${a}. The area is ${A(it)}.`)]};
- fix(key,{lesson:L(key,[b('The height of a parallelogram or a triangle is the straight-up distance from the base, at a right angle to it. It is not the slanted side.',PIC),
+ fix(key,{lesson:L(key,[b('The height is the straight-up distance from the base. It makes a right angle with the base. It is not the slanted side.',PIC),
    b('A parallelogram can be cut and slid into a rectangle with the same base and height. So its area is base × height.'),
    b('Two copies of a triangle fit together to make a parallelogram with the same base and height. So the triangle is half: base × height ÷ 2.'),
    b('Example: base 6 cm and height 5 cm. Parallelogram: 6 × 5 = 30 cm². Triangle: half of 30 = 15 cm².',chips(['parallelogram: 6 × 5 = 30 cm²','triangle: 30 ÷ 2 = 15 cm²']))],walk,{avoid:e=>{const [B,H]=N(ln(e));return B*H===30}}),walk,
@@ -120,8 +120,8 @@ const fix=(key,spec)=>T.fix(key,spec);
    b('Volume of a cuboid = length × width × height. Find the bottom layer first (length × width), then times by the height: the number of layers.'),
    b('Example: 5 cm long, 3 cm wide, 2 cm high. Bottom layer: 5 × 3 = 15 cubes. 2 layers: 15 × 2 = 30 cm³.',chips(['5 × 3 = 15','15 × 2 = 30 cm³']))],walk,{avoid:e=>/^30 /.test(A(e))}),walk,
   cue:'Bottom layer first: length × width. Then times by the height.',
-  why:[...mc([['Why is volume measured in cm³?','It counts cubes that are 1 cm long, 1 cm wide and 1 cm high',['It counts the squares on one face','It measures the distance round the edge'],'Each 1 cm cube is one cubic centimetre, so the number of cubes is the volume in cm³.'],
-   ['Why do we times the bottom layer by the height?','The height tells us how many equal layers there are',['The height is always the biggest number','To find the area of the top'],'Each layer has the same number of cubes as the bottom one, and the height says how many layers there are.']]),
+  why:[...mc([['Why is volume measured in cm³?','It counts cubes that are 1 cm each way',['It counts the squares on one face','It measures the distance round the edge'],'Each 1 cm cube is one cubic centimetre. So the number of cubes is the volume.'],
+   ['Why do we times the bottom layer by the height?','The height tells us how many equal layers there are',['The height is always the biggest number','To find the area of the top'],'Each layer has the same number of cubes. The height says how many layers there are.']]),
    ()=>{const l=rnd(2,12),w=rnd(2,9),h=rnd(2,9),lay=l*w;const bad=pickA([0,2]);const lay2=bad===0?off(lay):lay,v2=bad===2?off(lay2*h,h):lay2*h;
     return spot(`A cuboid is ${l} cm long, ${w} cm wide and ${h} cm high. What is its volume?`,[`Bottom layer: ${l} × ${w} = ${lay2}.`,`There are ${h} layers.`,`${lay2} × ${h} = ${v2}, so the volume is ${v2} cm³.`],bad,`Step ${bad+1} should say ${bad===0?`${l} × ${w} = ${lay}`:`${lay} × ${h} = ${lay*h}`}. The volume is ${lay*h} cm³.`)}]});}
 
@@ -138,7 +138,7 @@ const fix=(key,spec)=>T.fix(key,spec);
    b('Rectangles with the same area can have different perimeters. Area 12 cm²: 3 cm by 4 cm has perimeter 3 + 4 + 3 + 4 = 14 cm. 2 cm by 6 cm has perimeter 2 + 6 + 2 + 6 = 16 cm.',chips(['3 by 4: 14 cm','2 by 6: 16 cm','both 12 cm²'])),
    b('The long, thin rectangle has the longer perimeter. The closer a rectangle is to a square, the shorter its perimeter.')],walk,{avoid:e=>N(ln(e))[0]===12}),walk,
   cue:it=>cmp(it)?'Work out each perimeter: add all four sides. Then compare.':'Perimeter: add all four sides, two lengths and two widths. Do not multiply.',
-  why:[...mc([['Can two rectangles with the same area have different perimeters?','Yes: 1 cm by 12 cm and 3 cm by 4 cm both have area 12 cm², but perimeters 26 cm and 14 cm',['No: the same area always means the same perimeter','Only if one of them is a square'],'Area counts the squares inside; perimeter goes round the edge. A long, thin shape has more edge.'],
+  why:[...mc([['Can two rectangles with the same area have different perimeters?','Yes, like 1 by 12 and 3 by 4',['No: the same area always means the same perimeter','Only if one of them is a square'],'1 by 12 has area 12 and perimeter 26. 3 by 4 has area 12 and perimeter 14. A long, thin shape has more edge.'],
    ['Which rectangle with an area of 16 cm² has the shortest perimeter?','4 cm by 4 cm, the square',['1 cm by 16 cm','2 cm by 8 cm'],'Perimeters: 4 by 4 is 16 cm, 2 by 8 is 20 cm, 1 by 16 is 34 cm. The square is shortest.'],
    ['Why do we add, not multiply, to find a perimeter?','Perimeter is the distance round the edge, so we add the sides',['Multiplying only works for squares','Adding gives the area'],'Walking round a shape, you go along each side once. Multiplying length × width gives the area instead.']]),
    ()=>{const Ar=pickA([12,16,18,20,24,36]);const P=[];for(let i=1;i*i<=Ar;i++)if(Ar%i===0)P.push([i,Ar/i]);const [a,c]=pickA(P);const s=a+c,p=2*s;const bad=pickA([1,2]);const s2=bad===1?off(s):s,p2=bad===2?off(2*s2,2):2*s2;
@@ -151,76 +151,76 @@ const TALLY=n=>`<span style="font:700 34px monospace;letter-spacing:2px;color:#f
 {const key=K('f-st','Tally charts');
  const walk=it=>{const n=+A(it),g=Math.floor(n/5),r=n%5,an=anim(it);
   return[b(`Find the row for the ${an}.`,sc(it)),
-   b(g===1&&!r?'This row is one gate. Count every line in it, and do not forget the line across.':g?'A gate is 4 lines standing up and 1 across. Count the gates in fives first, then count on the single lines one at a time.':'There are no gates in this row. Touch each single line once and count.'),
-   rv(`${g?`${steps(5,g)}${r?`, then ${Array.from({length:r},(_,i)=>g*5+i+1).join(', ')}`:''}`:upto(n)}. There are ${n} ${an}.`)]};
- fix(key,{lesson:L(key,[b('In a tally, each line is 1. The fifth line goes across the other four to make a gate of 5.',dark(TALLY(5))),
-   b('Count the gates in fives, then count on the single lines. Two gates and 3 lines: 5, 10, then 11, 12, 13. That is 13.',dark(TALLY(13)))],walk,{avoid:e=>e.ans==='13'}),walk,
+   b(g===1&&!r?'This is one gate. Count every line. Count the one that goes across too.':g?'A gate is 5 lines. Count the gates in fives. Then count on the single lines.':'There are no gates in this row. Touch each single line once and count.'),
+   rv(`${g?`${steps(5,g)}${r?`, then ${Array.from({length:r},(_,i)=>g*5+i+1).join(', ')}`:''}`:upto(n)}. So there are ${n} ${an}.`)]};
+ fix(key,{lesson:L(key,[b('Each line is 1. The fifth line goes across. That makes a gate of 5.',dark(TALLY(5))),
+   b('Two gates and 3 lines. Count: 5, 10. Then 11, 12, 13. That is 13.',dark(TALLY(13)))],walk,{avoid:e=>e.ans==='13'}),walk,
   cue:it=>`Find the ${anim(it)} row. Count the gates in fives, then count on the single lines.`,
-  why:mc([['In a tally, why is the fifth line drawn across the other four?','It makes a gate of 5, so we can count in fives',['It means stop counting','It is a mistake'],'Gates of five are quick to count: 5, 10, 15, then the single lines.'],
-   ['How many does one gate show?','5: four lines and one across',['4: count the lines standing up','1: it is one gate'],'The line across counts too: 4 + 1 = 5.'],
-   ['Why do we count the gates first?','Each gate is 5, so we can count in fives and then count on',['The gates are at the end of the row','The single lines do not count'],'Counting in fives is quicker than counting every line one by one.']])});}
+  why:mc([['Two gates of 5. How many is that?','10',['2','5'],'Count the gates in fives: 5, 10.'],
+   ['How many does one gate show?','5',['4','1'],'4 lines and 1 across makes 5.'],
+   ['There is one gate and 2 more lines. How many?','7',['3','2'],'The gate is 5. Count on 2: 6, 7.']])});}
 
 /* ---------- Pictograms (Year 2) ---------- */
 {const key=K('f-st','Pictograms');
  const walk=it=>{const n=+A(it),an=anim(it);return[b(`Find the row for the ${an}.`,sc(it)),
-   b('Touch each picture in that row once and say one number for each. Do not skip one or count one twice.'),
+   b('Touch each picture in that row. Count them.'),
    rv(`${upto(n)}. There ${isAre(n)} ${nn(n,an)}.`)]};
  fix(key,{lesson:L(key,[b('A pictogram shows things as pictures. Here each picture is 1 thing.'),
    b('Find the row, then touch each picture once as you count. 1, 2, 3, 4, 5: there are 5 bunnies.',V.emo('🐰',5,{stage:1}))],walk,{avoid:e=>e.ans==='5'}),walk,
   cue:it=>`Find the ${anim(it)} row. Touch each picture once as you count.`,
-  why:mc([['Why do we touch each picture once as we count?','So we do not miss one or count one twice',['To make the pictures bigger','So the pictures do not move'],'Touching each picture once keeps the count right.'],
-   ['How can you tell which row has the most?','It is the row with the most pictures',['It is always the top row','It is the row with the biggest animal'],'Each picture is 1, so more pictures means more.'],
-   ['Each picture is 1. A row has 4 pictures. How many does it show?','4',['1','5'],'One picture for each thing: 4 pictures show 4.']])});}
+  why:mc([['A row has 6 pictures. Each one is 1. How many?','6',['1','5'],'Touch each picture once and count.'],
+   ['Cats have 3 pictures. Dogs have 5. Which has the most?','Dogs',['Cats','They are the same'],'Each picture is 1. 5 is more than 3.'],
+   ['Each picture is 1. A row has 4 pictures. How many does it show?','4',['1','5'],'Count the pictures: 1, 2, 3, 4.']])});}
 
 /* ---------- Pictograms where one picture is 2, 5 or 10 (Year 2) ---------- */
 {const key=K('f-st','Pictograms where one picture is 2, 5 or 10');
  const kOf=it=>N(ln(it))[0];
  const walk=it=>{const k=kOf(it),n=+A(it),p=Math.round(n/k),an=anim(it);return[b(`Read the key first: one picture means ${k}.`,sc(it)),
-   b(`Find the ${an} row and count its pictures. Then count in ${k}s, saying one number for each picture. Do not just count the pictures: each one is worth ${k}.`),
+   b(`Find the ${an} row. Each picture is ${k}. So count the pictures in ${k}s.`),
    rv(`${p} picture${p===1?'':'s'}: ${steps(k,p)}. There are ${n} ${an}.`)]};
  fix(key,{lesson:L(key,[b('Always read the key first. It tells you what one picture is worth.'),
-   b('If one picture is worth 5, count in 5s, one number for each picture. 3 pictures: 5, 10, 15. So 3 pictures are worth 15.',chips(['1 picture = 5','3 pictures: 5, 10, 15']))],walk,{avoid:e=>e.ans==='15'}),walk,
+   b('Each picture is 5. So count in 5s. 3 pictures: 5, 10, 15. That is 15.',chips(['1 picture = 5','3 pictures: 5, 10, 15']))],walk,{avoid:e=>e.ans==='15'}),walk,
   cue:it=>`Read the key: one picture is ${kOf(it)}. Count in ${kOf(it)}s, one number for each picture.`,
-  why:mc([['Why must you read the key on a pictogram?','One picture might stand for more than one',['The key shows the colours','It tells you the title'],'If one picture is 5, three pictures are 15, not 3.'],
-   ['One picture means 2. Why do we count in 2s?','Each picture is worth 2',['Because there are 2 rows','Because 2 is the smallest number'],'Every picture stands for 2 things, so each picture adds 2 more.'],
-   ['One picture means 10. A row has 4 pictures. How many does it show?','40: 10, 20, 30, 40',['4: one for each picture','14: 10 and 4 more'],'Count in tens, one ten for each picture: 10, 20, 30, 40.']])});}
+  why:mc([['Each picture is 5. There are 2 pictures. How many is that?','10',['2','5'],'Count in 5s: 5, 10.'],
+   ['Each picture is 2. There are 3 pictures. How many is that?','6',['3','2'],'Count in 2s: 2, 4, 6.'],
+   ['Each picture is 10. There are 4 pictures. How many is that?','40',['4','14'],'Count in tens: 10, 20, 30, 40.']])});}
 
 /* ---------- Block diagrams (Year 2) ---------- */
 {const key=K('f-st','Block diagrams');
  const walk=it=>{const n=+A(it),an=anim(it);return[b(`Find the column for the ${an}.`,sc(it)),
-   b('Go to the top block of that column and look straight across to the numbers on the side. Or count the blocks from the bottom, one number for each block.'),
+   b('Look at the top block. Look across to the numbers. Or count the blocks.'),
    rv(`The top block lines up with ${n}. There ${isAre(n)} ${nn(n,an)}.`)]};
- fix(key,{lesson:L(key,[b('In a block diagram, each block is 1. The blocks stand in columns, one column for each kind of animal.'),
-   b('To read a column, count the blocks from the bottom. Or go to the top block and look straight across to the numbers. Here the top block lines up with 4, so there are 4.',`<div style="display:flex;flex-direction:column-reverse;gap:4px;align-items:center">${'<span style="width:44px;height:30px;background:#7cd6ff;border:2px solid #fff;border-radius:4px;display:block"></span>'.repeat(4)}</div>`)],walk,{avoid:e=>e.ans==='4'}),walk,
+ fix(key,{lesson:L(key,[b('Each block is 1. The blocks go up in a tower. Each animal has its own tower.'),
+   b('Count the blocks from the bottom. Or look across from the top block. Here it is 4.',`<div style="display:flex;flex-direction:column-reverse;gap:4px;align-items:center">${'<span style="width:44px;height:30px;background:#7cd6ff;border:2px solid #fff;border-radius:4px;display:block"></span>'.repeat(4)}</div>`)],walk,{avoid:e=>e.ans==='4'}),walk,
   cue:it=>`Find the ${anim(it)} column. Go to the top block, then look across to the numbers.`,
-  why:mc([['Why can you read across from the top block?','Each block is 1, so the top block lines up with how many there are',['The top block is always the biggest','The numbers are the names of the animals'],'The blocks start at 0 and go up one at a time, so the top one lines up with the total.'],
-   ['One column has 6 blocks and another has 4. Which shows more?','The one with 6 blocks: it is taller',['The one with 4 blocks','They show the same'],'Each block is 1, so the taller column shows more.'],
-   ['In a block diagram, what does one block stand for?','1 thing',['10 things','The name of the column'],'Each block is one thing, so counting the blocks gives the number.']])});}
+  why:mc([['A tower has 5 blocks. Each block is 1. How many?','5',['1','10'],'Count the blocks: 1, 2, 3, 4, 5.'],
+   ['One tower has 6 blocks. One has 4. Which shows more?','The tower of 6',['The tower of 4','They are the same'],'6 is more than 4. The taller tower shows more.'],
+   ['What does one block mean?','1 thing',['10 things','100 things'],'Each block is 1. So count the blocks.']])});}
 
 /* ---------- How many more? (Year 2) ---------- */
 {const key=K('f-st','How many more?');
  const walk=it=>{const [a,c]=N(it.help);const an=(bg(it).match(/more (\w+)/)||[])[1]||'',bn=(ln(it).match(/than (\w+)/)||[])[1]||'';const d=a-c;
   return[b(`Read both columns: how many ${an}, and how many ${bn}?`,sc(it)),
-   b('How many more means the difference. Count up from the smaller number to the bigger one, one jump at a time, and count the jumps. Or take the smaller number away from the bigger one.'),
-   rv(`${cap(nn(a,an))} and ${nn(c,bn)}. Count up from ${c}: ${Array.from({length:d},(_,i)=>c+i+1).join(', ')}. That is ${d} jump${d===1?'':'s'}, so ${a} − ${c} = ${d}. There ${isAre(d)} ${d} more ${d===1?(SING[an]||an):an}.`)]};
+   b('Start at the smaller number. Count up to the bigger one. Count the jumps.'),
+   rv(`Count up from ${c}: ${Array.from({length:d},(_,i)=>c+i+1).join(', ')}. That is ${d} jump${d===1?'':'s'}. There ${isAre(d)} ${d} more ${d===1?(SING[an]||an):an}.`)]};
  fix(key,{lesson:L(key,[b('"How many more" means find the difference between two numbers.'),
-   b('8 bunnies and 5 kittens. Count up from 5 to 8: 6, 7, 8. That is 3 jumps, so there are 3 more bunnies. 8 − 5 = 3.',V.nl(4,9,[[5,6],[6,7],[7,8]],{marks:[5]}))],walk,{avoid:e=>e.ans==='3'}),walk,
+   b('8 bunnies and 5 kittens. Count up from 5: 6, 7, 8. There are 3 more bunnies.',V.nl(4,9,[[5,6],[6,7],[7,8]],{marks:[5]}))],walk,{avoid:e=>e.ans==='3'}),walk,
   cue:'Read both columns. Then count up from the smaller number to the bigger one.',
-  why:mc([['Why do we count up from the smaller number to find how many more?','The jumps show the extra that the bigger one has',['To find how many there are altogether','Because the smaller number is the answer'],'The difference is the gap between the two numbers. Counting the jumps across the gap finds it.'],
-   ['How many more is 7 than 4?','3: count up 5, 6, 7',['11: 7 + 4','4: the smaller number'],'From 4, count 5, 6, 7: that is 3 jumps.'],
-   ['Which sum finds how many more 9 is than 6?','9 − 6',['9 + 6','6 + 9'],'Take the smaller number away from the bigger one: 9 − 6 = 3.']])});}
+  why:mc([['4 cats and 6 dogs. We count up to see how many more. Where do we start?','4',['10','6'],'Start at the smaller number: 4. Then 5, 6. That is 2 more.'],
+   ['How many more is 7 than 4?','3',['11','4'],'Count up from 4: 5, 6, 7. That is 3 jumps.'],
+   ['How many more is 9 than 6? Which sum helps?','9 − 6',['9 + 6','6 + 6'],'Take the small number from the big one: 9 − 6 = 3.']])});}
 
 /* ---------- Bar charts (Year 3) ---------- */
 {const key=K('f-st','Bar charts');
  const stOf=it=>N(ln(it)).pop();
  const walk=it=>{const st=stOf(it),n=+A(it),k=Math.round(n/st),an=anim(it);return[b(`Look at the numbers on the side first: they go up in ${st}s.`,sc(it)),
-   b(`Go to the top of the ${an} bar, then straight across to the numbers. Count the lines above 0 in ${st}s until you reach the top of the bar.`),
+   b(`Go to the top of the ${an} bar. Look straight across to the numbers. Count the lines in ${st}s, up to the top of the bar.`),
    rv(`It reaches the ${ord(k)} line above 0: ${steps(st,k)}. There ${isAre(n)} ${nn(n,an)}.`)]};
  fix(key,{lesson:L(key,[b('First check what the numbers on the side go up in. It might be 2s, 5s or 10s, not 1s.'),
-   b('Then go to the top of the bar and straight across to the numbers. Here they go up in 5s, and the bar reaches the 4th line above 0: 5, 10, 15, 20. So it shows 20.',chips(['scale: 5s','4th line: 5, 10, 15, 20']))],walk,{avoid:e=>e.ans==='20'}),walk,
+   b('Then go to the top of the bar. Look straight across. The numbers go up in 5s. The bar reaches the 4th line: 5, 10, 15, 20. So it shows 20.',chips(['scale: 5s','4th line: 5, 10, 15, 20']))],walk,{avoid:e=>e.ans==='20'}),walk,
   cue:it=>`The numbers go up in ${stOf(it)}s. Go to the top of the ${anim(it)} bar, then straight across.`,
-  why:[...mc([['On a bar chart, why do you go across from the top of the bar to the scale?','The number it lines up with is how many the bar shows',['To find the name of the bar','Because all the bars are the same'],'The top of the bar lines up with a number on the scale: that is its value.'],
-   ['Why must you check what the numbers go up in?','Each line might be worth 2, 5 or 10, not 1',['To find the tallest bar','Because the numbers always go up in 1s'],'If the lines go up in 5s, a bar 3 lines high shows 15, not 3.']]),
+  why:[...mc([['On a bar chart, why do you look across to the numbers?','To see how many it shows',['To find the name of the bar','To see what colour it is'],'The top of the bar lines up with a number. That is how many.'],
+   ['Why must you check what the numbers go up in?','Each line may be more than 1',['To find the tallest bar','Because the numbers always go up in 1s'],'The lines may go up in 5s. Then a bar 3 lines high shows 15.']]),
    ()=>{const ex=exOf(key);const st=stOf(ex),n=+A(ex),k=n/st,an=anim(ex);const bad=pickA([0,1,2]);const st2=bad===0?(st===10?5:st*2):st,k2=bad===1?off(k):k,n2=bad===2?off(k2*st2,st2):k2*st2;
     return spot(`How many ${an}?`,[`The numbers go up in ${st2}s.`,`The ${an} bar reaches the ${ord(k2)} line above 0.`,`${k2} lot${k2===1?'':'s'} of ${st2} is ${n2}. There are ${n2} ${an}.`],bad,
      `Step ${bad+1} is wrong. The numbers go up in ${st}s and the bar reaches the ${ord(k)} line: ${k} lot${k===1?'':'s'} of ${st} is ${n}.`,sc(ex))}]});}
@@ -243,8 +243,8 @@ const TALLY=n=>`<span style="font:700 34px monospace;letter-spacing:2px;color:#f
    b('Badgers row, Dogs column: they meet at 8.',V.table([['Class','Cats','Dogs'],['Owls','4','9'],['Badgers','6','8']],{head:1})),
    b('"Altogether" means add the numbers along a row: Badgers has 6 + 8 = 14. "The most" means look down a column for the biggest number: in the Dogs column, 9 is the biggest, so Owls.')],walk,{avoid:e=>['8','14','Owls'].includes(e.ans)}),walk,
   cue:it=>{const B=bg(it),k=kind(it);if(k===2)return`Look down the ${(B.match(/^Most: (\w+)\?/)||[])[1]} column for the biggest number.`;const rn=B.split(/[: ]/)[0];return k===1?`Find the ${rn} row and add its two numbers.`:`Find the ${rn} row, then go along to the ${(B.match(/: (\w+)\?/)||[])[1]} column.`},
-  why:[...mc([['Why do you find the row first and then go along to the column?','The answer is where the row and the column meet',['The biggest number is always the answer','The column names are the answers'],'Each number belongs to one row and one column. Find both, and read where they cross.'],
-   ['In a table, which way does a row go?','Across, from left to right',['Down, from top to bottom','Round in a circle'],'Rows go across, like a row of seats. Columns go down.']]),
+  why:[...mc([['Find the row. Then go along it. Where do you stop?','At the right column',['At the biggest number','At the end'],'The answer is where the row and column meet.'],
+   ['In a table, which way does a row go?','Across',['Down','Round'],'A row goes across, like a row of seats. A column goes down.']]),
    ()=>{const ex=exOf(key,e=>kind(e)===1);const {rows}=parse(ex);const rn=bg(ex).split(' ')[0];const r=rows.find(x=>x[0]===rn);const bad=pickA([1,2]);const x2=bad===1?off(r[1]):r[1],s2=bad===2?off(x2+r[2]):x2+r[2];
     return spot(`How many children are in ${rn} class altogether?`,[`Find the ${rn} row.`,`Read along it: ${x2} and ${r[2]}.`,`${x2} + ${r[2]} = ${s2}.`],bad,`Step ${bad+1} is wrong. The ${rn} row says ${r[1]} and ${r[2]}, and ${r[1]} + ${r[2]} = ${r[1]+r[2]}.`,sc(ex))}]});}
 
@@ -254,7 +254,7 @@ const TALLY=n=>`<span style="font:700 34px monospace;letter-spacing:2px;color:#f
  const bars=it=>[...String(it.scene).matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="36" height="([\d.]+)" fill="#4aa8ff"/g)].map(m=>Math.round(+m[2]*5/24));
  const info=it=>{const ds=(bg(it).match(/(Mon|Tue|Wed|Thu|Fri)/g)||[]).map(d=>DAYL.indexOf(d));const v=bars(it);return{v:ds.map(i=>v[i]),w:ds.map(i=>DAYW[i]),diff:/difference/.test(bg(it))}};
  const walk=it=>{const {v,w,diff}=info(it);const hi=v[0]>=v[1]?0:1,lo=1-hi;
-  return[b(`The scale goes up in 5s. Find the ${w[0]} bar and the ${w[1]} bar, and go straight across from the top of each to the scale.`,sc(it)),
+  return[b(`The scale goes up in 5s. Find the ${w[0]} bar and the ${w[1]} bar. Go straight across from the top of each one.`,sc(it)),
    b(diff?'How many more means the difference: take the smaller number away from the bigger one.':'Altogether means add the two numbers.'),
    rv(diff?`${w[hi]} is ${v[hi]} and ${w[lo]} is ${v[lo]}. ${v[hi]} − ${v[lo]} = ${A(it)}. ${w[hi]} sold ${A(it)} more.`:`${w[0]} is ${v[0]} and ${w[1]} is ${v[1]}. ${v[0]} + ${v[1]} = ${A(it)}. That is ${A(it)} ice creams altogether.`)]};
  fix(key,{lesson:L(key,[b('First read each bar carefully against the scale. Then decide what the question wants.'),
@@ -277,11 +277,11 @@ const TALLY=n=>`<span style="font:700 34px monospace;letter-spacing:2px;color:#f
    rv(`The highest dot is at ${m} °C. Straight down from it is ${A(it)}, so it was warmest at ${A(it)}.`)]}
   const t=tOf(it),v=V2[H.indexOf(parseInt(t,10))];
   return[b(`Find ${t} along the bottom. Go straight up to the dot on the line.`,sc(it)),
-   b('Now go straight across to the scale. The labels go up in 2s, and there is a line for every degree, so a line between two labels is 1 more than the label below it.'),
-   rv(v%2?`The dot is on the line just above the ${v-1} °C label: ${v-1} + 1 = ${v}. It was ${v} °C.`:`The dot is level with the ${v} °C label. It was ${v} °C.`,'',{say:`${v%2?`The dot is on the line just above the ${v-1} degrees label: ${v-1} plus 1 equals ${v}. `:`The dot is level with the ${v} degrees label. `}It was ${A(it)}.`})]};
+   b('Now go straight across to the scale. The labels go up in 2s. There is a line for every degree. So a line between two labels is 1 more.'),
+   rv(v%2?`The dot is on the line just above the ${v-1} °C label: ${v-1} + 1 = ${v}. It was ${v} °C.`:`The dot is level with the ${v} °C label. It was ${v} °C.`,'',{say:`${v%2?`The dot is on the line just above the ${v-1} degrees label. ${v-1} plus 1 equals ${v}. `:`The dot is level with the ${v} degrees label. `}It was ${A(it)}.`})]};
  fix(key,{lesson:L(key,[b('A line graph shows how something changes over time. Here it is the temperature in a garden through the day.'),
-   b('To read it, go up from the time to the dot on the line, then straight across to the scale. Check the scale first: here the labels go up in 2s, with a line for every degree.'),
-   b('Example: on another day, the dot at 10:00 is one line above the 14 °C label, so it was 15 °C.'),
+   b('Go up from the time to the dot. Then go straight across to the scale. Here the labels go up in 2s, with a line for every degree.'),
+   b('On another day, the dot at 10:00 is one line above the 14 °C label. So it was 15 °C.'),
    b('The warmest time is the highest dot. Go straight down from it to read the time.')],walk,{avoid:e=>e.ans==='15'}),walk,
   cue:it=>warm(it)?'Find the highest dot, then go straight down to the time.':`Go up from ${tOf(it)} to the dot, then across to the scale. The labels go up in 2s.`,
   why:[...mc([['Why do we go straight up from the time, then straight across?','So we read the temperature at exactly that time',['To find the warmest time of the day','Because the line always goes up'],'Going straight up keeps us on that time; going straight across lines the dot up with its number on the scale.'],
@@ -331,18 +331,18 @@ const EMO={strawberries:'🍓',cupcakes:'🧁',stars:'⭐',gems:'💎'};
  const plates=(p,e,em)=>`<div class="tv-row">${Array.from({length:p},()=>`<div style="border:3px solid #ffe48a;border-radius:50%;padding:8px;min-width:90px;min-height:60px">${e?V.emo(em,e,{size:30,w:140}):''}</div>`).join('')}</div>`;
  const walk=it=>{if(isFair(it)){const n=N(it.right),fair=A(it).startsWith('yes');const a=n[0],c=fair?n[0]:n[1];
    return[b('Count the things on each plate.',sc(it)),b('Does each plate have the same number? Fair means they all have the same.'),
-    rv(fair?`${a} and ${c}: the same. So yes, it is fair.`:`${a} and ${c}: not the same. So no, it is not fair.`)]}
+    rv(fair?`${a} and ${c}: the same. So yes, it is fair.`:`${a} and ${c}: not the same. So no, not fair.`)]}
   const [n,p]=N(bg(it)),e=n/p;const noun=(ln(it).match(/^Share \d+ (\w+)/)||[])[1]||'strawberries';const em=EMO[noun]||'🍓';
   return[b(`We have ${n} ${noun} to share onto ${p} plates.`,V.emo(em,n,{w:420,size:36})),
-   b('Give one to each plate. Then go round again, and again, until there are none left. Then count one plate.',`${plates(p,1,em)}${n>p?`<div style="margin-top:6px">${V.emo(em,n-p,{w:420,size:30})}</div>`:''}`),
+   b('Give one to each plate. Go round again. Stop when they are all gone.',`${plates(p,1,em)}${n>p?`<div style="margin-top:6px">${V.emo(em,n-p,{w:420,size:30})}</div>`:''}`),
    rv(`Count one plate: ${upto(e)}. Each plate gets ${e}.`,plates(p,e,em))]};
  fix(key,{lesson:L(key,[b('Sharing fairly means everyone gets the same.'),
-   b('Give one to each plate, then go round again, until there are none left.'),
-   b('4 biscuits on 2 plates: one for this plate, one for that plate. Again: one, one. Now each plate has 2. Fair!',`<div class="tv-row">${V.emo('🍪',2,{size:36,w:120})}<span style="width:24px"></span>${V.emo('🍪',2,{size:36,w:120})}</div>`)],walk,{avoid:e=>e.ans==='2'}),walk,
-  cue:it=>isFair(it)?'Count each plate. Fair means they all have the same.':'Give one to each plate, then go round again until none are left.',
-  why:mc([['What does sharing fairly mean?','Everyone gets the same number',['The biggest gets the most','Everyone gets one, and someone keeps the rest'],'Fair means equal: every plate has the same.'],
-   ['Why do we give one to each plate, then go round again?','So every plate gets the same',['So the first plate gets the most','So we finish faster'],'Going round one at a time keeps the plates even.'],
-   ['One plate has 3 strawberries and one has 2. Is it fair?','No: 3 and 2 are not the same',['Yes: they both have strawberries','Yes: 3 is more'],'Fair means the same number on every plate, and 3 is not the same as 2.']])});}
+   b('Give one to each plate. Go round again. Stop when they are all gone.'),
+   b('4 biscuits, 2 plates. One here, one there. And again. Now each plate has 2.',`<div class="tv-row">${V.emo('🍪',2,{size:36,w:120})}<span style="width:24px"></span>${V.emo('🍪',2,{size:36,w:120})}</div>`)],walk,{avoid:e=>e.ans==='2'}),walk,
+  cue:it=>isFair(it)?'Count each plate. Fair means they all have the same.':'Give one to each plate. Go round again. Stop when they are all gone.',
+  why:mc([['What does fair mean?','The same for all',['More for me','None for you'],'Fair means the same for every plate.'],
+   ['We give one to each plate. Then one more to each. Is that fair?','Yes',['No'],'Every plate gets the same.'],
+   ['One plate has 3 strawberries. One has 2. Is it fair?','No',['Yes'],'Fair means the same. 3 and 2 are not the same.']])});}
 
 /* ---------- Arrays (Year 1) ---------- */
 {const key=K('f-gp','Arrays');
@@ -350,33 +350,33 @@ const EMO={strawberries:'🍓',cupcakes:'🧁',stars:'⭐',gems:'💎'};
  const kind=it=>{const l=ln(it);return/rows of/.test(l)?0:/How many rows/.test(l)?1:2};
  const walk=it=>{const l=ln(it),k=kind(it),{c,r}=info(it);
   if(k===0){const [R,C]=N(l);return[b(`There are ${R} rows, with ${C} in each row.`,sc(it)),b(`Count in ${C}s, saying one number for each row. Put your finger on each row as you go.`),rv(`${steps(C,R)}. ${R} rows of ${C} make ${A(it)}.`)]}
-  if(k===1)return[b('A row goes across, from left to right.',sc(it)),b('Put your finger on the top row. Move down one row at a time and count the rows.'),rv(`${upto(r||+A(it))}. There are ${A(it)} rows.`)];
+  if(k===1)return[b('A row goes across, from left to right.',sc(it)),b('Put your finger on the top row. Move down. Count the rows.'),rv(`${upto(r||+A(it))}. There are ${A(it)} rows.`)];
   return[b('Find the top row. It goes across, from left to right.',sc(it)),b('Touch each one in that row and count. Every row has the same number.'),rv(`${upto(c||+A(it))}. There are ${A(it)} in each row.`)]};
  fix(key,{lesson:L(key,[b('An array is things set out in rows. A row goes across. Every row has the same number.'),
-   b('To count the rows, put your finger on the top row and move down: 1, 2, 3. There are 3 rows. To count along a row, touch each one: 5 in each row.',V.arr(3,5)),
-   b('To count them all, count in 5s, one row at a time: 5, 10, 15.')],walk,{avoid:e=>['3','5','15'].includes(e.ans)}),walk,
+   b('Count down the rows: 1, 2, 3. Then count along one row. It has 5.',V.arr(3,5)),
+   b('Each row has 5. So count in 5s: 5, 10, 15.')],walk,{avoid:e=>['3','5','15'].includes(e.ans)}),walk,
   cue:it=>{const k=kind(it);return k===0?`Count in ${N(ln(it))[1]}s, one row at a time.`:k===1?'A row goes across. Put your finger on the top row and count down.':'Count along one row, from left to right.'},
-  why:mc([['Why can we count an array in 5s when each row has 5?','Every row has the same number, 5',['Because there are 5 rows','Because 5 is a big number'],'Each row is a group of 5, so we add 5 more for each row.'],
-   ['Which way does a row go?','Across, from left to right',['Down, from top to bottom','Round in a circle'],'A row goes across, like a row of seats. Count the rows from top to bottom.'],
-   ['Are 2 rows of 5 the same number as 5 rows of 2?','Yes: both make 10',['No: 2 rows of 5 is more','No: 5 rows of 2 is more'],'Turn the array round and nothing is added or taken away: 5, 10 and 2, 4, 6, 8, 10.']])});}
+  why:mc([['Each row has 5. What do we count in?','5s',['2s','10s'],'Each row adds 5 more.'],
+   ['Which way does a row go?','Across',['Down','Round'],'A row goes across, like a row of seats.'],
+   ['2 rows of 5 make 10. How many is 5 rows of 2?','10',['7','20'],'Turn it round. It is still the same number.']])});}
 
 /* ---------- Any order: 3 × 4 = 4 × 3 (Year 2) ---------- */
 {const key=K('f-gp','Any order: 3 × 4 = 4 × 3');
  const kind=it=>{const l=ln(it);return/divided by/.test(l)?2:/Which is the same/.test(l)?1:0};
  const walk=it=>{const l=ln(it),k=kind(it);
   if(k===2){const [x,y]=N(l);return[b(`${x} ÷ ${y}: share ${x} into ${y} equal groups. How many in each group?`),b(`Now ${y} ÷ ${x}: share just ${y} into ${x} groups. Can every group get even 1?`),
-   rv(`${x} ÷ ${y} = ${x/y}, but ${y} ÷ ${x} is not even 1 each. They are different, so no. Division cannot be swapped round.`)]}
-  if(k===1){const [x,y]=N(bg(it));return[b(`${x} × ${y} means ${x} lots of ${y}. Picture it as an array.`),b('Turn the array round. Which choice shows the same two numbers, still with times, swapped round?'),
-   rv(`${y} × ${x} is ${y} lots of ${x}: the same array turned round, so it is the same number. ${x} + ${y} is adding, and ${x} × ${x} uses different numbers. So the answer is ${y} × ${x}.`)]}
+   rv(`${x} ÷ ${y} = ${x/y}. But ${y} is too small to share into ${x}. So no.`)]}
+  if(k===1){const [x,y]=N(bg(it));return[b(`${x} × ${y} means ${x} lots of ${y}. Picture it as an array.`),b('Turn it round. Which one has the same two numbers and a times sign?'),
+   rv(`${y} × ${x} is the same as ${x} × ${y}. We just turn it round.`)]}
   const [x,y,z]=N(bg(it));return[b(`${x} × ${y} = ${z}. Now we want ${y} × ${x}: the same two numbers, swapped round.`,sc(it)),b('Picture the array and turn it round. Have any been added or taken away?'),
    rv(`No: turning it round keeps them all. So ${y} × ${x} = ${A(it)} too.`)]};
- fix(key,{lesson:L(key,[b('You can times two numbers in any order. 3 rows of 4 is the same as 4 rows of 3: just turn the array round.',`<div class="tv-row">${V.arr(3,4,{s:20})}<span style="width:24px"></span>${V.arr(4,3,{s:20})}</div>`),
+ fix(key,{lesson:L(key,[b('3 rows of 4 is the same as 4 rows of 3. Just turn it round.',`<div class="tv-row">${V.arr(3,4,{s:20})}<span style="width:24px"></span>${V.arr(4,3,{s:20})}</div>`),
    b('3 × 4 = 12 and 4 × 3 = 12. Turning the array round does not add or take away any.'),
-   b('Division is different. 12 ÷ 3 = 4: share 12 into 3 groups. But 3 ÷ 12 means share just 3 into 12 groups: not even 1 each. So you cannot swap the numbers in a division.')],walk),walk,
-  cue:it=>['Turn the array round: the same two numbers, swapped. Does the total change?','Which one has the same two numbers, still with times, swapped round?','Try sharing both ways. Do you get the same each time?'][kind(it)],
-  why:mc([['Why is 3 × 4 the same as 4 × 3?','An array of 3 rows of 4, turned round, is 4 rows of 3',['Because 3 + 4 = 7','They are not the same'],'Turning the array round does not change how many there are.'],
-   ['Can you swap the numbers in a division, like 12 ÷ 3?','No: 12 ÷ 3 is 4, but 3 ÷ 12 is not even 1',['Yes, always, like times','Yes, if the numbers are even'],'Times can be swapped round. Division cannot.'],
-   ['Which is the same as 5 × 2?','2 × 5',['5 + 2','5 × 5'],'Swapping the numbers in a times keeps the answer: both are 10.']])});}
+   b('You can share 12 into 3 groups. You cannot share 3 into 12 groups. So divide does not swap.')],walk),walk,
+  cue:it=>['Turn the array round: the same two numbers, swapped. Does the total change?','Which one has the same two numbers and a times sign?','Try sharing both ways. Do you get the same each time?'][kind(it)],
+  why:mc([['3 × 4 = 12. What is 4 × 3?','12',['7','16'],'Turn it round. It is still the same number.'],
+   ['3 × 4 is the same as 4 × 3. Does that work for 12 ÷ 3?','No',['Yes'],'Times can swap. Divide can not.'],
+   ['Which is the same as 5 × 2?','2 × 5',['5 + 2','5 × 5'],'Swap the numbers. Both make 10.']])});}
 
 /* ---------- Story sums: times and sharing (Year 2) ---------- */
 {const key=K('f-gp','Story sums: times and sharing');
@@ -385,19 +385,19 @@ const EMO={strawberries:'🍓',cupcakes:'🧁',stars:'⭐',gems:'💎'};
  const walk=it=>{const k=kind(it),p=parts(it);
   const m1=ln(it).match(/\d+ (\w+) are shared between \d+ (\w+)/)||['','things','groups'],m2=ln(it).match(/\d+ (\w+) (?:go|get) into (\w+) of/)||['','things','groups'];
   if(k===1){const {tot,g}=p;const per=tot/g;return[b(`${tot} ${m1[1]} are shared equally between ${g} ${m1[2]}. Sharing equally means divide: ${tot} ÷ ${g}.`),
-   b(`Each time round, every one of the ${g} ${m1[2]} gets one more, so ${g} are given out. Count in ${g}s up to ${tot}, and count the jumps.`),
+   b(`Each jump gives one to all ${g} ${m1[2]}. Count in ${g}s to ${tot}. Count the jumps.`),
    rv(`${steps(g,per)}. That is ${per} jumps, so ${tot} ÷ ${g} = ${per}. Each gets ${A(it)}.`)]}
-  if(k===2){const {tot,g}=p;const n=tot/g;return[b(`${tot} ${m2[1]} go into ${m2[2]} of ${g}. We know the total and the size of each group, so divide: how many ${g}s make ${tot}?`),
+  if(k===2){const {tot,g}=p;const n=tot/g;return[b(`${tot} ${m2[1]} go into ${m2[2]} of ${g}. How many ${g}s make ${tot}?`),
    b(`Count in ${g}s up to ${tot}, and count the jumps. Each jump is one of the ${m2[2]}.`),
-   rv(`${steps(g,n)}. That is ${n} jumps, so ${tot} ÷ ${g} = ${A(it)}.`)]}
+   rv(`${steps(g,n)}. That is ${n} jumps. So ${tot} ÷ ${g} = ${A(it)}.`)]}
   const {groups,each}=p;return[b(`There are ${groups} equal groups with ${each} in each. We want the total, so times: ${groups} × ${each}.`,groups*each<=50?V.arr(groups,each,{s:18}):''),
    b(`Count in ${each}s, saying one number for each group.`),
    rv(`${steps(each,groups)}. ${groups} × ${each} = ${A(it)}.`)]};
- fix(key,{lesson:L(key,[b('Look for equal groups. If you know how many groups and how many in each, times to find the total.'),
+ fix(key,{lesson:L(key,[b('Are the groups the same size? Do you want to know how many in all? Then times.'),
    b('4 bags with 5 sweets in each: count in 5s, once for each bag: 5, 10, 15, 20. 4 × 5 = 20.',V.arr(4,5,{s:20})),
-   b('If you know the total, divide. 15 sweets shared between 5 friends: each time round, 5 are given out. Count in 5s to 15: 5, 10, 15. That is 3 jumps, so each friend gets 3.')],walk,{avoid:e=>['20','3'].includes(e.ans)}),walk,
+   b('Do you know how many in all? Then divide. Share 15 by 5: 5, 10, 15. That is 3 each.')],walk,{avoid:e=>['20','3'].includes(e.ans)}),walk,
   cue:it=>{const k=kind(it),p=parts(it);return k===1?`Sharing means divide. Count in ${p.g}s up to ${p.tot}, and count the jumps.`:k===2?`How many ${p.g}s make ${p.tot}? Count in ${p.g}s and count the jumps.`:`Equal groups: count in ${p.each}s, once for each group.`},
-  why:mc([['How do you know a story is a times story?','There are equal groups and you want the total',['It has two numbers in it','It says "shared"'],'Equal groups and a missing total means times.'],
-   ['In "20 sweets go into bags of 5", why do we divide?','We know the total and the size of each group',['Because 20 is bigger than 5','Because bags hold sweets'],'When the total is known and we want the number of groups, we divide: 20 ÷ 5 = 4 bags.'],
-   ['What does "shared equally" mean?','Everyone gets the same number',['The first one gets the most','Everyone gets one and the rest are left over'],'Equal means the same, so every friend gets the same amount.']])});}
+  why:mc([['3 bags with 5 sweets in each. How many sweets? Which sum helps?','3 × 5',['5 − 3','15 ÷ 3'],'The bags are the same. We want them all. So we times.'],
+   ['20 sweets go into bags of 5. How many bags? Which sum helps?','20 ÷ 5',['20 × 5','20 + 5'],'We know there are 20. We want to know how many bags. 20 ÷ 5 = 4.'],
+   ['3 friends share fairly. What does each one get?','The same number',['None','All of them'],'Sharing fairly means the same for each friend.']])});}
 })();

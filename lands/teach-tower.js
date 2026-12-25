@@ -26,7 +26,7 @@ function colBeats(a,c,op){const r=op==='+'?a+c:a-c;const n=Math.max(String(a).le
   for(let i=n-1;i>=0;i--){const p=n-1-i;if(da[i]===' ')break;let t='';
    if(x[i]<y[i]){let j=i-1;while(j>=0&&x[j]===0)j--;const was=x[i];
     if(j===i-1)t=`${Cap(PV[p])}: ${was} − ${y[i]}? Not enough. Exchange 1 ${PS[p+1]} for 10 ${PV[p]}: ${x[j]} becomes ${x[j]-1}, and ${was} becomes ${was+10}. `;
-    else t=`${Cap(PV[p])}: ${was} − ${y[i]}? Not enough, and next door is 0. Exchange from the ${PV[n-1-j]}: ${x[j]} becomes ${x[j]-1}, the zeros become 9s, ${was} becomes ${was+10}. `;
+    else t=`${Cap(PV[p])}: ${was} − ${y[i]}? Too small. The next digit is 0. Exchange from the ${PV[n-1-j]}: ${x[j]} becomes ${x[j]-1}. The zeros become 9s. ${was} becomes ${was+10}. `;
     x[j]--;for(let k=j+1;k<i;k++)x[k]=9;x[i]+=10}
    const d=x[i]-y[i];const lead=i===0&&d===0&&n>1?' Nothing to write at the front.':'';
    out.push(b(`${t||Cap(PV[p])+': '}${x[i]} − ${y[i]} = ${d}.${lead}`,V.col(a,c,op,n-i)))}}
@@ -123,7 +123,7 @@ const exOf=(ex,dn,dk)=>{const k=ex&&+ex.k||dk;const cur=ex&&+ex.n;const n=cur===
 const TMW=T.mcs([
  ['Why is 4 × 3 the same as 3 × 4?','An array turned round has the same number of dots',['Because 4 is bigger','They are not the same'],'4 rows of 3 turned on its side is 3 rows of 4: still 12.'],
  ['How can the 10s help you with the 9s?','Do times 10, then take away one lot',['Add 9 to the 10s answer','The 9s have no pattern'],'9 lots is one lot fewer than 10 lots: 6 × 9 = 60 − 6 = 54.'],
- ['How can the 2s help you with the 4s?','Double the 2s answer',['Add 2 to the 2s answer','Halve the 2s answer'],'4 is double 2, so 7 × 4 is double 7 × 2: double 14 is 28.'],
+ ['How can the 2s help you with the 4s?','Double the 2s answer',['Add 2 to the 2s answer','Halve the 2s answer'],'4 is double 2. So 7 × 4 is double 7 × 2. Double 14 is 28.'],
  ['How can the 10s help you with the 5s?','Halve the 10s answer',['Double the 10s answer','Take away 5 from the 10s answer'],'5 is half of 10, so 8 × 5 is half of 80: 40.']]);
 const TDW=T.mcs([
  ['How can you check 24 ÷ 6 = 4?','Times it back: 4 × 6 = 24',['Add 24 and 6','Take 4 away from 24'],'Times undoes divide, so 4 × 6 should give 24 again.'],
@@ -155,10 +155,10 @@ const reg=(w,S)=>{for(const [name,s] of Object.entries(S)){const key=`L:${w}:${n
 const WCOL=T.mcs([
  ['Why do we start the column method with the ones?','So we can carry into the next column',['Because the ones are the biggest','It does not matter where we start'],'Carrying moves tens into the column on the left, so the ones must go first.'],
  ['In column adding the ones make 13. What do we write?','Write 3 and carry 1 ten',['Write 13 in the ones','Write 1 and carry 3'],'13 is 1 ten and 3 ones: the 3 stays, the 1 ten moves to the tens column.'],
- ['Why must the digits line up in columns?','So we add ones to ones and tens to tens',['So it looks tidy','So the answer is bigger'],'Each column is a place value. Mixing them up gives the wrong answer.']]);
+ ['Why must the digits line up in columns?','So we add ones to ones',['So it looks tidy','So the answer is bigger'],'Ones go with ones. Tens go with tens. If you mix them up, the answer is wrong.']]);
 const WSUB=T.mcs([
  ['In column taking away the top digit is too small. What do we do?','Exchange 1 from the next column for 10',['Take the top from the bottom instead','Write 0 in that column'],'Exchanging keeps the number the same but gives that column 10 more.'],
- ['Does exchanging 1 ten for 10 ones change the number?','No: the number stays the same',['Yes: it gets 9 bigger','Yes: it gets 10 smaller'],'1 ten is worth 10 ones, so we just write the same amount a different way.']]);
+ ['Does exchanging 1 ten for 10 ones change the number?','No: the number stays the same',['Yes: it gets 9 bigger','Yes: it gets 10 smaller'],'1 ten is worth 10 ones. It is the same amount.']]);
 const WINV=T.mcs([['Why does taking away check adding?','Taking away undoes adding',['Taking away is quicker','They give the same answer'],'If 30 + 12 = 42, then 42 − 12 takes us back to 30.'],
  ['Which belongs in the same fact family as 5 + 7 = 12?','12 − 7 = 5',['7 − 5 = 12','5 + 12 = 7'],'The biggest number, 12, is the total, so a take away starts with 12.']]);
 const WSTORY=T.mcs([['Some birds fly away. Do we add or take away?','Take away',['Add','Times'],'Flying away makes the group smaller, so we take away.'],

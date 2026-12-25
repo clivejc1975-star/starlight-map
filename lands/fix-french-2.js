@@ -63,7 +63,7 @@ const cfWalk=it=>{const d=byF(clueOf(it));
 const cfLesson=ex=>{let d=byF(clueOf(ex));if(!d){const e2=gen('K:lapin:c-feel');d=byF(clueOf(e2))||pk(FEEL)}
  const x=pk(FEEL.filter(r=>r!==d));
  const opts=shuf([d,...shuf(FEEL.filter(r=>r!==d&&r!==x)).slice(0,1),x]).map(r=>`Je suis ${r[0]}.`);
- return[en('Lapin asks a question in French. Listen for what he wants to know, look at the picture, then pick the reply that answers him.','Lapin asks a question in French. Listen for what he wants to know, look at the picture, then pick the reply that answers him.',`<span style="font-size:80px">🐰💬</span>`),
+ return[en('Lapin asks a question in French. What does he want to know? Look at the picture. Pick the reply that answers him.','Lapin asks a question in French. What does he want to know? Look at the picture. Pick the reply that answers him.',`<span style="font-size:80px">🐰💬</span>`),
   fb(CQ,bun(CQ),{text:`Lapin asks: « ${CQ} »`}),
   en('That means "How are you?" Answer with « Je suis … » ("I am …") and the feeling word that matches the face.','That means: how are you? Answer with the words for I am, and then the feeling word that matches the face.',gloss(FEEL)),
   en(`Watch me first. This face looks ${x[1]}: ${x[2]} The feeling word for ${x[1]} is « ${x[0]} ».`,`Watch me first. This face looks ${x[1]}. I find the feeling word for ${x[1]}.`,`<span style="font-size:60px">${x[2]}</span>`),
@@ -127,7 +127,7 @@ const CONJ={etre:{name:'être',en:'to be',rows:[['je','suis','I am'],['tu','es',
  aller:{name:'aller',en:'to go',rows:[['je','vais','I go'],['tu','vas','you go'],['il','va','he goes'],['elle','va','she goes'],['nous','allons','we go'],['vous','allez','you go'],['ils','vont','they go'],['elles','vont','they go']]}};
 const WHO={je:['I','I'],"j'":['I','I'],tu:['you (one person you know well)','you, for one person you know well'],il:['he','he'],elle:['she','she'],nous:['we','we'],vous:['you (more than one person, or someone you are polite to)','you, for more than one person, or to be polite'],ils:['they (boys, or a mixed group)','they'],elles:['they (all girls)','they, for all girls']};
 const CAUT={il:["« il » sounds just like « ils », but « il » is one person.",'Careful: the words for he and they sound the same, but this one is just one person.'],
- ils:["« ils » sounds just like « il », but the s means more than one, so it has a different form.",'Careful: the words for they and he sound the same, but this one is more than one, so it has a different form.'],
+ ils:["« ils » sounds just like « il », but the s means more than one, so it has a different form.",'Careful: the words for they and he sound the same. But this one is more than one. So it has a different form.'],
  elle:["« elle » has the same form as « il ».",'Careful: she has the same form as he.'],elles:["« elles » has the same form as « ils ».",'Careful: they, for girls, has the same form as they, for boys.'],
  tu:["« tu » and « vous » both mean you: « tu » is for one person you know well.",'Careful: there are two words for you. This one is for one person you know well.'],
  vous:["« vous » and « tu » both mean you: « vous » is for more than one, or to be polite.",'Careful: there are two words for you. This one is for more than one person, or to be polite.']};

@@ -105,18 +105,18 @@ const SET=[{beat:1.0,tol:.35,n:3},{beat:.85,tol:.28,n:4},{beat:.75,tol:.22,n:4}]
 
 /* ---------- generators ---------- */
 const G={};const BEAT=.85;
-G.beat=()=>{const c=SET[rLvl('beat')],p=Array(c.n).fill('ta');return{key:'beat'+c.n,rep:true,say:`Feel the beat! Listen to the count. Then tap the drum when each note lights up: ${['one','two','three','four'].slice(0,c.n).join(', ')}.`,html:'<div class="oc-ear">🥁✨</div>',mount:(box,ans)=>tapRound(box,{pat:p,beat:c.beat,tol:c.tol},ans),why:'Keep it steady, like a ticking clock.'}};
+G.beat=()=>{const c=SET[rLvl('beat')],p=Array(c.n).fill('ta');return{key:'beat'+c.n,rep:true,say:`Listen to the count. Tap the drum when each note lights up: ${['one','two','three','four'].slice(0,c.n).join(', ')}.`,html:'<div class="oc-ear">🥁✨</div>',mount:(box,ans)=>tapRound(box,{pat:p,beat:c.beat,tol:c.tol},ans),why:'Keep it steady, like a ticking clock.'}};
 G.echo=()=>{const lv=rLvl('echo'),c=SET[lv],p=lv===0?pick([['ta','ta','titi'],['ta','titi','ta'],['titi','ta','ta'],['titi','titi','ta'],['ta','titi','titi'],['titi','ta','titi']]):pattern(1);return{key:'echo'+p.join(),say:`Listen and watch, then copy it on the drum: ${sayPat(p)}.`,html:'<div class="oc-ear">👂🥁</div>',mount:(box,ans)=>tapRound(box,{pat:p,beat:c.beat,tol:c.tol,play:true},ans),why:rhyWhy(p,'went')}};
 /* audit 7 Dec 2026 (hlog p10): say what each note means before the pattern. The pattern stays last: fix-arts-music-writing-1 reads it from "went/goes ... ." */
 const RHW={ta:'Ta is one tap.',titi:'Ti-ti is two quick taps.',taa:'Hold ta-a for two beats: it is one long note.',rest:'A rest is a quiet beat with no tap.'};
 const rhyWhy=(p,v)=>{const ks=['ta','titi','taa','rest'].filter(k=>p.includes(k)).map(k=>RHW[k]);return `${ks.length?ks.join(' ')+' ':''}It ${v} ${sayPat(p)}.`};
-G.read=()=>{const c=SET[Math.max(1,rLvl('read'))],p=pattern(2);return{key:'read'+p.join(),say:'Read the notes and play them on the drum. Ta is one beat. Ti-ti is two quick notes. Ta-a is long. And the squiggle means rest, so stay quiet. Each note lights up when it is time.',html:'<div class="oc-ear">🎼🥁</div>',mount:(box,ans)=>tapRound(box,{pat:p,beat:c.beat,tol:c.tol},ans),why:rhyWhy(p,'goes')}};
+G.read=()=>{const c=SET[Math.max(1,rLvl('read'))],p=pattern(2);return{key:'read'+p.join(),say:'Play the notes on the drum. Tap when a note lights up. Stay quiet for a rest.',html:'<div class="oc-ear">🎼🥁</div>',mount:(box,ans)=>tapRound(box,{pat:p,beat:c.beat,tol:c.tol},ans),why:rhyWhy(p,'goes')}};
 G.match=()=>{const p=pattern(2);const others=[];let guard=0;const snd=x=>onsets(x,1).join();while(others.length<2&&guard++<80){const q=pattern(2);if(snd(q)!==snd(p)&&!others.some(o=>snd(o)===snd(q)))others.push(q)}/* audit: no two options that SOUND the same (ta-a vs ta, rest) */
  const o=shuffle([p,...others]);return{key:'match'+p.join(),say:'Listen to the rhythm. Which notes match it?',html:'<button class="lk-pill" id="ocHear">🔊 Play it again</button>',mount:(box,answer)=>{
   const play=()=>{const a=ac(),t0=a.currentTime+.2;onsets(p,BEAT).forEach(w=>drum(t0+w))};
   K.ask(box,{opts:o.map(x=>patHTML(x,'sm')),ans:o.indexOf(p),why:rhyWhy(p,'went')},answer);setTimeout(play,900);const hb=K.$('#ocHear');if(hb)hb.onclick=play},why:rhyWhy(p,'went')}};
 G.family=()=>{const i=pick(INST);const o=shuffle(Object.keys(FAM));return{say:i[0]==='tubular_bells'?'These are the tubular bells. Which family do they belong to?':i[0]==='timpani'?'This is a timpani drum. Which family does it belong to?':`This is the ${i[1]}. Which family does it belong to?`,html:`<div style="display:flex;justify-content:center">${pic(i[0],true)}</div>`,
- opts:o.map(f=>`<span style="font-size:52px">${FAM[f].e}</span><small>${FAM[f].n}</small>`),ans:o.indexOf(i[2]),why:i[0]==='orchestral_harp'?'You pluck its strings with your fingers, so it is in the strings family.':i[0]==='flute'?'You blow across a hole to play it, so it is woodwind, even though it is shiny metal.':{strings:'You play its strings with a bow, or pluck them, so it is in the strings family.',woodwind:'You blow through a reed to play it, so it is a woodwind instrument.',brass:'You buzz your lips into its metal mouthpiece, so it is a brass instrument.',percussion:i[0]==='tubular_bells'?'You hit them to play them, so they are percussion.':'You hit it to play it, so it is percussion.'}[i[2]],
+ opts:o.map(f=>`<span style="font-size:52px">${FAM[f].e}</span><small>${FAM[f].n}</small>`),ans:o.indexOf(i[2]),why:i[0]==='orchestral_harp'?'You pluck its strings with your fingers. So it is in the strings family.':i[0]==='flute'?'You blow across a hole to play it. It is shiny, but it is woodwind.':{strings:'It has strings. You use a bow, or pluck it. So it is in the strings family.',woodwind:'You blow through a reed to play it. So it is woodwind.',brass:'You buzz your lips to play it. So it is brass.',percussion:i[0]==='tubular_bells'?'You hit them to play them, so they are percussion.':'You hit it to play it, so it is percussion.'}[i[2]],
  hear:o.map(f=>FAM[f].n)}};
 G.highlow=()=>{const k=pick(['orchestral_harp','xylophone','flute','violin','trumpet']);const up=Math.random()<.5;const a=up?0:12,b=up?12:0;
  return{key:'hl'+k+up,say:'Listen to two notes. Is the second note higher or lower?',html:'<div class="oc-ear">👂</div><button class="lk-pill" id="ocHear">🔊 Play them again</button>',mount:(box,answer)=>{const play=()=>playNotes(k,[a,b],.9);
@@ -131,7 +131,7 @@ G.updown=()=>{const k=pick(['orchestral_harp','xylophone','flute','violin','clar
   K.ask(box,{opts:['<span style="font-size:56px">📈</span><small>Up</small>','<span style="font-size:56px">📉</span><small>Down</small>','<span style="font-size:56px">➡️</span><small>Same</small>'],ans:['up','down','same'].indexOf(kind),why:`It ${kind==='same'?'stayed on the same note':'went '+kind}.`},answer);setTimeout(play,800);K.$('#ocHear').onclick=play},why:''}};
 const SIZE=[['strings','contrabass','violin'],['woodwind','bassoon','flute'],['brass','tuba','trumpet']];
 G.size=()=>{const[f,low,high]=pick(SIZE);const lowQ=Math.random()<.5;const a=lowQ?low:high;const fam=INST.filter(x=>x[2]===f).map(x=>x[0]);const o=shuffle(fam.filter(x=>x!==a&&x!==(lowQ?high:low)&&x!=='orchestral_harp').slice(0,1).concat([a,lowQ?high:low]));
- return{key:'sz'+f+lowQ,say:`In the ${FAM[f].n.toLowerCase()} family, which one plays the ${lowQ?'lowest':'highest'} notes?`,html:'',opts:o.map(card),ans:o.indexOf(a),why:lowQ?`The ${IN[a].n} is the biggest, so it plays the lowest notes. Big instruments play low.`:a==='flute'?'The flute plays the highest notes in the woodwind family. Careful: it is not much smaller than the clarinet or the oboe, but its sound is the highest.':`The ${IN[a].n} is the smallest, so it plays the highest notes.`,
+ return{key:'sz'+f+lowQ,say:`In the ${FAM[f].n.toLowerCase()} family, which one plays the ${lowQ?'lowest':'highest'} notes?`,html:'',opts:o.map(card),ans:o.indexOf(a),why:lowQ?`The ${IN[a].n} is the biggest. Big ones play low.`:a==='flute'?'The flute plays the highest notes in woodwind.':`The ${IN[a].n} is the smallest, so it plays the highest notes.`,
  mount:null}};
 
 /* ---------- screens ---------- */
@@ -160,7 +160,7 @@ L.open=app=>{const ci=K.curStep(L);
  K.$('#ocGo2').onclick=()=>startRound(app,ci);
  K.$$('.oc-fam button',app).forEach(b=>b.onclick=()=>{const k=b.dataset.k;H.say(`The ${IN[k].n}.`).then(()=>playNotes(k,k==='timpani'?[0,7,0]:[0,2,4,5,7],.4))});
  K.$$('.lk-step',app).forEach(b=>b.onclick=()=>{const i=+b.dataset.step;if(!K.stepOpen(L,i)){H.say('Finish the one before first!');return}startRound(app,i)});
- H.say('Welcome to Orchestra Castle! Tap an instrument to hear it, or press the big button to warm up.')};
+ H.say('Welcome to Orchestra Castle! Tap one to hear it. Or press the big button.')};
 L.G=G;L.row='mus';L.SKN=id=>NAMES[id].replace(/^\S+ /,'');L.playNotes=playNotes;
 L.demo=(app,id)=>K.round(app,L,0,cfg(app),[{id,check:false}]);
 K.register(L);K.feed(L);

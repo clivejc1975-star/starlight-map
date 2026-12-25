@@ -33,12 +33,12 @@ const speechParts=r=>{const m=r.match(/"([^"]+)"/)||['',''];const inside=m[1],en
  const ws=phr.split(' '),speaker=first?ws.slice(0,-1).join(' '):ws.slice(1).join(' ');return{said,end,first,speaker,phr}};
 fixL('f-sn','Punctuating speech',{
  i:['Speech marks go round the words someone says out loud. The mark at the end of those words goes inside the speech marks too.',
-  b('When the speaker comes after the speech, the spoken words end with a comma, a question mark or an exclamation mark, never a full stop. The full stop comes at the very end.',q('<b>"</b>Time for bed<b>,"</b> said Dad.')),
-  b('A question mark or an exclamation mark does the comma\'s job, so there is no comma as well.',q('<b>"</b>Help<b>!"</b> cried Max.')),
+  b('The speaker can come after the speech. Then the spoken words end with a comma, a question mark or an exclamation mark. The full stop comes at the very end.',q('<b>"</b>Time for bed<b>,"</b> said Dad.')),
+  b('A question mark or an exclamation mark does the comma\'s job. So there is no comma as well.',q('<b>"</b>Help<b>!"</b> cried Max.')),
   b('When the speaker comes first, put a comma after the speaker, before the speech marks.',q('Mia called<b>,</b> <b>"</b>Wait for me!<b>"</b>'))],
  w:it=>{const r=A(it),p=speechParts(r);let why;
-  if(p.first)why=`The speaker comes first, so there is a comma after ${p.phr}, before the speech marks. The ${PUNC[p.end]} goes inside the speech marks.`;
-  else if(p.end===',')why=`The speaker comes after the speech, so the spoken words end with a comma, not a full stop, inside the speech marks. The full stop goes at the very end, after ${p.phr}.`;
+  if(p.first)why=`The speaker comes first. So there is a comma after ${p.phr}. The ${PUNC[p.end]} goes inside the speech marks.`;
+  else if(p.end===',')why=`The speaker comes after the speech. So the spoken words end with a comma, inside the speech marks. The full stop goes at the very end, after ${p.phr}.`;
   else why=`The spoken words are ${p.end==='?'?'a question':'an exclamation'}, so the ${PUNC[p.end]} goes inside the speech marks. It does the comma's job. The full stop goes at the very end.`;
   return[b('Find the words that are said out loud.',q(esc(p.said)),{say:`Find the words that are said out loud: ${p.said}`}),
    b(`Who is speaking? ${cap(p.speaker)}. Does the speaker come before the speech, or after it?`),
@@ -46,12 +46,12 @@ fixL('f-sn','Punctuating speech',{
    rv(`${r} ${why}`,q(esc(r).replace(/&quot;/g,'<b>&quot;</b>')))]},
  o:{ask:'Which one is punctuated correctly? You choose!',html:ex=>`<div class="tv-big">${esc(big(ex))}</div>`},
  cue:'Find the words said out loud. Their end mark goes inside the speech marks. Is the speaker before or after?',
- q:[['In "We won," said the team, why is there a comma, not a full stop, after won?','The sentence carries on after the speech',['Commas look nicer','It is a question'],'The sentence is not finished yet: said the team comes next. A full stop would end it too early.'],
+ q:[['"We won," said the team. Why is there a comma after won?','The sentence carries on after the speech',['Commas look nicer','It is a question'],'The sentence is not finished yet. Said the team comes next.'],
   ['Which is right?','Grandpa said, "Wash your hands."',['Grandpa said "Wash your hands".','Grandpa said, Wash your hands."'],'The speaker comes first, so a comma goes after said. The full stop belongs to the spoken words, so it goes inside the speech marks.'],
   ['Which is right?','"Can we go?" asked Mia.',['"Can we go"? asked Mia.','"Can we go?," asked Mia.'],'The question mark belongs to the spoken words, so it goes inside. It does the comma\'s job, so there is no comma.']]});
 
 /* ---------- Determiners (Year 4) ---------- */
-const DDESC={a:'for one thing that starts with a consonant sound',an:'for one thing that starts with a vowel sound',this:'for one thing',that:'for one thing',these:'for more than one',those:'for more than one',some:'for things we cannot count one by one',two:'for more than one: it is a number',three:'for more than one: it is a number'};
+const DDESC={a:'before a consonant sound',an:'before a vowel sound',this:'for one thing',that:'for one thing',these:'for more than one',those:'for more than one',some:'for things we cannot count one by one',two:'for more than one: it is a number',three:'for more than one: it is a number'};
 const detNoun=s=>(s.split('…')[1]||'').trim().split(' ')[0].replace(/[.!?,;:]/g,'');
 fixL('f-sn','Determiners',{
  i:['A determiner comes just before a noun. It tells you which one, or how many: a, an, the, this, that, these, those, some, or a number.',
@@ -65,7 +65,7 @@ fixL('f-sn','Determiners',{
   else pre.push(b(`Is ${nx} one thing, or more than one? Then check which choices go with that.`));
   let why;if(al==='an')why=`The word ${nx} starts with a vowel sound, so we write an.`;else if(al==='a')why=nx==='unicorn'?'The word unicorn starts with a you sound. That is not a vowel sound, so we write a.':`The word ${nx} starts with a consonant sound, so we write a.`;
   else if(al==='some')why=`We cannot count ${nx} one by one, so we write some.`;
-  else{const pl=/^(these|those|two|three)$/.test(al);why=`The word ${nx} means ${pl?'more than one':'one thing'}, so ${al} fits.`+(/not that one/.test(s)?' The words not that one tell you it is the one close by: this.':'')}
+  else{const pl=/^(these|those|two|three)$/.test(al);why=`The word ${nx} means ${pl?'more than one':'one thing'}, so ${al} fits.`+(/not that one/.test(s)?' It is the one close by.':'')}
   const oth=others(it).map(o=>`We use ${o.toLowerCase()} ${DDESC[o.toLowerCase()]||'somewhere else'}.`).join(' ');
   return[...pre,rv(`${dot(strip(it.right))} ${why} ${oth}`,q(hl(strip(it.right),a)))]},
  o:{ask:'Which determiner fits? You choose!',html:ex=>q(esc(big(ex)))},
@@ -76,14 +76,14 @@ fixL('f-sn','Determiners',{
 
 /* ---------- Word classes (Year 4) ---------- */
 const WTEST={noun:'Does it name a person, place or thing?',verb:'Does it show an action, something someone did?',adjective:'Does it describe a noun, saying what it is like?',adverb:'Does it tell you how something was done?',pronoun:'Does it stand in for a name, like she or they do?',preposition:'Does it come before a noun to show where something is, like in the box?'};
-const WCR={sleepy:'The word sleepy tells you what the cat is like, so it is an adjective.',quickly:'The word quickly tells you how she ran, so it is an adverb.',She:'The word She stands in for a girl\'s name, so it is a pronoun.',apples:'The word apples names things, so it is a noun.',flew:'The word flew is what the bird did, so it is a verb.',in:'The word in comes before the rain and tells you where we played, so it is a preposition.',happily:'The word happily tells you how he smiled, so it is an adverb.',fierce:'The word fierce tells you what the dragon is like, so it is an adjective.',They:'The word They stands in for the names of some people, so it is a pronoun.',dog:'The word dog names an animal, so it is a noun.',kicked:'The word kicked is what Ben did, so it is a verb.',under:'The word under comes before the bed and tells you where the cat hid, so it is a preposition.'};
+const WCR={sleepy:'The word sleepy tells you what the cat is like, so it is an adjective.',quickly:'The word quickly tells you how she ran, so it is an adverb.',She:'The word She stands in for a girl\'s name, so it is a pronoun.',apples:'The word apples names things, so it is a noun.',flew:'The word flew is what the bird did, so it is a verb.',in:'The word in comes before the rain. It tells you where we played. So it is a preposition.',happily:'The word happily tells you how he smiled, so it is an adverb.',fierce:'The word fierce tells you what the dragon is like, so it is an adjective.',They:'The word They stands in for the names of some people, so it is a pronoun.',dog:'The word dog names an animal, so it is a noun.',kicked:'The word kicked is what Ben did, so it is a verb.',under:'The word under comes before the bed. It tells you where the cat hid. So it is a preposition.'};
 const wcParse=it=>{const m=LN(it).match(/In "(.*)", what kind of word is (\w+)\?/)||[];return{s:m[1]||'',w:m[2]||''}};
 fixL('f-sn','Word classes',{
  i:['Every word has a job in its sentence. To find a word\'s class, ask what job it does here.',
   b('A noun names a person, place or thing. A verb shows an action. An adjective describes a noun. An adverb tells you how something was done.'),
   b('A pronoun stands in for a name: she, he, it, they. A preposition comes before a noun and shows where or when: in, on, under, after.'),
   b('The little owl hooted softly from the tree.',V.table([['little','adjective: what the owl is like'],['owl','noun: names a thing'],['hooted','verb: what it did'],['softly','adverb: how it hooted'],['from','preposition: where']])),
-  b('Look at the job, not just the ending. friendly ends in ly, but in a friendly dog it describes the dog, so it is an adjective.')],
+  b('Look at the job, not just the ending. In a friendly dog, friendly describes the dog. So it is an adjective.')],
  w:it=>{const {s,w}=wcParse(it),a=A(it);return[b(`Read the sentence. Look at how the word ${w} is used.`,q(hl(s,w))),
   b('Ask the question for each choice:',V.table(opts(it).map(o=>[o,WTEST[o]||'']))),
   rv(WCR[w]||`${w} is ${an(a)} ${a}.`,q(hl(s,w)))]},
@@ -140,7 +140,7 @@ const parEx=s=>s.includes('(')?(s.match(/\((.*?)\)/)||['',''])[1]:s.includes('�
 fixL('f-sn','Parenthesis',{
  i:['Parenthesis is extra information added to a sentence. Take it out, and the sentence still makes sense.',
   b('It can go in brackets ( ), between a pair of dashes – –, or between a pair of commas , ,',V.table([['brackets','Our dog <b>(</b>a spaniel<b>)</b> loves mud.'],['dashes','Our dog <b>–</b> a spaniel <b>–</b> loves mud.'],['commas','Our dog<b>,</b> a spaniel<b>,</b> loves mud.']],{fs:22}),{say:'It can go in brackets, between a pair of dashes, or between a pair of commas.'}),
-  b('Method: find the extra information, check the sentence still works without it, then look at the marks on each side of it.')],
+  b('Find the extra information. Take it out. Does the sentence still work? Then look at the marks on each side of it.')],
  w:it=>{const s=big(it),a=A(it),ex=parEx(s);const rest=s.replace(' ('+ex+')','').replace(' – '+ex+' –','').replace(', '+ex+',','');
   const look={brackets:'curved brackets',dashes:'straight dashes',commas:'commas'}[a]||a;
   return[b(`Find the extra information: ${ex}. Take it out: ${rest} It still makes sense.`,q(hl(s,ex))),
@@ -187,7 +187,7 @@ fixL('f-sn','Linking ideas across paragraphs',{
  w:it=>{const a=A(it),o=opts(it);const weak=o.some(x=>/^(Because|Although|Because of)$/.test(x));
   return[b('Read the first part. What is the second part doing: a later step, a result, a contrast, or happening at the same time?',q(esc(big(it)))),
    b(`Now read the sentence with each choice in the gap.${weak?' Remember: Because and Although cannot sit alone before a comma.':''}`,choiceTable(it)),
-   rv(`${strip(it.right)} ${a} ${MEANJ[a]||''}. `+(()=>{const o=others(it),bw=o.filter(x=>/^(Because|Although)$/.test(x)),rest=o.filter(x=>!bw.includes(x));return[...(bw.length?[`${bw.join(' and ')} ${bw.length>1?'need':'needs'} another part after ${bw.length>1?'them':'it'} in the same sentence, so ${bw.length>1?'they':'it'} cannot sit alone before a comma`]:[]),...rest.map(x=>`${x} ${MEANJ[x]||'does not fit'}`)].join('. ')+'.'})(),q(hl(strip(it.right),a)))]},
+   rv(`${strip(it.right)} ${a} ${MEANJ[a]||''}. `+(()=>{const o=others(it),bw=o.filter(x=>/^(Because|Although)$/.test(x)),rest=o.filter(x=>!bw.includes(x));return[...(bw.length?[`${bw.join(' and ')} ${bw.length>1?'need':'needs'} another part after ${bw.length>1?'them':'it'}. So ${bw.length>1?'they':'it'} cannot sit alone before a comma`]:[]),...rest.map(x=>`${x} ${MEANJ[x]||'does not fit'}`)].join('. ')+'.'})(),q(hl(strip(it.right),a)))]},
  o:{ask:'Which word or phrase fits best? You choose!',html:ex=>q(esc(big(ex)))},
  cue:'Is the second part a later step, a result, a contrast, or happening at the same time?',
  q:[['Which one shows a contrast, a change of direction?','However',['As a result','Firstly'],'However tells you the next part goes a different way from what you expected: It was raining. However, we went out.'],
@@ -206,7 +206,7 @@ fixL('f-sn','Active and passive',{
   b('To make a sentence passive: find the doer and the thing. Put the thing first, add was or were and the action word, then by and the doer. The baby dropped the cup becomes The cup was dropped by the baby.',V.chips(['The baby dropped the cup','→','The cup was dropped by the baby']))],
  w:it=>{const a=A(it);
   if(apIs(it)){const v=PV(a)||{thing:'',aux:'',pp:'',doer:''};return[b(`Who does the action? ${cap(v.doer)}. What is it done to? ${cap(lc(v.thing))}.`,q(esc(big(it)))),
-   b('In a passive sentence, the thing it is done to comes first, then was, were or is and the action word, and the doer goes after by. Which choice does that?',choiceTable(it)),
+   b('In a passive sentence, the thing it is done to comes first. Then comes was, were or is and the action word. The doer goes after by. Which choice does that?',choiceTable(it)),
    rv(`${a} ${cap(lc(v.thing))} ${v.aux==='were'?'come':'comes'} first, then ${v.aux} ${v.pp}, then by ${v.doer}.`,q(esc(a)))]}
   const s=apSent(it),v=PV(s),ap=v?null:actParts(s);const first=v?v.thing:ap?ap.doer:s.split(' ').slice(0,2).join(' ');
   return[b('What comes first: the doer, or the thing the action is done to?',q(esc(s))),
@@ -244,7 +244,7 @@ fixL('f-sn','Formal and informal',{
   b('Worked example: what is the formal word for show? demonstrate means the same, and it sounds like a report: The experiment demonstrates that plants need light.')],
  w:it=>{const {k,w}=fiParse(it),a=A(it);return[b(`Which choice means the same as ${w}? Try each one in a sentence.`,choiceTable(it)),
    b(k==='formal'?'Is it a word you would write in a letter to a headteacher?':'Is it a word you would say to a friend in the playground?'),
-   rv(`The word ${a} means the same as ${w}, and it is the ${k} one${k==='formal'?', so it suits a letter to a headteacher':', so it suits chatting with friends'}. The ${k} word for ${w} is ${a}.`)]},
+   rv(`${cap(a)} means the same as ${w}. It is the ${k} one. ${k==='formal'?'It suits a letter to a headteacher':'It suits chatting with friends'}. The ${k} word for ${w} is ${a}.`)]},
  o:{ask:ex=>strip(LN(ex))+' You choose!',html:ex=>q(esc(LN(ex)))},
  cue:it=>fiParse(it).k==='formal'?'Find the word that means the same. Would you write it to a headteacher?':'Find the word that means the same. Would you say it to a friend?',
  q:[['Which is the most formal?','request',['ask for','grab'],'request is formal: we write it in letters. ask for is everyday, and grab does not mean the same.'],
@@ -361,12 +361,12 @@ const pscIntro=(real,alien,rs)=>[b(`${real.join(', ')}… ${real.join('')}. Do y
 const pscO={ask:'Is it a real word, or an alien word? You choose!',html:ex=>`<div class="tv-big">${esc(strip(ex.big))}</div>`};
 fixL('f-rw','Real or alien? (Phase 2 and 3 sounds)',{i:['Alien words are made-up words. We read them just like real words: say each sound, then blend.',...pscIntro(['sh','e','d'],['l','o','m'],'A shed is a little hut in the garden.')],w:pscWalk,o:pscO,
  cue:'Say each sound, then blend. Is it a word you know?',
- q:[['How do you read an alien word?','Say each sound, then blend them',['Guess from the first letter','Skip it'],'Alien words follow the same sound rules as real words.'],
-  ['What should you do with a word you do not know?','Still say each sound and blend it',['Change it into a word you know','Skip it'],'Read every word sound by sound, then blend. Then ask: does it mean anything?']]});
-fixL('f-rw','Real or alien? (Phase 4 and 5 sounds)',{i:['Longer words have two or three sounds side by side, and special sounds like ai, oa and ou. Find the sounds first, then blend.',...pscIntro(['t','r','ai','n'],['s','t','r','oa','m'],'A train runs on a track.')],w:pscWalk,o:pscO,
+ q:[['An alien word is not a real word. Can you still sound it out?','Yes',['No'],'Say each sound. Then push them together.'],
+  ['zog. What is the first sound?','z',['o','g'],'Say each sound: z, o, g. Zog is an alien word.']]});
+fixL('f-rw','Real or alien? (Phase 4 and 5 sounds)',{i:['Two letters can make one sound, like oa and ou. Look for them first.',...pscIntro(['t','r','ai','n'],['s','t','r','oa','m'],'A train runs on a track.')],w:pscWalk,o:pscO,
  cue:'Find every sound, then blend. Is it a word you know?',
- q:[['In "sploid", which letters make one sound?','oi',['sp','ld'],'oi is one sound, like in coin.'],
-  ['Why read every sound in a word like blurst?','So you do not miss the sounds side by side at the start or end',['Because it is short','So it rhymes'],'b-l-ur-s-t: every sound matters.']]});
+ q:[['sploid. Which two letters make one sound?','oi',['sp','ld'],'oi makes one sound, like in coin.'],
+  ['blurst. Which two letters make one sound?','ur',['bl','st'],'ur makes one sound, like in burn.']]});
 
 const PMEAN={dis:'not, or the opposite',mis:'wrongly, or badly',in:'not',im:'not',il:'not',ir:'not',re:'again',sub:'under',super:'above, or very great',anti:'against, or the opposite',auto:'by itself',inter:'between'};
 const PEX={dis:'dislike',mis:'misspell',in:'incomplete',im:'impatient',il:'illogical',ir:'irresponsible',re:'replay',sub:'subheading',super:'superhero',anti:'antifreeze',auto:'automatic',inter:'internet'};
@@ -378,15 +378,15 @@ fixL('f-rw','Word parts: beginnings (dis, mis, re, sub…)',{
  w:it=>{const {w,P}=affParts(it),pre=P[0],root=P[1],a=A(it);return[
   b(`Split ${w} into parts: ${pre} + ${root}.`,V.chips([esc(pre),'+',esc(root)])),
   b(`What does ${pre} mean? Think of another word that starts with ${pre}: ${PEX[pre]||''}.`),
-  rv(`${pre} means ${PMEAN[pre]||''}. ${w} is ${pre} + ${root}, so ${w} means ${a}.`)]},
+  rv(`${pre} means ${PMEAN[pre]||''}. ${w} is ${pre} + ${root}. So ${w} means ${a}.`)]},
  o:{ask:ex=>`What does ${affParts(ex).w} mean? You choose!`,html:ex=>`<div class="tv-big">${esc(big(ex))}</div>`},
  cue:'Split the word into the beginning and the root word. What does the beginning mean?',
  q:[['What does dis mean in dislike?','not',['again','under'],'dislike means not like.'],['What does re mean in replay?','again',['not','under'],'replay means play again.']]});
 
 const ROOTW={gently:'gentle',happily:'happy',sadly:'sad',quickly:'quick',admiration:'admire',preparation:'prepare',invitation:'invite',information:'inform',nervous:'nerve',famous:'fame',joyous:'joy',poisonous:'poison',dangerous:'danger',electrician:'electric',musician:'music',magician:'magic'};
-const SMEAN={ly:'means in that way',ous:'means full of',cian:'means a person who does it',ation:'turns a doing word into a thing'};
+const SMEAN={ly:'means in that way',ous:'means full of',cian:'means a person who does it',ation:'makes the name of a thing'};
 const SEX={ly:'slowly',ous:'mountainous',cian:'optician',ation:'decoration'};
-const SRV={famous:'Someone famous is full of fame: lots of people know about them.',nervous:'Someone nervous is full of nerves.',information:'The word information names what you get when someone informs you.',invitation:'An invitation is the thing that invites you.',preparation:'The word preparation names what you do when you prepare.',admiration:'The word admiration names what you feel when you admire someone.'};
+const SRV={famous:'Lots of people know about someone famous.',nervous:'Someone nervous is full of nerves.',information:'Someone informs you.',invitation:'An invitation is the thing that invites you.',preparation:'You prepare.',admiration:'You admire someone.'};
 fixL('f-rw','Word parts: endings (ly, ous, cian, ation)',{
  i:['An ending (suffix) goes after a root word and changes its meaning. Find the root word, then the ending.',
   b('Some endings and what they mean:',V.table([['ly','in that way: slow + ly = slowly, in a slow way'],['ous','full of: mountain + ous = mountainous, full of mountains'],['cian','a person who does a job: an optician checks your eyes'],['ation','turns a doing word into a thing: decorate → decoration']],{fs:20})),
@@ -410,54 +410,54 @@ const rhymes=(x,y)=>{x=x.toLowerCase();y=y.toLowerCase();return x!==y&&(x.slice(
 const poemLines=it=>[...String(it.scene||'').matchAll(/<span>(.*?)<\/span>/g)].map(m=>m[1]);
 const rtW=it=>(big(it).match(/with (\w+)/)||[])[1]||'';
 fixL('f-po','Rhyme time',{
- i:['Words rhyme when they sound the same at the end. Take off the first sound and listen to what is left.',
+ i:['Rhymes sound the same at the end. Listen to the end of each word.',
   b('pig: p… ig. wig: w… ig. Same ending: they rhyme!',V.chips(['p|<b>ig</b>','w|<b>ig</b>']),{say:'pig, ig. wig, ig. They sound the same at the end. They rhyme!'})],
  w:it=>{const w=rtW(it),a=A(it);return[
   b(`Say ${w}. Take off the first sound. Listen to the end.`,q(`${esc(onset(w))}|<b>${esc(rime(w))}</b>`),{say:`${w}. Take off the first sound. What is left?`}),
-  b(`Now say each word after ${w}. Which one sounds the same at the end?`,V.chips(opts(it).map(esc)),{say:`Try each one: ${opts(it).map(x=>w+', '+x).join('. ')}. Which one sounds the same at the end?`}),
+  b(`Now say each word after ${w}. Which one sounds the same at the end?`,V.chips(opts(it).map(esc)),{say:`Say them: ${opts(it).map(x=>w+', '+x).join('. ')}. Which one rhymes?`}),
   rv(`${w} and ${a} rhyme! They sound the same at the end.`,V.chips([esc(w),esc(a)]))]},
  o:{ask:ex=>`What rhymes with ${rtW(ex)}? You choose!`,html:ex=>`<div class="tv-big">${esc(big(ex))}</div>`},
  cue:'Take off the first sound. Which word sounds the same at the end?',
- q:[['What makes two words rhyme?','They sound the same at the end',['They start with the same letter','They are both long'],'pig and wig both end with ig.'],['Which pair rhymes?','pen and hen',['pen and cup','pen and pig'],'pen and hen both end with en.']]});
+ q:[['Which word rhymes with pig?','wig',['pen','cup'],'pig and wig both end with ig.'],['Which word rhymes with pen?','hen',['cup','pig'],'pen and hen both end with en.']]});
 
-const PCLUE={spoon:'The dish ran away with something you find next to a dish in the kitchen.',fun:'Why did the little dog laugh? Something made it happy.',laughed:'What does a dog do when something is funny?',moon:'What did the cow jump over? Something high up in the night sky.',wind:'Look at the title of the poem.',trembling:'How do leaves move when the wind passes? They shake.',heads:'What do the trees bow down, the way people bow?',around:'The rain falls everywhere, all …',here:'Are the umbrellas close to us, or far away at sea?',sea:'Where did the Owl and the Pussy-cat go in their boat?'};
+const PCLUE={spoon:'The dish ran away. What did it run away with?',fun:'Why did the little dog laugh? Something made it happy.',laughed:'What does a dog do when something is funny?',moon:'What did the cow jump over? Something high up in the night sky.',wind:'Look at the title of the poem.',trembling:'How do leaves move when the wind passes? They shake.',heads:'What do the trees bow down, the way people bow?',around:'The rain falls everywhere, all …',here:'Are the umbrellas close to us, or far away?',sea:'The Owl and the Pussy-cat went in a boat. Where?'};
 fixL('f-po','Learn a poem by heart',{
- i:['To learn a poem by heart, say it out loud lots of times. Rhymes help you remember the missing words.',
+ i:['Say a poem lots of times. Then you know it by heart. Rhymes help you.',
   b('Jack and Jill went up the… hill! Jill and hill rhyme, so hill is easy to remember.',q('Jack and <b>Jill</b><br>Went up the <b>hill</b>'))],
  w:it=>{const L=poemLines(it),li=L.findIndex(x=>x.includes('<u>?</u>')),w=A(it);const pr=L.filter((x,i)=>i!==li&&rhymes(lastW(x),w)).map(lastW)[0]||(w==='money'?'honey':'');
   const line=strip(it.right).replace(/[,;:]$/,'');
-  return[b('Say the poem from the start of the line, out loud.',String(it.scene||'')),
+  return[b('Say the poem out loud. Start at the first word.',String(it.scene||'')),
    b(pr?`Listen: the missing word rhymes with ${pr}.`:(PCLUE[w]||'Say the whole line. Which word makes sense here?')),
    rv(`${dot(line)} The missing word is ${w}.${pr?` It rhymes with ${pr}.`:''}`,q(hl(strip(it.right),w)))]},
  o:{ask:'Which word is missing? You choose!',html:ex=>String(ex.scene||'')},
  cue:'Say the poem out loud up to the gap. Which word fits the rhyme and the meaning?',
- q:[['What helps you remember the next word in a poem?','The rhyme and the rhythm',['The title','The page number'],'Rhyming words and the beat help your memory.'],['How do people learn poems by heart?','Say them out loud again and again',['Read them once','Only read the title'],'Saying a poem many times fixes it in your memory.']]});
+ q:[['Jack and Jill went up the … What comes next?','hill',['tree','road'],'Jill and hill rhyme. The rhyme helps you.'],['You want to learn a poem. What do you do?','Say it lots of times',['Say it one time','Look at it'],'Say it again and again. Then it stays in your head.']]});
 
 fixL('f-po','Which line comes next?',{
  i:['Say the poem in your head from the start. Rhymes and the beat help you find the next line.',
   b('Hickory, dickory, dock, the mouse ran up the… clock! dock and clock rhyme.',q('Hickory, dickory, <b>dock</b>,<br>The mouse ran up the <b>clock</b>.'))],
  w:it=>{const L=poemLines(it).filter(x=>!x.includes('<u>')),a=A(it),prev=strip(L[L.length-1]||'');const pr=L.find(x=>rhymes(lastW(x),lastW(a)));
-  return[b('Say the poem from the start, in your head.',String(it.scene||'')),
-   b(pr?`The next line ends with a different word that rhymes with ${lastW(pr)}. Which choice from this poem does that?`:`Say it up to "${prev.replace(/[,;:]$/,'')}". Which line comes straight after it? A line from later in the poem, or from another poem, does not come next.`),
-   rv(`${dot(a.replace(/[,;:]$/,''))} ${pr?`The word ${lastW(a)} rhymes with ${lastW(pr)}.`:`It comes straight after "${prev.replace(/[,;:]$/,'')}" in the poem.`}`,q(esc(a)))]},
+  return[b('Say the poem in your head from the start.',String(it.scene||'')),
+   b(pr?`Look for a line that rhymes with ${lastW(pr)}.`:`Say it up to "${prev.replace(/[,;:]$/,'')}". What comes next?`),
+   rv(`${dot(a.replace(/[,;:]$/,''))} ${pr?`The word ${lastW(a)} rhymes with ${lastW(pr)}.`:`It comes after "${prev.replace(/[,;:]$/,'')}".`}`,q(esc(a)))]},
  o:{ask:'Which line comes next? You choose!',html:ex=>String(ex.scene||'')},
  cue:'Say the poem from the start in your head. Listen for the rhyme.',
- q:[['Why do rhymes help you remember a poem?','The rhyming word is easy to predict',['They make it longer','They change the title'],'When you know a rhyme is coming, the word pops into your head.'],['What should you do first to find the next line?','Say the poem from the start',['Guess','Read the last line only'],'Starting from the beginning keeps the rhythm going.']]});
+ q:[['Star light, star bright, first star I see … What comes next?','tonight',['today','soon'],'Bright and tonight rhyme. The rhyme helps you.'],['You forget the next line. What can you do?','Start again',['Stop','Make one up'],'Say the poem from the start. The next line will come.']]});
 
-const POETS='Christina Rossetti wrote about nature: the wind, colours, a caterpillar. Robert Louis Stevenson wrote about a child\'s day: rain, bedtime, boats. Edward Lear wrote funny nonsense poems. Jane Taylor wrote a famous poem about the night sky. Old nursery rhymes are traditional: nobody knows who wrote them.';
+const POETS='Christina Rossetti wrote about the wind. Robert Louis Stevenson wrote about play. Edward Lear wrote funny poems. Jane Taylor wrote about a star.';
 const pdType=it=>{const B=big(it);return B==='Find the rhyme'?'rhyme':B==='Which line comes back?'?'back':'who'};
 fixL('f-po','Poem detective',{
  i:['Poem detectives look closely: which words rhyme? Which lines come back? Who wrote it?',
   b('Rhymes are usually at the ends of lines. Hickory, dickory, dock, the mouse ran up the clock: dock and clock rhyme.',q('Hickory, dickory, <b>dock</b>,<br>The mouse ran up the <b>clock</b>.')),
-  b('Some lines come back. In the whole song, Twinkle, twinkle, little star comes again at the end, like a chorus.'),
+  b('Some lines come back again. Twinkle, twinkle, little star comes back at the end.'),
   b('Every poem has a poet. Old nursery rhymes are traditional: nobody knows who first wrote them.')],
  w:it=>{const B=big(it),a=A(it),t=pdType(it);
   if(t==='rhyme'){const L=poemLines(it);return[b('Look at the last word of each line.',V.chips(L.map(x=>esc(lastW(x))))),b('Say them out loud. Which two sound the same at the end?'),rv(`${a} rhyme! They sound the same at the end.`)]}
   if(t==='back')return[b('Look at the first line of each verse.',String(it.scene||'')),b('Which line is exactly the same in both verses?'),rv(`${a} It starts both verses. It comes back, like a chorus.`)];
-  return[b(`Think back to the poem ${B}${/[?!.]$/.test(B)?'':'.'} What is it about?`),b('Clues: '+POETS),rv(/Nobody knows|traditional/i.test(a)?`${a}. ${B} is so old that nobody knows who first wrote it.`:`${B} is by ${a}.`)]},
+  return[b(`Think back to the poem ${B}${/[?!.]$/.test(B)?'':'.'} What is it about?`),b('Clues: '+POETS),rv(/Nobody knows|traditional/i.test(a)?`${a}. ${B} is very old. Nobody knows who wrote it.`:`${B} is by ${a}.`)]},
  o:{ask:ex=>{const t=pdType(ex);return t==='rhyme'?'Which two words rhyme? You choose!':t==='back'?'Which line is said in both verses? You choose!':strip(LN(ex))+' You choose!'},html:ex=>pdType(ex)==='who'?`<div class="tv-big">${esc(big(ex))}</div>`:String(ex.scene||'')},
  cue:it=>({rhyme:'Look at the last word of each line. Which two sound the same at the end?',back:'Look at how each verse starts.',who:'What is the poem about? Which poet wrote poems like that?'})[pdType(it)],
- q:[['Where do rhyming words usually sit in a poem?','At the ends of lines',['At the start of lines','In the title'],'Look at the last word of each line.'],['What is a chorus in a poem or song?','A line or verse that comes back again',['The first word','The poet\'s name'],'Repeated lines make a poem easy to join in with.']]});
+ q:[['Where are the rhymes in a poem?','At the ends of lines',['In the title','In the pictures'],'Look at the last word of each line.'],['Some lines in a song come back again. What do we call that?','A chorus',['A title','A poet'],'Everyone can sing the chorus. It comes back again and again.']]});
 
 /* =============== Reading Rainbow Road: R:0, R:1, R:2 =============== */
 if(typeof RSTG!=='undefined'){
@@ -477,8 +477,8 @@ if(typeof RSTG!=='undefined'){
    ...w1(pickOther(RSTG[1].items,ex,x=>gs(x.w).some(g=>g.length>1)))],
   cue:'Look for two letters that make one sound. Say each sound, then push them together.'});
  /* R:2 Tricky words 1: the tricky bit for THIS word, shown in sound chunks (th e, not t h e) */
- const RN={I:{m:[0,1],note:'This word is just one letter. It says its name, I, and it is always a capital letter.',one:true},
-  and:{m:[1,3],note:'The n and d sit side by side at the end. Say them both: a, n, d.'}};
+ const RN={I:{m:[0,1],note:'This word is just one letter. It is always a capital letter.',one:true},
+  and:{m:[1,3],note:'The n and d are side by side. Say both: a, n, d.'}};
  const TKr=()=>T.trick||{};
  const chunksOf=w=>w==='I'?['I']:gs(w);
  const trickNote=w=>{if(RN[w])return RN[w];const d=TKr()[w]||TKr()[w.toLowerCase()];if(!d)return null;return{m:d.m&&d.m[0]?[d.m[0][0],d.m[0][1]]:null,note:d.note}};
@@ -489,10 +489,10 @@ if(typeof RSTG!=='undefined'){
   return[b(d&&d.one?`${w}. Look at this word.`:`${w}. Some of this word sounds out the usual way. Look for the tricky bit.`,chunkRow(w,null),{say:d&&d.one?`${w}. Look at this word.`:`${w}. Some of this word sounds out. Let's find the tricky bit.`}),
    d?b(`The tricky bit: ${d.note.replace(/^The tricky bit: /,'')}`,chunkRow(w,d.m)):b('This word does not sound out the usual way. Look at the whole word and say it.',chunkRow(w,null)),
    {text:`Find ${w}.`,say:`Can you find the word ${w}?`,html:'',tap:{opts:op.map(esc),ans:op.indexOf(w),no:'Look at the tricky bit again.'}},
-   rv(`${w}! Look at the whole word, and remember the tricky bit.`,`<div class="tv-big">${esc(w)}</div>`)]};
- T.patch('R:2',{walk:w2,lesson:ex=>[b('Tricky words have a tricky bit. We sound out what we can, and learn the tricky bit by heart.'),
+   rv(`${w}! Look at the word. Learn the tricky bit.`,`<div class="tv-big">${esc(w)}</div>`)]};
+ T.patch('R:2',{walk:w2,lesson:ex=>[b('Tricky words have a tricky bit. Sound out the rest. Learn the tricky bit.'),
    b('said: s, then ai says e, then d. The ai is the tricky bit.',row(['s','ai','d'].map(x=>rb(x,x==='ai'))),{say:'said. ⟦s⟧, then the a i says eh, then ⟦d⟧. That is the tricky bit.'}),
    ...w2(pickOther(RSTG[2].items,ex))],
-  cue:'Look for the tricky bit, then say the whole word.'});
+  cue:'Look for the tricky bit. Then say the word.'});
 }
 })();

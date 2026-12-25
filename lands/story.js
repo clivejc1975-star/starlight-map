@@ -17,7 +17,7 @@ const sents=t=>t.trim().replace(/([.!?])\s+/g,'$1\n').split('\n').filter(Boolean
 function stoChecks(t,y2){const out=[],ss=sents(t),wds=t.trim().split(/\s+/).filter(Boolean);
  out.push([wds.length>=(y2?4:3),'Write a bit more: at least '+(y2?4:3)+' words.']);
  out.push([/^[A-Z]/.test(t.trim()),'Start with a capital letter.']);
- out.push([/[.!?]$/.test(t.trim()),'End with a full stop, a question mark or an exclamation mark.']);
+ out.push([/[.!?]$/.test(t.trim()),'What goes at the end? Try . or ? or !']);
  out.push([ss.every(s=>/^["']?[A-Z]/.test(s)),'Every sentence starts with a capital letter.']);
  out.push([!/(^|\s)i(\s|[.!?,']|$)/.test(t),'When you mean yourself, I is always a capital.']);
  out.push([!/[a-z][.!?,][a-z]/i.test(t)&&!/\s{2,}/.test(t)&&!/\S{15,}/.test(t),'Leave a space between words, like a finger space.']);

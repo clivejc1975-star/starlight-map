@@ -39,7 +39,7 @@ BANK('a-geo','g3cap',[
  "What is the capital city of Finland?":"Helsinki is Finland's capital, on the Baltic Sea. Hook: fINland and helsINki both hide 'in'.",
  "What is the capital city of Hungary?":"Budapest grew from towns called Buda and Pest, on either side of the Danube, in Hungary.",
  "What is the capital city of the Czech Republic?":"Prague, with its castle and Charles Bridge, is the capital of the Czech Republic."},T.mcs([
- ['Ben has never heard of Bern. Which is the best way to work out the capital of Switzerland?','Cross out the capitals he knows belong to other countries',['Pick the longest name','Always pick the first answer'],'Crossing out the ones you know (elimination) leaves the right one.'],
+ ['Ben has never heard of Bern. How can he work out the capital of Switzerland?','Cross out the capitals he knows',['Pick the longest name','Always pick the first answer'],'Cross out the ones you know. The right one is left.'],
  ['Which hook helps you remember the capital of Germany?','bERlin and gERmany both hide "er"',['Berlin starts with B like Belgium','Berlin is by the sea'],'bERlin and gERmany share "er", so they go together.']]));
 BANK('a-geo','g3cty',[
  b('Turn it round: if you know the capital, find its country.',C(['Paris → France','Rome → Italy','Madrid → Spain'])),
@@ -76,7 +76,7 @@ BANK('a-geo','g3euf',[
  "Which mountains run between France and Italy and through Switzerland?":"The Alps are Europe's great mountain range, through France, Italy, Switzerland and Austria. The Andes and Rockies are in the Americas.",
  "Which sea lies between Europe and Africa?":"The Mediterranean Sea has Europe along its north side and Africa along its south side.",
  "Which is the biggest country that is completely in Europe?":"Ukraine is the biggest country lying wholly in Europe. Russia is bigger, but most of it is in Asia.",
- "Which tunnel joins England and France?":"The Channel Tunnel runs under the English Channel, from Folkestone in Kent to near Calais in France.",
+ "Which tunnel joins England and France?":"The Channel Tunnel goes under the English Channel. It joins England and France.",
  "Which country is shaped like a boot?":"On a map, Italy is long with a heel and a toe, like a boot about to kick Sicily.",
  "Which country is famous for fjords?":"Norway's coast is cut by fjords: long, deep sea inlets carved out by glaciers.",
  "Which river flows through Paris?":"The Seine flows through the middle of Paris. The Thames is London's river.",
@@ -92,7 +92,7 @@ BANK('a-geo','g3ukc',[
  b('Rivers give clues: Liverpool is on the Mersey, Cambridge on the Cam, London on the Thames.',C(['Mersey: Liverpool','Cam: Cambridge','Thames: London'])),
  b('History gives clues too: Bath had Roman baths, and York was the Vikings\' Jorvik.',C(['Bath: Roman baths','York: Jorvik']))
 ],{
- "Which city is the capital of Scotland?":"Edinburgh, with its castle on a rock, is Scotland's capital, even though Glasgow is bigger.",
+ "Which city is the capital of Scotland?":"Edinburgh is the capital of Scotland. It has a castle on a rock. Glasgow is bigger.",
  "Which city is the capital of Wales?":"Cardiff, in south Wales, is the capital of Wales. Swansea is a Welsh city too, but not the capital.",
  "Which city is the capital of Northern Ireland?":"Belfast is the capital of Northern Ireland. Dublin is the capital of Ireland, a different country.",
  "Which is the biggest city in Scotland?":"Glasgow has more people than any other Scottish city, though Edinburgh is the capital.",
@@ -116,7 +116,7 @@ BANK('a-geo','g3cou',[
  "Norwich is in which county?":"Norwich is the county town of Norfolk. Both start with N-O-R.",
  "Ipswich is in which county?":"Ipswich is the county town of Suffolk, on the River Orwell.",
  "Which county is at the far south-west tip of England?":"Cornwall is the long point at the south-west end of England, ending at Land's End.",
- "Which county is called the Garden of England?":"Kent has so many orchards and hop fields that it is called the Garden of England.",
+ "Which county is called the Garden of England?":"Kent has many orchards. So it is called the Garden of England.",
  "Which is the biggest county in England?":"North Yorkshire is the biggest county in England, far bigger than Kent or Norfolk. Tiny Rutland is one of the smallest.",
  "Which county is home to the city of Lincoln?":"Lincolnshire is named after its city: Lincoln plus 'shire'.",
  "The Lake District is in which county?":"The Lake District, with England's highest mountains, is in Cumbria in the north-west.",
@@ -145,7 +145,7 @@ BANK('a-geo','g3cmp',[
  "Facing north, you turn an eighth of a turn clockwise. Which way do you face?":"An eighth of a turn is half of a quarter turn: halfway from north to east is north-east.",
  "Scotland is in which direction from England?":"Scotland is at the top of Great Britain, so it is north of England.",
  "France is in which direction from England?":"France is across the English Channel, below England on a map, so it is south.",
- "Wales is in which direction from England?":"Wales is on the left of England on a map, so it is to the west."},T.mcs([
+ "Wales is in which direction from England?":"Wales is on the left of England on a map. So it is to the west."},T.mcs([
  ['How do you find the opposite of north-west?','Swap both parts: south-east',['Swap only the first part: south-west','Turn a quarter turn'],'Opposite means swapping north for south and west for east.'],
  ['Which way is clockwise from north?','East',['West','South'],'Clockwise goes north, east, south, west.']]));
 BANK('a-geo','g3glb',[
@@ -157,18 +157,18 @@ BANK('a-geo','g3glb',[
 ],{
  "What is the imaginary line around the middle of the Earth?":"The equator is an imaginary line round the Earth's middle, halfway between the North and South Poles.",
  "The half of the Earth north of the equator is called...":"'Hemi' means half: the northern half of the Earth, above the equator, is the Northern Hemisphere.",
- "Is the UK in the Northern or Southern Hemisphere?":"The UK is far north of the equator, so it is in the Northern Hemisphere.",
+ "Is the UK in the Northern or Southern Hemisphere?":"The UK is far north of the equator. So it is in the Northern Hemisphere.",
  "Is Australia in the Northern or Southern Hemisphere?":"Australia lies south of the equator, so it is in the Southern Hemisphere.",
  "Which line passes through Greenwich in London?":"The Prime Meridian, 0 degrees longitude, runs through the Royal Observatory at Greenwich.",
  "Lines that go across a globe, east to west, are lines of...":"Lines of latitude go across, like rungs of a ladder. Hook: 'lat' is flat.",
  "Lines that run from pole to pole are lines of...":"Lines of longitude are long: they run all the way from the North Pole to the South Pole.",
  "Which tropic is north of the equator?":"The Tropic of Cancer runs about 23 degrees north of the equator, through the Sahara and India.",
- "Which tropic is south of the equator?":"The Tropic of Capricorn runs about 23 degrees south of the equator, through Australia, southern Africa and South America.",
+ "Which tropic is south of the equator?":"The Tropic of Capricorn is south of the equator. It goes through Australia and South America.",
  "What is the weather usually like near the equator?":"Near the equator the Sun is high in the sky all year round, so it stays hot.",
  "When it is summer in the UK, what season is it in Australia?":"When the north half of the Earth tilts towards the Sun, the south half tilts away, so the seasons are opposite.",
  "Which circle surrounds the North Pole region?":"The Arctic Circle surrounds the North Pole region. The Antarctic Circle is round the South Pole.",
  "How many hemispheres does the equator split the Earth into?":"The equator cuts the Earth into two halves: the Northern and the Southern Hemisphere."},T.mcs([
- ['Why are the seasons opposite in the UK and Australia?','The Earth is tilted, so one half leans towards the Sun while the other leans away',['Australia is closer to the Moon','The UK has more rain'],'The tilt means the two hemispheres take turns leaning towards the Sun.']]));
+ ['Why are the seasons opposite in the UK and Australia?','The Earth is tilted',['Australia is closer to the Moon','The UK has more rain'],'One half leans to the Sun. The other half leans away. They take turns.']]));
 BANK('a-geo','g4riv',[
  b('Follow a river: it begins at its source and ends at its mouth, at the sea.',C(['source ⛰️','→','mouth 🌊'])),
  b('On the way, tributaries join it. It loops in meanders across its floodplain.',C(['tributary','meander','floodplain'])),
@@ -176,16 +176,16 @@ BANK('a-geo','g4riv',[
  b('Water flows downhill. It wears away banks (erosion) and carries mud, sand and pebbles.',C(['downhill','erosion'])),
  b('Big rivers: the Severn is the UK\'s longest. The Thames flows through London. The Nile and the Amazon are the world\'s longest.',C(['Severn','Thames','Nile','Amazon']))
 ],{
- "Where does a river begin?":"A river begins at its source, often a spring or a boggy patch high in the hills.",
+ "Where does a river begin?":"A river begins at its source. It is often a spring high in the hills.",
  "Where does a river meet the sea?":"A river ends at its mouth, where it flows out into the sea.",
  "What is a smaller river that joins a bigger one called?":"A tributary is a smaller river or stream that flows into a bigger one.",
  "What is a big bend in a river called?":"A meander is a big loop in a river, made as the water wears away the outside of each bend.",
- "What is the wide part where a river meets the tide?":"An estuary is the wide mouth of a river, where fresh river water mixes with the salty tide.",
+ "What is the wide part where a river meets the tide?":"An estuary is the wide mouth of a river. Fresh river water mixes with the salty tide.",
  "Which is the longest river in the UK?":"The River Severn is about 354 km long, a little longer than the Thames.",
  "Which river flows through London?":"The Thames flows through the middle of London, past the Houses of Parliament.",
  "Which is one of the two longest rivers in the world?":"The Nile in Africa and the Amazon in South America are the two longest rivers in the world.",
  "Which great river flows through the South American rainforest?":"The Amazon flows across South America through the biggest rainforest on Earth.",
- "What is the land a river flows across and floods called?":"A floodplain is the flat land beside a river that gets covered with water when the river floods.",
+ "What is the land a river flows across and floods called?":"A floodplain is the flat land beside a river. Water covers it when the river floods.",
  "What do rivers carry down to the sea?":"Flowing water picks up mud, sand and pebbles and carries them downstream to the sea.",
  "What wears away a river's banks?":"Erosion means wearing away: fast water, and the stones it carries, wear away a river's banks.",
  "Which way does a river always flow?":"Gravity pulls water downhill, so a river always flows from high ground to lower ground."},T.mcs([
@@ -315,9 +315,9 @@ BANK('a-his','h3ord',[
  b('BC years count down towards the year 1. So 3000 BC is longer ago than 500 BC.',C(['3000 BC','→','500 BC','→','AD 1']))
 ],{
  "Which came first?":"The Stone Age came first, then the Bronze Age, then the Iron Age. Hook: Stone, Bronze, Iron, 'Some Bears Itch'.",
- "Which came after the Stone Age?":"After the Stone Age, people learned to make bronze, so the Bronze Age came next.",
- "Which came after the Bronze Age?":"Getting iron out of rock needs a much hotter fire than copper, so the Iron Age came after the Bronze Age.",
- "Who invaded Britain at the end of the Iron Age?":"The Romans invaded in AD 43, which ended the Iron Age in much of Britain.",
+ "Which came after the Stone Age?":"After the Stone Age, people learned to make bronze. So the Bronze Age came next.",
+ "Which came after the Bronze Age?":"Iron needs a much hotter fire than copper. So the Iron Age came after the Bronze Age.",
+ "Who invaded Britain at the end of the Iron Age?":"The Romans came in AD 43. That ended the Iron Age in much of Britain.",
  "What are the three parts of the Stone Age?":"The Stone Age had three parts: Old (Palaeolithic), Middle (Mesolithic) and New (Neolithic).",
  "What is the Old Stone Age also called?":"'Palaeo' means old and 'lithic' means stone: the Palaeolithic is the Old Stone Age.",
  "What is the New Stone Age also called?":"'Neo' means new: the Neolithic is the New Stone Age.",
@@ -327,7 +327,7 @@ BANK('a-his','h3ord',[
  "Which is longer ago: 3000 BC or 500 BC?":"BC years count backwards, so the bigger BC number is longer ago: 3000 BC came before 500 BC.",
  "Bronze is made by mixing copper with...":"Bronze is copper mixed with a little tin. Cornwall had lots of tin.",
  "Why were iron tools better than bronze tools?":"Iron is harder than bronze, and iron ore is found in many places, so iron tools were stronger and easier to come by."},T.mcs([
- ['Why is 3000 BC longer ago than 500 BC?','BC years count backwards, so bigger means earlier',['Bigger numbers are always later','They are the same'],'BC years count down towards the year 1, so the bigger BC number is further back.']]));
+ ['Why is 3000 BC longer ago than 500 BC?','BC years count backwards, so bigger means earlier',['Bigger numbers are always later','They are the same'],'BC years count down to the year 1. So the bigger BC number is longer ago.']]));
 BANK('a-his','h3life',[
  b('Old Stone Age people hunted and gathered. In the New Stone Age, farming began.',C(['🏹 hunting','🫐 gathering','🌾 farming'])),
  b('Tools were made of flint, dug from mines like Grimes Graves in Norfolk.',C(['flint','Grimes Graves'])),
@@ -336,32 +336,32 @@ BANK('a-his','h3life',[
 ],{
  "What did Old Stone Age people do for food?":"Old Stone Age people had no farms: they hunted animals and gathered berries, nuts and roots.",
  "What were early Stone Age tools made from?":"Flint is a hard stone that breaks into sharp edges: perfect for axes, knives and arrowheads.",
- "What is Skara Brae?":"Skara Brae is a New Stone Age village in Orkney, with stone beds and dressers still standing.",
- "What is Stonehenge?":"Stonehenge is a great circle of huge standing stones, begun in the Stone Age about 5,000 years ago.",
+ "What is Skara Brae?":"Skara Brae is a New Stone Age village in Orkney. Its stone beds are still there.",
+ "What is Stonehenge?":"Stonehenge is a great circle of huge stones. People began it in the Stone Age.",
  "In which county is Stonehenge?":"Stonehenge stands on Salisbury Plain, in Wiltshire.",
  "What were Iron Age hilltop forts called?":"Iron Age people built hill forts: hilltops ringed with banks and ditches, easy to defend.",
  "What did Iron Age people live in?":"Iron Age families lived in roundhouses with walls of wattle and daub.",
  "What were roundhouse roofs made of?":"Roundhouse roofs were thatched with straw or reeds, which kept the rain out.",
- "Which Iron Age queen of the Iceni fought the Romans?":"Boudica was queen of the Iceni, who rose up against the Romans in AD 60 or 61.",
+ "Which Iron Age queen of the Iceni fought the Romans?":"Boudica was queen of the Iceni. They fought the Romans.",
  "The Iceni tribe lived in which part of Britain?":"The Iceni lived in the land that is now Norfolk and north Suffolk.",
  "What are flint mines near Thetford called?":"Grimes Graves, near Thetford in Norfolk, is a field of Stone Age flint mines.",
- "Why did people build monuments like Stonehenge?":"Stonehenge lines up with the midsummer sunrise and midwinter sunset, so we think it was for ceremonies and marking the seasons.",
+ "Why did people build monuments like Stonehenge?":"Stonehenge lines up with the midsummer sunrise. So we think people met there on special days.",
  "What did Iron Age people start to use for buying things?":"Late in the Iron Age, tribes such as the Iceni made their own coins."},T.mcs([
- ['How do we know about Stone Age life when nobody wrote it down?','From things people left behind, like tools and houses',['From their diaries','From photographs'],'Archaeologists study objects and buildings, like the houses at Skara Brae.']]));
+ ['Nobody wrote about Stone Age life. How do we know about it?','From things people left behind',['From their diaries','From photographs'],'People dig up old tools and houses, like the houses at Skara Brae.']]));
 BANK('a-his','h4rom',[
  b('Roman Britain in order: Caesar visited, Claudius conquered in AD 43, Boudica rebelled, Hadrian built his wall, and the Romans left.',tl([['55 BC','Julius Caesar visits'],['AD 43','Claudius conquers'],['AD 60/61','Boudica\'s revolt'],['AD 122','Hadrian\'s Wall begun'],['AD 410','Romans leave']])),
  b('Roman names for towns: Londinium is London, Camulodunum is Colchester, Eboracum is York, Aquae Sulis is Bath.',C(['Londinium','Camulodunum','Eboracum','Aquae Sulis'])),
  b('Soldiers: a legionary served in a legion of about 5,000 men. They all spoke Latin.',C(['legionary','legion','Latin'])),
  b('Boudica burnt Colchester, London and St Albans, but the governor Suetonius Paulinus defeated her.',C(['Boudica','Suetonius Paulinus']))
 ],{
- "Which Roman leader first came to Britain in 55 BC?":"Julius Caesar came to Britain in 55 and 54 BC, but he went home without conquering it.",
+ "Which Roman leader first came to Britain in 55 BC?":"Julius Caesar came to Britain in 55 and 54 BC. But he went home without conquering it.",
  "Which emperor conquered Britain in AD 43?":"Emperor Claudius sent the army that conquered Britain in AD 43.",
- "Which queen led a revolt against the Romans?":"Boudica, queen of the Iceni, led a great revolt against the Romans in AD 60 or 61.",
+ "Which queen led a revolt against the Romans?":"Boudica, queen of the Iceni, fought the Romans in AD 60 or 61.",
  "Which Roman town did Boudica burn first?":"Boudica's army burnt Colchester first, then London and St Albans.",
  "What did the Romans call London?":"The Romans founded Londinium by the Thames, and our name London comes from it.",
  "What did the Romans call Colchester?":"Camulodunum, now Colchester, was the first Roman capital of Britain.",
  "Which wall did the Romans build across northern England?":"Emperor Hadrian had a wall built right across northern England, from coast to coast.",
- "Why was Hadrian's Wall built?":"Hadrian's Wall marked the edge of Roman Britain and let soldiers watch over the tribes to the north.",
+ "Why was Hadrian's Wall built?":"Hadrian's Wall marked the edge of Roman Britain. Soldiers could watch the tribes to the north.",
  "When did the Romans leave Britain?":"Roman rule in Britain ended around AD 410, when the army was needed to defend Rome.",
  "What was a Roman soldier called?":"A legionary was a trained Roman foot soldier who served in a legion.",
  "What was a group of about 5,000 Roman soldiers called?":"A legion had about 5,000 soldiers, split into groups of 80 called centuries.",
@@ -382,9 +382,9 @@ BANK('a-his','h4leg',[
  "Which Roman invention carried water to towns?":"Aqueducts were channels and bridges that carried fresh water downhill into towns.",
  "Which month is named after Julius Caesar?":"July is named after Julius Caesar: Julius, July.",
  "Which month is named after the emperor Augustus?":"August is named after Augustus, the first Roman emperor.",
- "What was a Roman house with a courtyard in the countryside called?":"A villa was a big Roman country house, often with a courtyard, mosaics and its own baths.",
+ "What was a Roman house with a courtyard in the countryside called?":"A villa was a big Roman country house. It often had mosaics and its own baths.",
  "Where did Romans watch gladiators fight?":"Gladiators fought in an amphitheatre: an oval arena with rows of seats all round.",
- "What was the town square and market in a Roman town called?":"The forum was the open square at the heart of a Roman town, for markets and meetings.",
+ "What was the town square and market in a Roman town called?":"The forum was the open square in the middle of a Roman town. People went there for markets.",
  "Which Roman god was king of the gods?":"Jupiter was king of the Roman gods, like Zeus for the Greeks.",
  "Which Roman god was the god of war?":"Mars was the Roman god of war; the red planet is named after him."},T.mcs([
  ['Why did the Romans build straight roads?','So soldiers could move quickly',['To look pretty','Because they had no maps'],'Straight roads are the shortest way, so armies and traders moved fast.']]));
@@ -419,7 +419,7 @@ BANK('a-his','h5vik',[
  "Which monastery did Vikings raid in AD 793?":"In AD 793, Vikings raided the monastery on Lindisfarne, Holy Island, off Northumberland.",
  "What did the Vikings call York?":"The Vikings captured York in 866 and called it Jorvik.",
  "What was the area of England ruled by the Vikings called?":"After Alfred made peace with the Viking leader Guthrum, the Vikings ruled the north and east: the Danelaw.",
- "What were Viking ships called?":"Viking longships were long and narrow, with oars and a sail, so they could cross seas and row up rivers.",
+ "What were Viking ships called?":"Viking longships were long and narrow. They had oars and a sail. So they could cross seas and row up rivers.",
  "What was money paid to Vikings to stop raids called?":"Danegeld means 'Danes' money': silver paid to Viking raiders to make them go away.",
  "Which Viking king ruled England, Denmark and Norway?":"Cnut became king of England in 1016, and later king of Denmark and Norway too.",
  "Which battle in 1066 did William of Normandy win?":"William of Normandy won the Battle of Hastings in October 1066. Stamford Bridge was Harold's win, weeks earlier.",
@@ -522,7 +522,7 @@ GEN('a-rsn','r3seq',[
  if(n[0]&&n.slice(1).every((x,i)=>x===n[i]*2)){rule='double each time';next=n[3]*2;show=n.slice(1).map((x,i)=>`${n[i]} × 2 = ${x}`)}
  else if(d.every(x=>x===d[0])){const k=d[0];rule=k>0?`add ${k} each time`:`take away ${-k} each time`;next=n[3]+k;show=n.slice(1).map((x,i)=>`${n[i]} ${k>0?'+':'−'} ${Math.abs(k)} = ${x}`)}
  else{const g=d[1]-d[0];rule=`the jump grows by ${g} each time: +${d.join(', +')}`;next=n[3]+d[2]+g;show=n.slice(1).map((x,i)=>`${n[i]} + ${d[i]} = ${x}`)}
- return[b(`Find the jumps: ${show.join(',  ')}.`,V.steps(show)),b(`The rule is: ${rule}.`),
+ return[b(`What are the jumps? ${show.join(',  ')}.`,V.steps(show)),b(`The rule is: ${rule}.`),
   rv(rule.startsWith('double')?`${n[3]} × 2 = ${next}. The next number is ${next}.`:`${n[3]} ${next>=n[3]?'+':'−'} ${Math.abs(next-n[3])} = ${next}. The next number is ${next}.`,C([...n.map(String),String(next)]))]},
  key=>[...T.mcs([
   ['What should you look at first in a number pattern?','The jump between each pair of numbers',['The biggest number','The first digit only'],'The jumps show the rule.'],
@@ -540,7 +540,7 @@ GEN('a-rsn','r3let',[
   ['In B, E, H, K the jump is...','3',['2','4'],'B to E: C, D, E is 3 steps.']]));
 /* r3code: secret codes, shift each letter */
 GEN('a-rsn','r3code',[
- b('In a shift code, every letter moves the same number of places along the alphabet.',abc(mk('CD'))),
+ b('In a shift code, every letter moves along the alphabet. They all move the same number of places.',abc(mk('CD'))),
  b('If CAT is DBU: C → D, A → B, T → U. Each letter moves 1 along.',C(['C → D','A → B','T → U']))
 ],it=>{const m=strip(it.say).match(/If (\w+) is written as (\w+), how is (\w+) written/)||[];const a=m[1]||'',ea=m[2]||'',w=m[3]||'';const n=(P(ea[0])-P(a[0])+26)%26;
  const out=w.split('').map(c=>Lt(P(c)+n)).join('');const wrap=w.split('').some(c=>P(c)+n>25);
@@ -563,7 +563,7 @@ GEN('a-rsn','r3ana',[
  b('"A puppy is a young dog." Use the same sentence for the next pair: "A kitten is a young cat."',C(['puppy → dog','kitten → cat']))
 ],it=>{const m=strip(it.say).match(/^(.+?) is to (.+?) as (.+?) is to/)||[];const a=m[1],bb=m[2],c=m[3],ans=A(it);const s=ANW[a]||[`${a} goes with ${bb}.`,`${c} goes with ...`,`${c} goes with ${ans}.`];
  return[b(`Make a sentence that links ${a} and ${bb}: "${s[0]}"`,C([a,'→',bb])),b(`Use the same sentence for ${c}: "${s[1]}"`,C([c,'→','?'])),rv(`"${s[2]}" So the answer is ${ans}.`,C([c,'→',ans]))]},
- T.mcs([['What is the best way to solve "hot is to cold as up is to..."?','Find the link (opposites), then use it again',['Pick a word that rhymes','Pick the longest word'],'Hot and cold are opposites, so up goes with its opposite: down.'],
+ T.mcs([['How do you solve "hot is to cold as up is to..."?','Find the link and use it again',['Pick a word that rhymes','Pick the longest word'],'Hot and cold are opposites, so up goes with its opposite: down.'],
   ['"Cow is to calf as sheep is to..." What is the link?','The second word is the baby',['The second word is food','They both say moo'],'A calf is a baby cow, so we want a baby sheep: a lamb.']]));
 /* r3odd: odd one out */
 const OOD={carrot:['fruits','a carrot is a vegetable'],circle:['colours','a circle is a shape'],oak:['animals','an oak is a tree'],March:['days of the week','March is a month'],
@@ -618,7 +618,7 @@ GEN('a-rsn','r4code',[
  const ns=T.nums((s.match(/word is ([\d ]+)\?/)||[])[1]||'');const w=ns.map(n=>AB[n-1]).join('');
  return[b('Turn each number back into a letter. Landmarks: E is 5, J is 10, O is 15, T is 20, Y is 25.',abc(mk(w))),b(`Start with ${ns[0]}: ${lmk(w[0])}.`),
   rv(`${ns.map((n,i)=>`${n} is ${w[i]}`).join(', ')}. The word is ${w}.`,C(ns.map((n,i)=>`${n} = ${w[i]}`)))]},
- T.mcs([['Why is it useful to know that J is 10?','You can count on or back from it instead of from A',['J is the most common letter','Every word has a J'],'Landmarks like E 5, J 10, O 15 save counting all the way from A.'],
+ T.mcs([['Why is it useful to know that J is 10?','You can count on or back from J',['J is the most common letter','Every word has a J'],'Landmarks like E 5, J 10, O 15 save counting all the way from A.'],
   ['If A is 1, what is E?','5',['4','6'],'A 1, B 2, C 3, D 4, E 5.']]));
 /* r4hid: hidden words */
 GEN('a-rsn','r4hid',[
@@ -764,9 +764,9 @@ WR('w3story',[
  b('Start a new paragraph for each part: beginning, middle and end. Then check your spellings.',C(['¶ beginning','¶ middle','¶ end']))
 ],['Does your story have a beginning, a problem and an ending?','Have you joined ideas with when, if, because or although?','Is each part in its own paragraph?','Are the words people say inside inverted commas?','Have you checked your spellings?'],[
  ['Why do we put speech inside inverted commas?','To show the exact words someone says',['To make the page look neat','To show where a paragraph ends'],'Inverted commas wrap round the exact words a character speaks.'],
- ['Why does a story need a problem in the middle?','It makes the reader want to find out what happens',['So the story is shorter','Because every story has a fox'],'A problem builds excitement until it is solved at the end.']]);
+ ['Why does a story need a problem in the middle?','The reader wants to find out more',['So the story is shorter','Because every story has a fox'],'A problem builds excitement until it is solved at the end.']]);
 WR('w3letter',[
- b('A letter has your address and the date at the top right, a greeting, paragraphs, and a sign-off.',card('<div style="text-align:right">12 Oak Lane, Bury<br>6 December</div>','<b>Dear</b> Julia Donaldson,')),
+ b('A letter has your address and the date at the top right. Then come a greeting, paragraphs and a sign-off.',card('<div style="text-align:right">12 Oak Lane, Bury<br>6 December</div>','<b>Dear</b> Julia Donaldson,')),
  b('Say what you enjoyed and why. Then ask your questions, each with a question mark.',card('I loved The Gruffalo <b>because</b> the mouse was so clever.','<b>How</b> do you think of your rhymes<b>?</b>','<b>Which</b> of your books is your favourite<b>?</b>')),
  b('End with a sign-off and your name.',card('<b>Best wishes,</b>','{KID}'))
 ],['Is your address and the date at the top right?','Did you start with Dear and the author\'s name?','Did you say what you enjoyed, and why?','Did you ask two questions, each ending with a question mark?','Did you sign off with Best wishes or Yours sincerely, and your name?'],[

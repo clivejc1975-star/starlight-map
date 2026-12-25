@@ -112,7 +112,7 @@ const rWalk=cols=>it=>{const [n,k]=N(it.big);const r=rInfo(n,k);
  const half=n-r.lo===k/2,other=r.a===r.lo?r.hi:r.lo;
  return[first,
   b(`Now look at the digit just to the right of the ${r.col} column: the ${r.nxt} digit. In ${fmt(n)} it is ${r.dg}. Is it 5 or more, or 4 or less?`,V.pv(n,cols,r.p-1)),
-  b(`Watch out: do not use the ${r.col} digit itself, and do not look further right than the ${r.nxt} digit.`),
+  b(`Watch out! Look only at the ${r.nxt} digit.`),
   rv(`${r.dg} is ${r.dg>=5?'5 or more, so round up':'4 or less, so round down'}. ${half?`${fmt(n)} is exactly halfway, and halfway rounds up`:`${fmt(n)} is nearer ${fmt(r.a)} than ${fmt(other)}`}. So ${fmt(n)} rounds to ${fmt(r.a)}.`)]};
 const rCue=it=>{const [n,k]=N(it.big);const r=rInfo(n,k);return `Find the two whole ${r.col} it sits between. Then look at the ${r.nxt} digit: 5 or more rounds up, 4 or less rounds down.`};
 const rLesson=(key,rule,ex1)=>lesson(key,ex=>{const k0=ex?N(ex.big)[1]:0;const two=ex1.filter(([,k])=>k!==k0).slice(0,2);return[b(rule),...two.map(([n,k])=>rWorked(n,k))]},
@@ -120,7 +120,7 @@ const rLesson=(key,rule,ex1)=>lesson(key,ex=>{const k0=ex?N(ex.big)[1]:0;const t
 
 const K3='L:f-pv:Round to 10, 100 or 1000';
 T.fix(K3,{
- lesson:rLesson(K3,'To round, find the two whole tens, hundreds or thousands the number sits between. Then look at the digit just to the right of the column you are rounding to: for the nearest 10, the ones digit; for the nearest 100, the tens digit; for the nearest 1,000, the hundreds digit. 5 or more rounds up. 4 or less rounds down.',
+ lesson:rLesson(K3,'To round to the nearest 10, look at the ones. For the nearest 100, look at the tens. For the nearest 1,000, look at the hundreds. 5 or more rounds up. 4 or less rounds down.',
   [[4236,10],[7162,100],[3481,1000]]),
  walk:rWalk(4),cue:rCue,
  why:T.mcs([['Why does 7,357 round to 7,000 to the nearest 1,000?','The hundreds digit is 3, which is less than 5',['The ones digit is 7, so it rounds up','We always round down'],'For the nearest 1,000, look at the hundreds digit. 3 is less than 5, so 7,357 is nearer 7,000 than 8,000.'],
@@ -129,7 +129,7 @@ T.fix(K3,{
 
 const K8='L:f-pv:Rounding big numbers';
 T.fix(K8,{
- lesson:rLesson(K8,'To round, find the column you are rounding to and the two whole numbers of that column it sits between. Then look at the digit just to its right: 5 or more rounds up, 4 or less rounds down. The digits further right do not matter.',
+ lesson:rLesson(K8,'To round, find the column you want. Then look at the digit just to its right. 5 or more rounds up. 4 or less rounds down. The digits further right do not matter.',
   [[261874,10],[48351,100],[312684,1000],[745120,10000],[238900,100000]]),
  walk:rWalk(6),cue:rCue,
  why:T.mcs([['Why does 702,948 round to 703,000 to the nearest 1,000?','The hundreds digit is 9, which is 5 or more',['The ones digit is 8, so it rounds up','We always round up'],'For the nearest 1,000, look at the hundreds digit. 9 is 5 or more, so round up from 702,000 to 703,000.'],
@@ -162,7 +162,7 @@ const romWalk=big5=>it=>{const s=strip(it.big);const letters=big5?'I, V, X, L, C
    b(`Their values follow a pattern: 1, 5, 10, then 5 tens, 10 tens${big5?', 5 hundreds, 10 hundreds':''}. Where is ${s} in the list?`),
    rv(`${s} is ${n}.`)];
   return[b(`Read ${s} from left to right. Split it into a group for each column: ${gs.join(' | ')}.`,V.chips(gs)),
-   b(`Work out each group. ${big5?'M is 1000, D is 500, ':''}C is 100, L is 50, X is 10, V is 5, I is 1. Watch out: a smaller letter before a bigger one takes away, it does not add.`),
+   b(`Work out each group. ${big5?'M is 1000, D is 500, ':''}C is 100, L is 50, X is 10, V is 5, I is 1. A smaller letter before a bigger one takes away.`),
    rv(gs.length>1?`${gs.map((g,i)=>`${g} = ${ps[i]}`).join(', ')}. ${ps.join(' + ')} = ${n}. So ${s} is ${n}.`:`${s} = ${n}. So ${s} is ${n}.`)]}
  const n=N(s)[0],ps=parts(n),r=toR(n);const tips=PAIRS.filter(([v])=>!ps.includes(v)&&v<(big5?1000:100)).slice(0,2);
  return[b(ps.length>1?`Split ${n} into ${big5?'thousands, hundreds, ':''}tens and ones: ${ps.join(' + ')}.`:`${n} is just one part: ${n}.`),
@@ -174,21 +174,21 @@ const romCue=big5=>it=>{const s=strip(it.big);if(isRom(s))return 'Split it into 
 const K4='L:f-pv:Roman numerals to 100';
 T.fix(K4,{
  lesson:lesson(K4,ex=>{const ps0=romN(ex);const [rd,wr]=romPick([47,83,64,29,36,71,58,92],ps0);const t=x=>x-x%10,o=x=>x%10;const pr=PAIRS.filter(([v])=>v<100&&!ps0.includes(v));const p1=pr.find(([v])=>v<10),p2=pr.find(([v])=>v>=10);return[
-  b(`Romans wrote numbers with letters: I is 1, V is 5, X is 10, L is 50, C is 100. Letters are added, biggest first. But a smaller letter BEFORE a bigger one takes away: ${[p1,p2].map(([v,r])=>`${r} is ${LV[r[1]]} take away ${LV[r[0]]}, which is ${v}`).join('. ')}.`,V.chips(['I = 1','V = 5','X = 10','L = 50','C = 100'])),
-  b(`To read one, split it into a tens group and a ones group: ${toR(rd)} is ${toR(t(rd))} and ${toR(o(rd))}. ${toR(t(rd))} = ${t(rd)} and ${toR(o(rd))} = ${o(rd)}, so ${toR(rd)} is ${rd}.`,V.chips([toR(t(rd))+' = '+t(rd),toR(o(rd))+' = '+o(rd)])),
+  b(`Roman numbers use letters: I is 1, V is 5, X is 10, L is 50, C is 100. But a smaller letter BEFORE a bigger one takes away. ${[p1,p2].map(([v,r])=>`${r} is ${LV[r[1]]} take away ${LV[r[0]]}, which is ${v}`).join('. ')}.`,V.chips(['I = 1','V = 5','X = 10','L = 50','C = 100'])),
+  b(`Split it into tens and ones. ${toR(rd)} is ${toR(t(rd))} and ${toR(o(rd))}. ${toR(t(rd))} = ${t(rd)} and ${toR(o(rd))} = ${o(rd)}. So ${toR(rd)} is ${rd}.`,V.chips([toR(t(rd))+' = '+t(rd),toR(o(rd))+' = '+o(rd)])),
   b(`To write one, split the number into tens and ones: ${wr} = ${t(wr)} + ${o(wr)}. ${t(wr)} is ${toR(t(wr))} and ${o(wr)} is ${toR(o(wr))}. Join them: ${toR(wr)}.`,V.chips([`${t(wr)} → ${toR(t(wr))}`,`${o(wr)} → ${toR(o(wr))}`]))]},
   ex=>{const s=strip(ex.big);return isRom(s)?tapCh(ex,`Your turn: what number is ${s}? Split it into groups first.`):tapCh(ex,`Your turn: how do you write ${s} in Roman numerals? Split it into tens and ones first.`)},ex=>romN(ex).length<2),
  walk:romWalk(false),cue:romCue(false),
- why:T.mcs([['Why is IV 4 and not 6?','I comes before V, so you take 1 away from 5',['I and V add up to 4','Because I is the first letter'],'A smaller letter before a bigger one takes away: 5 − 1 = 4. With the I after the V, VI is 5 + 1 = 6.'],
-  ['Which of these is 90?','XC',['LXL','VC'],'X before C means 100 take away 10, which is 90. Romans only put I before V or X, and X before L or C, so VC and LXL are not used.'],
+ why:T.mcs([['Why is IV 4 and not 6?','I is before V, so take 1 away',['I and V add up to 4','Because I is the first letter'],'A smaller letter before a bigger one takes away: 5 − 1 = 4. VI is different. The I comes after the V: 5 + 1 = 6.'],
+  ['Which of these is 90?','XC',['LXL','VC'],'X before C means 100 take away 10, which is 90. The Romans never wrote VC or LXL.'],
   ['How do you write 49?','XLIX',['IL','XXXXVIIII'],'Split 49 into 40 + 9. 40 is XL and 9 is IX, so 49 is XLIX. I can only be taken away from V or X, so IL is not allowed.']])});
 
 const K9='L:f-pv:Roman numerals to 1000 and years';
 T.fix(K9,{
  lesson:lesson(K9,ex=>{const ps0=romN(ex);const [yr,rd]=romPick([1984,1666,1847,2013,1350],ps0,[742,519,386,927,263]);const yp=parts(yr),rp=parts(rd);const pr=[[400,'CD'],[900,'CM'],[90,'XC'],[40,'XL']].filter(([v])=>!ps0.includes(v)).slice(0,2);return[
-  b(`Two more letters: D is 500 and M is 1000. The take-away rule works for bigger letters too: ${pr.map(([v,r])=>`${r} is ${LV[r[1]]} take away ${LV[r[0]]}, which is ${v}`).join(', and ')}.`,V.chips(['D = 500','M = 1000',...pr.map(([v,r])=>`${r} = ${v}`)])),
+  b(`Two more letters: D is 500 and M is 1000. The take-away rule still works. ${pr.map(([v,r])=>`${r} is ${LV[r[1]]} take away ${LV[r[0]]}, which is ${v}`).join('. ')}.`,V.chips(['D = 500','M = 1000',...pr.map(([v,r])=>`${r} = ${v}`)])),
   b(`To write a number or a year, split it into thousands, hundreds, tens and ones: ${yr} = ${yp.join(' + ')}. Write each part: ${yp.map(toR).join(' + ')}. Join them: ${toR(yr)}.`,V.chips(yp.map(p=>`${p} → ${toR(p)}`))),
-  b(`To read one, split it into a group for each column: ${toR(rd)} is ${rp.map(toR).join(' | ')}, which is ${rp.join(' + ')} = ${rd}. Years at the end of films and on old buildings are often written this way.`,V.chips(rp.map(p=>`${toR(p)} = ${p}`)))]},
+  b(`Split it into a group for each column. ${toR(rd)} is ${rp.map(toR).join(' | ')}, which is ${rp.join(' + ')} = ${rd}. You see years written this way on old buildings.`,V.chips(rp.map(p=>`${toR(p)} = ${p}`)))]},
   ex=>{const s=strip(ex.big);const yr=/year/.test(strip(ex.line));return isRom(s)?tapCh(ex,`Your turn: what ${yr?'year':'number'} is ${s}? Split it into groups first.`):tapCh(ex,`Your turn: how do you write ${yr?'the year ':''}${s} in Roman numerals? Split it into thousands, hundreds, tens and ones.`)},ex=>romN(ex).length<2),
  walk:romWalk(true),cue:romCue(true),
  why:T.mcs([['Why is CM 900?','C before M means 1000 take away 100',['C and M add up to 900','C is worth 900'],'A smaller letter before a bigger one takes away: 1000 − 100 = 900.'],
@@ -206,7 +206,7 @@ T.fix(K7,{
   b('609,269 − 10,000: the ten thousands digit is 0, so exchange first. 6 hundred thousands become 5, and the 0 ten thousands become 10. Take 1 away: 9. So 599,269.',V.pv(599269,6,4))],
   ex=>{const e=p10(ex);return tapCh(ex,`Your turn: ${fmt(e.n)} ${e.more?'+':'−'} ${fmt(e.k)}. Which column changes?`)}),
  walk:it=>{const {n,k,more,p,d,d2,a}=p10(it);const nx=COLS[p+1];let step;
-  if(more&&d===9)step=`It is 9, and 9 + 1 = 10. A column can only hold one digit, so write 0 there and carry 1 into the ${nx} column.${d2===9?' That digit is 9 too, so carry again.':''}`;
+  if(more&&d===9)step=`It is 9, and 9 + 1 = 10. So write 0 there. Carry 1 into the ${nx} column.${d2===9?' That digit is 9 too, so carry again.':''}`;
   else if(more)step='Add 1 to that digit. Every other digit stays the same.';
   else if(d===0)step=`It is 0, so you cannot take 1 away yet. Exchange: take 1 from the ${nx} column, which makes 10 ${COLS[p]}. Then take 1 from the 10.${d2===0?` The ${nx} digit is 0 too, so exchange from further left first.`:''}`;
   else step='Take 1 from that digit. Every other digit stays the same.';
@@ -274,38 +274,38 @@ const shapeUnit=(key,o)=>T.fix(key,{
  walk:it=>{const ob=objOf(it);return[b(o.w1(ob)),b(o.w2(ob)),rv(o.w3(ob),rightPic(it))]},
  cue:o.cue,why:T.mcs(o.why)});
 shapeUnit('L:f-fr:Half of a shape',{n:2,k:1,rule:'A half is one of 2 EQUAL parts. Both parts must be exactly the same size.',
- good:nm=>`This ${nm} is cut into 2 parts that are the same size. Each part is a half.`,
- bad:nm=>`These are not halves. The first ${nm} has 2 parts, but one is bigger. The second has more than 2 parts.`,other:ob=>fshape(ob,3,1,false,0,0),
+ good:nm=>`This ${nm} has 2 parts. They are the same size. Each part is a half.`,
+ bad:nm=>`These are not halves. In one, the parts are not the same size. The other has too many parts.`,other:ob=>fshape(ob,3,1,false,0,0),
  ask:nm=>`which ${nm} is cut exactly in half? Look for 2 parts the same size.`,
  w1:nm=>`Look at each ${nm}. Count the parts. Halves means exactly 2 parts.`,
- w2:()=>'Now check the 2 parts. Fold it in your head: do they match exactly? A cut that makes one big part and one small part does not make halves.',
+ w2:()=>'Look at the 2 parts. Are they the same size?',
  w3:nm=>`This ${nm}: 2 parts, both the same size. Each part is a half.`,
- cue:'Find the one with exactly 2 parts that are the same size.',
- why:[['A sandwich is cut into 2 pieces, one big and one small. Is each piece a half?','No, halves must be the same size',['Yes, there are 2 pieces','Yes, if you eat both pieces'],'A half is one of 2 EQUAL parts. A big piece and a small piece are not halves.'],
-  ['A pizza is cut into 3 equal pieces. Is it cut in half?','No, halves means 2 equal parts',['Yes, the pieces are equal','Yes, any cut makes halves'],'Halves are 2 equal parts. 3 equal parts are not halves.'],
-  ['How many halves make a whole?','2',['1','4'],'A whole cut into 2 equal parts gives 2 halves. Put them back together and you have the whole again.']]});
-shapeUnit('L:f-fr:Quarter of a shape',{n:4,k:1,rule:'A quarter is one of 4 EQUAL parts. To find one quarter coloured in, look for 4 parts the same size with just 1 part coloured.',
- good:nm=>`This ${nm} is cut into 4 equal parts and 1 part is coloured: one quarter.`,
- bad:nm=>`Not one quarter: the first ${nm} has 4 parts of different sizes. The second has only 2 parts: that is a half.`,other:ob=>fshape(ob,2,1,false,0,0),
+ cue:'Find one with 2 parts the same size.',
+ why:[['One big bit and one small bit. Is that cut in half?','No',['Yes'],'Halves are the same size. These are not the same.'],
+  ['A pizza is cut into 3 parts. Is it cut in half?','No',['Yes'],'Halves means 2 parts. This has 3 parts.'],
+  ['How many halves make a whole?','2',['1','4'],'Cut it in 2 for halves. Put 2 halves back to make the whole.']]});
+shapeUnit('L:f-fr:Quarter of a shape',{n:4,k:1,rule:'Quarters are 4 parts, all the same size. One quarter is 1 of the 4.',
+ good:nm=>`This ${nm} has 4 equal parts. 1 part is coloured. That is one quarter.`,
+ bad:nm=>`These are not quarters. One has parts of different sizes. One has just 2 parts.`,other:ob=>fshape(ob,2,1,false,0,0),
  ask:nm=>`which ${nm} has one quarter coloured in?`,
  w1:()=>'Count the parts in each picture. A quarter needs 4 parts.',
  w2:()=>'Now check: are the 4 parts the same size? Is just 1 part coloured?',
  w3:nm=>`This ${nm}: 4 equal parts and 1 part coloured. That is one quarter.`,
  cue:'Look for 4 equal parts with just 1 part coloured.',
- why:[['A pizza is cut into 4 pieces of different sizes. Is each piece a quarter?','No, quarters must be 4 equal parts',['Yes, there are 4 pieces','Yes, if the pieces are round'],'A quarter is one of 4 EQUAL parts. Pieces of different sizes are not quarters.'],
-  ['How many quarters make a whole?','4',['2','1'],'A whole cut into 4 equal parts gives 4 quarters. All 4 together make the whole.'],
-  ['Why is one quarter of a cake smaller than one half of the same cake?','The cake is cut into more parts, so each part is smaller',['Because 4 is bigger than 2','Because quarters are round'],'Halves cut the cake into 2 parts, quarters into 4. More equal parts from the same cake means smaller parts.']]});
-shapeUnit('L:f-fr:Thirds of a shape',{n:3,k:1,rule:'A third is one of 3 EQUAL parts. To find one third coloured in, look for 3 parts the same size with just 1 part coloured.',
- good:nm=>`This ${nm} is cut into 3 equal parts and 1 part is coloured: one third.`,
+ why:[['A pizza is cut into 4. The bits are not the same size. Are they quarters?','No',['Yes'],'Quarters are all the same size.'],
+  ['How many quarters make a whole?','4',['2','1'],'Cut it in 4 for quarters. Put 4 quarters back to make the whole.'],
+  ['Which is smaller, one half or one quarter of a cake?','One quarter',['One half','The same'],'We cut the cake into more parts. So each part is smaller.']]});
+shapeUnit('L:f-fr:Thirds of a shape',{n:3,k:1,rule:'Thirds are 3 parts, all the same size. One third is 1 of the 3.',
+ good:nm=>`This ${nm} has 3 equal parts. 1 part is coloured. That is one third.`,
  bad:nm=>`Not one third: the first ${nm} has 3 parts of different sizes. The second has 4 parts: those are quarters.`,other:ob=>fshape(ob,4,1,false,0,0),
  ask:nm=>`which ${nm} has one third coloured in?`,
  w1:()=>'Count the parts in each picture. A third needs 3 parts.',
  w2:()=>'Now check: are the 3 parts the same size? Is just 1 part coloured?',
  w3:nm=>`This ${nm}: 3 equal parts and 1 part coloured. That is one third.`,
  cue:'Look for 3 equal parts with just 1 part coloured.',
- why:[['A cake is cut into 3 pieces of different sizes. Is one piece a third?','No, thirds must be 3 equal parts',['Yes, there are 3 pieces','Yes, if you pick the biggest'],'A third is one of 3 EQUAL parts. Pieces of different sizes are not thirds.'],
-  ['How many thirds make a whole?','3',['2','4'],'A whole cut into 3 equal parts gives 3 thirds. All 3 together make the whole.'],
-  ['Which is bigger: one third or one quarter of the same pizza?','One third',['One quarter','They are the same'],'Thirds cut the pizza into 3 equal parts, quarters into 4. Fewer parts means bigger parts, so one third is bigger.']]});
+ why:[['A cake is cut into 3. The bits are not the same size. Are they thirds?','No',['Yes'],'Thirds are all the same size.'],
+  ['How many thirds make a whole?','3',['2','4'],'Cut it in 3 for thirds. Put 3 thirds back to make the whole.'],
+  ['Which is bigger, one third or one quarter of a pizza?','One third',['One quarter','The same'],'Thirds are 3 parts. Quarters are 4 parts. Fewer parts means bigger parts.']]});
 
 /* ---------- sharing amounts: half, quarter, third ---------- */
 const EMO={strawberries:'🍓',cupcakes:'🧁',gems:'💎',stars:'⭐',hearts:'❤️'};
@@ -314,65 +314,65 @@ const groups=(e,g,each)=>V.chips(Array.from({length:g},()=>e.repeat(each)));
 const rounds=(e,g,n)=>`<div style="display:flex;flex-direction:column;gap:6px;align-items:center">${Array.from({length:n/g},()=>`<div style="font-size:34px;letter-spacing:14px">${e.repeat(g)}</div>`).join('')}</div>`;
 const amtUnit=(key,o)=>T.fix(key,{
  lesson:lesson(key,ex=>{const n0=ex?amtParse(ex).n:0;const n=o.ex.find(x=>x!==n0);const each=n/o.g;return[b(o.rule),
-  b(`${o.cap} of ${n}: deal them out one at a time into ${NW[o.g]} groups, round and round, until none are left.`,rounds('🍓',o.g,n)),
-  b(`Each group has ${each}. So ${o.name} of ${n} is ${each}. Check: ${Array(o.g).fill(each).join(' + ')} = ${n}.`,groups('🍓',o.g,each))]},
+  b(`${o.cap} of ${n}: share them into ${NW[o.g]} groups. Go on until none are left.`,rounds('🍓',o.g,n)),
+  b(`Each group has ${each}. So ${o.name} of ${n} is ${each}.`,groups('🍓',o.g,each))]},
   ex=>{const {n}=amtParse(ex);return tapCh(ex,`Your turn: ${o.name} of ${n}. Share into ${NW[o.g]} equal groups.`)}),
  walk:it=>{const {n,thing,e}=amtParse(it),each=n/o.g;return[
-  b(`Deal the ${n} ${thing} into ${NW[o.g]} groups: one to each group, then go round again, until none are left. Each row here is one round.`,rounds(e,o.g,n)),
-  b(`Now count how many are in just one group. Watch out: ${o.name} is one group, not all of them.`),
-  rv(`There are ${each} in each group. ${o.cap} of ${n} is ${each}. Check: ${Array(o.g).fill(each).join(' + ')} = ${n}.`,groups(e,o.g,each))]},
- cue:it=>`Share ${amtParse(it).n} into ${NW[o.g]} equal groups, one to each group at a time. Then count one group.`,
+  b(`Put one ${thing} in each group. Go round again. Stop when all ${n} are shared.`,rounds(e,o.g,n)),
+  b(`Now count just one group. That is ${o.name}.`),
+  rv(`There are ${each} in each group. So ${o.name} of ${n} is ${each}.`,groups(e,o.g,each))]},
+ cue:it=>`Share ${amtParse(it).n} into ${NW[o.g]} groups. Count one group.`,
  why:T.mcs(o.why)});
 amtUnit('L:f-fr:Half of an amount',{g:2,name:'half',cap:'Half',ex:[8,10],rule:'To find half, share into 2 equal groups: one for you, one for me, until none are left.',
- why:[['How do you find half of 10?','Share 10 into 2 equal groups: 5 in each',['Take away 2','Count to 10'],'Half means 2 equal groups. 5 and 5 make 10.'],
-  ['Can you share 7 sweets into 2 equal groups without cutting one?','No, 1 is left over',['Yes, 3 and 3','Yes, 4 and 4'],'3 and 3 is only 6, and 4 and 4 is 8. With 7 sweets, 1 is always left over.'],
-  ['Half of 6 is 3. How can you check?','3 and 3 make 6',['3 and 6 make 9','6 take away 1 is 5'],'Both halves are the same, and together they make the whole amount: 3 and 3 make 6.']]});
-amtUnit('L:f-fr:Quarter of an amount',{g:4,name:'a quarter',cap:'A quarter',ex:[8,12],rule:'To find a quarter, share into 4 equal groups. Give one to each group, then go round again.',
- why:[['How do you find a quarter of 8?','Share 8 into 4 equal groups: 2 in each',['Share 8 into 2 equal groups','Take away 4'],'A quarter means 4 equal groups. 2 in each group: 2, 4, 6, 8.'],
-  ['A quarter of 12 is 3. How can you check?','3 + 3 + 3 + 3 = 12',['3 + 3 = 12','12 + 3 = 15'],'4 equal groups of 3 make 12 altogether: 3, 6, 9, 12.'],
-  ['Which is more: half of 8 or a quarter of 8?','Half of 8',['A quarter of 8','They are the same'],'Half of 8 is 4 and a quarter of 8 is 2. Sharing into fewer groups gives more in each group.']]});
+ why:[['5 and 5 make 10. What is half of 10?','5',['10','8'],'Half means 2 groups the same. 5 and 5.'],
+  ['7 sweets for 2 friends. How many are left over?','1',['0','3'],'3 for you and 3 for me. 1 is left over.'],
+  ['Half of 6 is 3. What is 3 + 3?','6',['9','5'],'Two halves make the whole. 3 + 3 = 6.']]});
+amtUnit('L:f-fr:Quarter of an amount',{g:4,name:'a quarter',cap:'A quarter',ex:[8,12],rule:'To find a quarter, share into 4 groups. Give one to each. Go round again.',
+ why:[['We want a quarter of 8. How many groups do we make?','4',['2','8'],'A quarter means 4 groups the same. Each group has 2.'],
+  ['A quarter of 12 is 3. Which sum is right?','3 + 3 + 3 + 3 = 12',['3 + 3 = 12','12 + 3 = 15'],'A quarter means 4 groups. 4 groups of 3 make 12.'],
+  ['Which is more, half of 8 or a quarter of 8?','Half of 8',['A quarter of 8','The same'],'Half of 8 is 4. A quarter of 8 is 2.']]});
 amtUnit('L:f-fr:A third of an amount',{g:3,name:'a third',cap:'A third',ex:[12,6],rule:'To find a third, share into 3 equal groups. Give one to each group, then go round again.',
- why:[['How do you find a third of 12?','Share 12 into 3 equal groups: 4 in each',['Share 12 into 2 equal groups','Take away 3'],'A third means 3 equal groups. 4 in each group: 4 + 4 + 4 = 12.'],
-  ['A third of 15 is 5. How can you check?','5 + 5 + 5 = 15',['5 + 5 = 15','15 + 3 = 18'],'3 equal groups of 5 make 15 altogether.'],
-  ['Which is more: a third of 12 or a quarter of 12?','A third of 12',['A quarter of 12','They are the same'],'A third of 12 is 4 and a quarter of 12 is 3. Sharing into fewer groups gives more in each group.']]});
+ why:[['We want a third of 12. How many groups do we make?','3',['2','12'],'A third means 3 groups the same. Each group has 4.'],
+  ['A third of 15 is 5. Which sum is right?','5 + 5 + 5 = 15',['5 + 5 = 10','15 + 3 = 18'],'A third means 3 groups. 3 groups of 5 make 15.'],
+  ['Which is more, a third of 12 or a quarter of 12?','A third of 12',['A quarter of 12','The same'],'A third of 12 is 4. A quarter of 12 is 3.']]});
 
 /* ---------- naming fractions (Year 2) ---------- */
 const PLW={2:'halves',3:'thirds',4:'quarters',10:'tenths'};
 const K13='L:f-fr:Three quarters';
 T.fix(K13,{
  lesson:lesson(K13,ex=>{const [n0,d0]=String(ex&&ex.ans||'').split('/').map(Number);const [n,d]=n0===3&&d0===4?[1,3]:[3,4];return[
-  b('The BOTTOM number says how many equal parts the whole is cut into. 2 equal parts are halves, 3 are thirds, 4 are quarters.',row(pie(2,0),pie(3,0),pie(4,0))),
+  b('The bottom number is how many equal parts. 2 is halves. 3 is thirds. 4 is quarters.',row(pie(2,0),pie(3,0),pie(4,0))),
   b('The TOP number says how many of those parts are coloured.'),
   b(`This cake has ${d} equal parts, so they are ${PLW[d]}. ${n} ${n===1?'is':'are'} coloured: ${n}/${d}.`,row(pie(d,n)))]},
   ex=>tapCh(ex,'Your turn: what fraction is coloured? Count all the parts, then the coloured parts.',{html:row(ex.scene||'')})),
  walk:it=>{const [n,d]=String(it.ans).split('/').map(Number);return[
-  b('Count all the equal parts of the cake. That number goes on the bottom, and it names the parts: 2 parts are halves, 3 are thirds, 4 are quarters.',row(it.scene||'')),
+  b('Count all the parts. That number goes on the bottom.',row(it.scene||'')),
   b('Now count only the coloured parts. That number goes on the top. Watch out: do not count the white parts.'),
   rv(`${d} equal parts, so they are ${PLW[d]}. ${n} ${n===1?'is':'are'} coloured, so the fraction is ${n}/${d}.`,row(it.scene||''))]},
  cue:'Count all the equal parts for the bottom number. Count the coloured parts for the top number.',
- why:T.mcs([['Why is the bottom number 4 in three quarters?','The whole is cut into 4 equal parts',['3 parts are coloured','Because 4 is bigger than 3'],'The bottom number tells you how many equal parts the whole has. 4 equal parts are quarters.'],
-  ['A cake is cut into 4 equal parts and 3 are coloured. What fraction is coloured?','three quarters',['one quarter','one third'],'4 equal parts are quarters. 3 of them are coloured: three quarters.'],
-  ['A pizza has 4 equal slices. You eat 1. What fraction is left?','three quarters',['one quarter','one half'],'4 quarters make the whole pizza. Eat 1 quarter and 3 quarters are left.']])});
+ why:T.mcs([['Three quarters. How many parts is the whole cut into?','4',['3','1'],'Quarters means 4 equal parts.'],
+  ['A cake has 4 equal parts. 3 are coloured. How much is that?','three quarters',['one quarter','one third'],'4 parts are quarters. 3 are coloured. That is three quarters.'],
+  ['A pizza has 4 quarters. You eat 1. How much is left?','three quarters',['one quarter','one half'],'4 quarters take away 1 leaves 3 quarters.']])});
 
 const K14='L:f-fr:Two quarters is a half';
 const revQ=it=>/How many quarters/.test(strip(it.line));
 T.fix(K14,{
  lesson:lesson(K14,()=>[
-  b('To see if two fractions are the same, take the same whole cut in two ways, put one under the other, and look where the colour stops.'),
-  b('This strip is cut into 4 quarters, and all 4 are coloured. Under it, a strip cut into 2 halves, both coloured. The colour stops in the same place: 4 quarters cover the same as 2 halves, the whole strip.',V.frac(4,4)+V.frac(2,2)),
+  b('Are two fractions the same? Put one under the other. See where the colour stops.'),
+  b('The top has 4 quarters. The bottom has 2 halves. The colour stops in the same place.',V.frac(4,4)+V.frac(2,2)),
   b('Now 1 quarter is coloured, and 1 half. The quarter stops sooner: one quarter is smaller than one half.',V.frac(1,4)+V.frac(1,2))],
   ex=>tapCh(ex,revQ(ex)?'Your turn: half is coloured. How many quarters cover the same? Look where the colour stops.':'Your turn: two quarters are coloured. Which fraction covers the same? Look where the colour stops.',{html:row(ex.big,ex.scene||'')})),
  walk:it=>{const ob=objOf(it);if(revQ(it))return[
    b(`Half of the ${ob} is coloured. Picture the whole ${ob} cut into 4 equal parts: quarters.`,V.frac(1,2)),
    b('Count how many of those quarters fit inside the coloured half.'),
    rv('2 quarters fit exactly inside the half. So 1/2 = 2/4.',V.frac(1,2)+V.frac(2,4))];
-  return[b(`The ${ob} is cut into 4 equal parts and 2 are coloured.`,V.frac(2,4)),
-   b('Look where the colour stops. Is it at the middle of the whole? Watch out: one quarter is only half of a half.'),
+  return[b(`The ${ob} has 4 equal parts. 2 are coloured.`,V.frac(2,4)),
+   b('Look where the colour stops. Is it in the middle?'),
    rv('The colour stops at the middle: 2 quarters cover exactly one half. So 2/4 = 1/2.',V.frac(2,4)+V.frac(1,2))]},
  cue:it=>revQ(it)?'Count the quarters that fit inside the coloured half.':'Look where the colour stops. Compare it with the whole cut into halves.',
- why:T.mcs([['Why are two quarters the same as one half?','They cover the same amount of the whole',['Because 2 and 2 make 4','They are not the same'],'Cut a half into 2 equal pieces: each piece is a quarter. So 2 quarters fill exactly one half.'],
-  ['How many quarters make one half?','2',['4','1'],'A whole has 4 quarters. Half of the whole is half of them: 2 quarters.'],
-  ['Ben ate 2 quarters of a pizza. Sam ate half of the same size pizza. Who ate more?','They ate the same',['Ben, because 2 is more than 1','Sam, because a half is bigger than a quarter'],'2 quarters cover exactly one half, so they ate the same amount.']])});
+ why:T.mcs([['Which is the same as one half?','two quarters',['one quarter','three quarters'],'Cut a half into 2 the same. You get 2 quarters.'],
+  ['How many quarters make one half?','2',['4','1'],'The whole is 4 quarters. Half of 4 is 2.'],
+  ['Ben eats 2 quarters of a pizza. Sam eats half. Who eats more?','They eat the same',['Ben','Sam'],'2 quarters is the same as one half.']])});
 
 /* ---------- fractions of amounts (Year 3) ---------- */
 const K15='L:f-fr:Fractions of amounts';
@@ -380,7 +380,7 @@ const foParse=it=>{const n=N(strip(it.big));return{d:n[1],amt:n[2]}};
 const WEX={2:[14,7],3:[15,5],4:[20,5],5:[30,6],10:[40,4]};
 T.fix(K15,{
  lesson:lesson(K15,ex=>{const d0=ex?foParse(ex).d:0;const two=[3,5,4,10,2].filter(d=>d!==d0).slice(0,2);return[
-  b('A unit fraction has 1 on top. To find it of an amount, share the amount into as many equal parts as the bottom number says. That is the same as dividing by the bottom number.'),
+  b('A unit fraction has 1 on top. To find one fifth of 20, share 20 into 5 equal parts. So divide by the bottom number.'),
   ...two.map(d=>{const [n,e]=WEX[d];return b(`1/${d} of ${n}: share ${n} into ${d} equal parts. ${n} ÷ ${d} = ${e}. So 1/${d} of ${n} is ${e}.`,V.bar(Array.from({length:d},()=>({v:1,label:e})),n))})]},
   ex=>{const {d,amt}=foParse(ex);return tapCh(ex,`Your turn: 1/${d} of ${amt}. Divide by the bottom number.`)}),
  walk:it=>{const {d,amt}=foParse(it),e=amt/d;return[
@@ -406,9 +406,9 @@ T.fix(K16,{
   b('The fewer parts the whole is cut into, the bigger each part. Which has the fewest parts? Watch out: a bigger bottom number means a smaller part.'),
   rv(`${m} is the smallest bottom number, so its parts are the biggest. ${cap(A(it))} is the biggest.`)]},
  cue:'Look at the bottom numbers. Fewer equal parts means bigger parts.',
- why:T.mcs([['Ben says one fifth is bigger than one quarter, because 5 is bigger than 4. Is Ben right?','No: fifths cut the whole into more parts, so a quarter is bigger',['Yes, 5 is bigger than 4','They are the same size'],'Quarters are 4 equal parts and fifths are 5. Cutting the same whole into more parts makes each part smaller, so one quarter is bigger.'],
-  ['Why is one half bigger than one tenth?','A whole cut into 2 parts has bigger parts than one cut into 10',['Because 10 is bigger, so a tenth is bigger','Because a half is a different shape'],'Halves: 2 equal parts. Tenths: 10 equal parts. Fewer parts means bigger parts.'],
-  ['Which is the smallest: one third, one eighth or one fifth?','one eighth',['one third','one fifth'],'Eighths cut the whole into 8 parts, the most of the three, so one eighth is the smallest part.']])});
+ why:T.mcs([['Ben says one fifth is bigger than one quarter. Is Ben right?','No, a quarter is bigger',['Yes, a fifth is bigger','They are the same size'],'Cut a cake into 4. Cut it into 5. More parts means smaller parts. So one quarter is bigger.'],
+  ['Why is one half bigger than one tenth?','2 parts are bigger than 10 parts',['10 is bigger than 2','A half is a different shape'],'Halves are 2 equal parts. Tenths are 10 equal parts. Fewer parts means bigger parts.'],
+  ['Which is the smallest: one third, one eighth or one fifth?','one eighth',['one third','one fifth'],'Eighths cut the whole into 8 parts. That is the most parts. So one eighth is the smallest.']])});
 
 /* ---------- adding fractions (Year 3) ---------- */
 const K17='L:f-fr:Add fractions';
@@ -424,8 +424,8 @@ T.fix(K17,{
   b(`Count the parts: ${a} ${a===1?FW[d][0]:FW[d][1]} and ${c} more. Add the top numbers. Watch out: do not add the bottom numbers.`),
   rv(`${a} + ${c} = ${a+c}, so ${a}/${d} + ${c}/${d} = ${a+c}/${d}.`,V.frac(a+c,d),{say:`${a} plus ${c} is ${a+c}, so the answer is ${A(it)}.`})]},
  cue:it=>{const {d}=afParse(it);return `The bottom numbers are both ${d}, so keep ${d}. Add the top numbers.`},
- why:T.mcs([['Why is 3 sixths add 2 sixths not 5 twelfths?','The parts are still sixths: you add how many parts, not their size',['Because 12 is too big','It is 5 twelfths'],'Sixths stay sixths. 3 sixths and 2 sixths make 5 sixths.',V.big('3/6 + 2/6')],
-  ['When you add one fifth and two fifths, why does the bottom number 5 stay the same?','The parts stay the same size',['Because 5 is odd','You add the bottom numbers too'],'The bottom number tells you the size of the parts. Adding more parts does not change their size, so 1 fifth and 2 fifths make 3 fifths.',V.big('1/5 + 2/5')],
+ why:T.mcs([['Why is 3 sixths add 2 sixths not 5 twelfths?','The parts are still sixths',['12 is too big','It is 5 twelfths'],'Sixths stay sixths. 3 sixths and 2 sixths make 5 sixths.',V.big('3/6 + 2/6')],
+  ['Add one fifth and two fifths. Why does the bottom number stay the same?','The parts stay the same size',['5 is odd','You add the bottom numbers too'],'The bottom number tells you the size of the parts. The size does not change. 1 fifth and 2 fifths make 3 fifths.',V.big('1/5 + 2/5')],
   ['What is 2 eighths add 5 eighths?','seven eighths',['seven sixteenths','three eighths'],'2 eighths and 5 eighths make 7 eighths. The bottom number stays 8.',V.big('2/8 + 5/8')]])});
 
 /* ---------- tenths (Year 3) ---------- */
@@ -436,8 +436,8 @@ T.fix(K18,{
   b(`Count the coloured parts: that is how many tenths. Here ${w} of the 10 parts are coloured: ${w} tenths, written ${w}/10.`,V.frac(w,10),{say:`Count the coloured parts: that is how many tenths. Here ${w} of the 10 parts are coloured: ${w} tenths.`})]},
   ex=>tapCh(ex,'Your turn: what fraction of the bar is coloured? Count the coloured parts.',{html:row(ex.scene||'')}),ex=>String(ex.ans)==='1/10'),
  walk:it=>{const k=+String(it.ans).split('/')[0];return[
-  b('Count all the parts: there are 10 equal parts, so we count in tenths.',row(it.scene||'')),
-  b('Now count only the coloured parts, one at a time. That number goes on top. Watch out: do not count the white parts.'),
+  b('There are 10 equal parts. So we count in tenths.',row(it.scene||'')),
+  b('Count the coloured parts. That number goes on top.'),
   rv(`${k} ${k===1?'part is':'parts are'} coloured out of 10, so it is ${k}/10.`,V.frac(k,10),{say:`${k} ${k===1?'part is':'parts are'} coloured out of 10, so it is ${A(it)}.`})]},
  cue:'The bar has 10 equal parts, so count tenths. Count the coloured parts.',
  why:T.mcs([['Why do we call them tenths?','The whole is cut into 10 equal parts',['There are 10 coloured parts','Because 10 is a big number'],'When a whole is cut into 10 equal parts, each part is one tenth.'],

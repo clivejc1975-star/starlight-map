@@ -52,12 +52,12 @@ const spellW=(it,o)=>{const w=it.word||A(it),m=o.m||[],out=[sayIt(w)];
  out.push(rv(`${o.note} So we spell it ${spelt(w)}.`,tiles(w,m),{say:`${strip(o.noteSay||o.note)} So we spell it: ${w}. ${letters(w)}.`}));
  return out};
 /* tricky-word walks (word-list units): notes from the shared tricky-word list, with fixes for this packet */
-const NOTE={again:'The end is spelt ai, like in rain, even when we say it a-gen.',
- breathe:'The ee sound is spelt ea, and there is an e on the end. breathe, with an e, is the doing word: breathe in. breath, with no e, is the thing: take a deep breath.',
- breath:'The eh sound is spelt ea, and there is no e on the end. breath is the thing: take a deep breath. breathe, with an e, is the doing word.',
- bicycle:'bi means two, and its i says eye. Then cy: the c says s, and the y makes a short i sound, like in sit.',
- forward:'The second part is spelt ward, like in towards, even though we say it quickly.',
- forwards:'forward and s. The second part is spelt ward, like in towards, even though we say it quickly.',
+const NOTE={again:'The end is spelt ai, like in rain.',
+ breathe:'The ee sound is spelt ea, with an e on the end. Breathe in!',
+ breath:'The eh sound is spelt ea, with no e on the end. Take a deep breath.',
+ bicycle:'bi means two. Its i says eye. Then cy. The c says s. The y makes a short i sound, like in sit.',
+ forward:'The second part is spelt ward, like in towards.',
+ forwards:'forward and s. The second part is spelt ward, like in towards.',
  island:'The s is silent: we write it but we do not say it.'};
 const trick=w=>{const d=TK[w];return{m:d?d.m:[],note:NOTE[w]||(d?d.note:'Learn the part that is not spelt the way it sounds.'),alts:d&&d.alts}};
 const trickWalk=y=>it=>{const w=it.word,t=trick(w);return spellW(it,{m:t.m,note:'This is the tricky bit. '+t.note,
@@ -66,7 +66,7 @@ const trickWalk=y=>it=>{const w=it.word,t=trick(w);return spellW(it,{m:t.m,note:
 const trickCue=it=>{const w=it&&it.word||'';const n=beats(w);return `Say it slowly${n>1?` and clap the ${n} beats`:''}. Which part is not spelt the way it sounds? That is the tricky bit.`};
 /* a worked tricky-word example for a lesson (a word from another list, so it is not one of her questions) */
 const worked=(mkd,extra)=>{const p=parseMk(mkd),w=p.w,n=beats(w);return[b(`Watch me learn ${w}. First I say it slowly${n>1?` and clap the beats: ${n} claps`:''}.`,n>1?claps(n):null),
- b(`Then I find the tricky part and learn it. ${extra}`,tiles(w,p.m))]};
+ b(`Now I learn the tricky bit. ${extra}`,tiles(w,p.m))]};
 const whichTap=(say,word,wrongs,no)=>tap(say,null,[word,...wrongs],word,no||'Not that one. Say it slowly in beats and listen for every part.');
 
 /* ======================= Year 2 ======================= */
@@ -76,66 +76,66 @@ const whichTap=(say,word,wrongs,no)=>tap(say,null,[word,...wrongs],word,no||'Not
   let rule;if(/e$/.test(r))rule='drop';else if(/[^aeiou]y$/.test(r)&&a.startsWith(r.slice(0,-1)+'i'))rule='y';else rule='dbl';
   const root=rule==='drop'?r.slice(0,-1):rule==='y'?r.slice(0,-1)+'i':r+r.slice(-1);return{a,r,e,rule,root}};
  const walk=it=>{const {a,r,e,rule,root}=parse(it),L=r.slice(-1),v=(r.match(/[aeiou](?=[^aeiou]$)/)||[''])[0];
-  const ask=rule==='drop'?`${r} ends in e, and the ending ${e} ${e==='y'?'works like a vowel':'starts with a vowel'}. Which rule fits? What happens to the e?`
+  const ask=rule==='drop'?`${r} ends in e. We want to add ${e}. What happens to the e?`
    :rule==='y'?`${r} ends in ${r.slice(-2,-1)}, then y: a consonant, then y. Which rule fits? What happens to the y?`
-   :`${r} has one short vowel, ${v}, and ends in one consonant, ${L}. The ending ${e} starts with a vowel. Which rule fits? What happens to the ${L}?`;
+   :`${r} has a short vowel, ${v}. It ends in ${L}. What happens to the ${L}?`;
   const why=rule==='drop'?`Drop the e: ${root} + ${e} = ${a}. Keeping the e is the usual mistake.`
    :rule==='y'?`Change the y to i: ${root} + ${e} = ${a}.`
    :`Double the ${L}: ${root} + ${e} = ${a}. With only one ${L}, the ${v} would say its name.`;
   return[b(`We are adding ${e} to ${r}. Look at the end of ${r}.`,tiles(r,[[r.length-1,r.length]])),b(ask),rv(why,V.chips([esc(root),'+',esc(e)]))]};
  FIX(K('Changing words: hiking, hopped'),{
-  lesson:T.les(['When we add an ending that starts with a vowel, like ing, ed, er or y, the root word sometimes changes. Look at the end of the root word to choose the rule.',
+  lesson:T.les(['Sometimes a word changes when we add ing, ed or er. Look at the end of the word first.',
    b('Rule 1: the word ends in e. Drop the e: make → making.',V.chips(['mak<s>e</s>','+','ing']),{say:'Rule 1: the word ends in e. Drop the e: make becomes making.'}),
    b('Rule 2: one short vowel, then one consonant at the end. Double the last letter: clap → clapped.',V.chips(['cla<b>pp</b>','+','ed']),{say:'Rule 2: one short vowel, then one consonant at the end. Double the last letter: clap becomes clapped.'}),
    b('Rule 3: a consonant, then y. Change the y to i: try → tried. But keep the y before ing: trying.',V.chips(['tr<b>i</b>','+','ed']),{say:'Rule 3: a consonant, then y. Change the y to i: try becomes tried. But keep the y before ing: trying.'})],walk),
   walk,
-  cue:it=>{const {r}=parse(it);return `Look at the end of ${r}. Does it end in e, in a consonant and y, or in one short vowel and one consonant?`},
-  why:T.mcs([['Why does hop become hopping?','Short vowel and one consonant at the end: double it',['Drop the e','Change y to i'],'hop has a short o, so the p doubles: hopping. With one p it would say hoping.'],
-   ['Why does bake become baking?','Drop the e before an ending that starts with a vowel',['Double the k','Change y to i'],'bake ends in e, and ing starts with a vowel, so the e goes.'],
-   ['Why does carry become carried?','Consonant then y: change the y to i',['Double the r','Drop the e'],'carry ends in r then y, so the y becomes i before ed.']])})}
+  cue:it=>{const {r}=parse(it);return `Look at the end of ${r}. Is it e? Is it y? Or is it a short vowel and one letter?`},
+  why:T.mcs([['hop and ing. Which one is right?','hopping',['hoping','hopeing'],'The o is short. So we write p two times: hopping.'],
+   ['bake and ing. Which one is right?','baking',['bakking','bakeing'],'bake ends in e. Take the e away. Then add ing.'],
+   ['carry and ed. Which one is right?','carried',['carryed','carred'],'carry ends in y. Change y to i. Then add ed.']])})}
 
 /* ---- ment, ness, ful, less, ly ---- */
 {const SUF={ment:['ment turns a doing word into a thing.',['mint','mant']],ness:['ness turns a describing word into a thing.',['nes','nis']],ful:['ful means full of, and it has only one l.',['full','fool']],less:['less means without.',['les','lis']],ly:['ly tells you how something is done.',['lee','ley']]};
  const suf=w=>['ment','ness','ful','less','ly'].find(x=>w.endsWith(x))||'';
  const walk=it=>{const w=it.word,s=suf(w),r=w.slice(0,-s.length);
-  return spellW(it,{m:endMk(w,s),ask:`Find the root word: ${r}. It stays the same. The gold gap is the ending. Which letters spell it?`,opts:SUF[s][1],
-   note:`${SUF[s][0]} ${r} + ${s} = ${w}: the root word ${r} does not change.`,noteSay:`${SUF[s][0]} ${r}, and ${s}. The root word ${r} does not change.`})};
+  return spellW(it,{m:endMk(w,s),ask:`The root word is ${r}. It stays the same. The gold gap is the ending. Which letters spell it?`,opts:SUF[s][1],
+   note:`${SUF[s][0]} ${r} and ${s} make ${w}.`,noteSay:`${SUF[s][0]} ${r}, and ${s}. Put them together.`})};
  FIX(K('ment, ness, ful, less, ly'),{
-  lesson:['These endings start with a consonant, so they usually go straight onto the root word, with no change.',
+  lesson:['Most of the time, just add the ending. The word does not change.',
    b('agree + ment = agreement. good + ness = goodness. thank + ful = thankful. home + less = homeless. slow + ly = slowly.',V.table([['agree','ment'],['good','ness'],['thank','ful'],['home','less'],['slow','ly']]),{say:'agree, and ment: agreement. good, and ness: goodness. thank, and ful: thankful. home, and less: homeless. slow, and ly: slowly.'}),
-   b('Remember: the ending ful has only one l, even though the word full has two.',V.chips(['thank<b>ful</b>'])),
-   b('One change to watch: if the root word ends in a consonant and y, change the y to i: happy → happiness, happily.',V.chips(['happ<b>i</b>ness','happ<b>i</b>ly']),{say:'One change to watch: if the root word ends in a consonant and y, change the y to i: happy becomes happiness, and happily.'}),
+   b('The word full has two l letters. The ending ful has one.',V.chips(['thank<b>ful</b>'])),
+   b('Does the word end in y? Then change y to i: happy, happiness.',V.chips(['happ<b>i</b>ness','happ<b>i</b>ly']),{say:'Does the word end in y? Then change y to i. Happy, happiness.'}),
    tap('Your turn. cheer + ful: which letters go in the gold gap?',gapT('cheerful',[[5,8]]),['ful','full','fool'],'ful','Not that one. The ending ful has only one l.','Your turn. cheer, and ful. Which letters go in the gold gap?')],
   walk,
   cue:it=>{const w=it&&it.word||'',s=suf(w);return `Find the root word, ${w.slice(0,-s.length||undefined)}, and spell it first. Then add the ending.`},
-  why:T.mcs([['How many l\'s are in the ending of careful?','One: ful',['Two: full','None'],'The word full has two l\'s, but the ending ful has only one.'],
+  why:T.mcs([['How many l\'s are in the ending of careful?','One: ful',['Two: full','None'],'The word full has two l letters. The ending ful has one.'],
    ['What does less mean in hopeless?','without',['more','very'],'hopeless means without hope.'],
-   ['Why is it happiness, not happyness?','happy ends in a consonant and y, so the y changes to i',['ness always needs an i','It is a mistake'],'p then y: change the y to i, then add ness.']])})}
+   ['happy and ness. Which one is right?','happiness',['happyness','happness'],'happy ends in y. Change y to i. Then add ness.']])})}
 
 /* ---- Contractions ---- */
 {const parts=it=>{const full=BIG(it).split('=')[0].trim(),a=A(it);const f=full.replace(/ /g,''),s=a.replace("'",'');let i=0;while(i<s.length&&f[i]===s[i])i++;let j=0;while(j<s.length-i&&f[f.length-1-j]===s[s.length-1-j])j++;return{full,a,f,i,j,gone:f.slice(i,f.length-j)}};
  const walk=it=>{const {full,a,f,i,j,gone}=parts(it),one=gone.length===1,two=full.includes(' ');
   return[two?b(`Push the two words together: ${full} → ${f}.`,q(esc(f)),{say:`Push the two words together, with no space between them: ${full}.`}):b(`${full} is already one word.`,q(esc(f))),
    b(`Say it the short way. Which letter${one?'':'s'} do we leave out?`,q(esc(f))),
-   rv(`We leave out ${one?'':'the letters '}${gone}. The apostrophe goes exactly where ${one?'it was':'they were'}: ${a}.${two?' Not between the two words, and not at the end.':''}`,q(esc(f.slice(0,i))+`<s>${esc(gone)}</s>`+esc(f.slice(f.length-j))+' → '+esc(a)))]};
+   rv(`We take out ${one?'':'the letters '}${gone}. The apostrophe goes in the gap: ${a}.`,q(esc(f.slice(0,i))+`<s>${esc(gone)}</s>`+esc(f.slice(f.length-j))+' → '+esc(a)))]};
  FIX(K("Contractions: can't, don't"),{
-  lesson:T.les(['A contraction squashes two words into one. We leave out some letters, and an apostrophe sits where they were.',
-   b("should not → shouldn't. The o in not is left out, and the apostrophe takes its place.",V.chips(['should not','→',"shouldn<b>'</b>t"]),{say:"should not becomes shouldn't. The o in not is left out, and the apostrophe takes its place."}),
+  lesson:T.les(['We can squash two words into one. An apostrophe goes where letters are missing.',
+   b("should not → shouldn't. We take out the o. The apostrophe goes in the gap.",V.chips(['should not','→',"shouldn<b>'</b>t"]),{say:"should not becomes shouldn't. We take out the o. The apostrophe goes in the gap."}),
    b("you will → you'll. Two letters, w and i, are left out. One apostrophe takes their place.",V.chips(['you will','→',"you<b>'</b>ll"]),{say:"you will becomes you'll. Two letters, w and i, are left out. One apostrophe takes their place."})],walk),
   walk,
   cue:it=>{const {full}=parts(it);return `Say ${full} the short way. Which letters go, and where does the apostrophe sit?`},
-  why:T.mcs([["In don't, why is the apostrophe between n and t?",'It shows where the o of not was',['It goes at the end of words','It means more than one'],"do not → don't: the apostrophe sits where the missing o was."],
-   ["What does can't stand for?",'cannot',['can it','can to'],"can't is short for cannot. The apostrophe sits where n and o were."]])})}
+  why:T.mcs([["do not becomes don't. Which letter do we take out?",'o',['d','n'],"We take out the o in not. The apostrophe goes in the gap."],
+   ["What does can't stand for?",'cannot',['can it','cannot go'],"can't is short for cannot. We take out n and o."]])})}
 
 /* ---- tion ---- */
-{const walk=it=>{const w=it.word;return spellW(it,{m:endMk(w,'tion'),ask:'The gold gap is the shun sound at the end. How do we usually spell the shun sound at the end of a word?',opts:['shun','sion'],
-  note:'The shun sound at the end of a word is usually spelt tion.',noteSay:'The shun sound at the end of a word is usually spelt t, i, o, n.'})};
+{const walk=it=>{const w=it.word;return spellW(it,{m:endMk(w,'tion'),ask:'The gold gap is the shun sound at the end. How do we spell it?',opts:['shun','sion'],
+  note:'The shun sound at the end is spelt tion.',noteSay:'The shun sound at the end is spelt t, i, o, n.'})};
  FIX(K('tion'),{
-  lesson:['The shun sound at the end of a word is usually spelt tion: four letters, t, i, o, n.',
+  lesson:['The shun sound at the end is spelt t, i, o, n.',
    b('Watch me spell addition. I clap the beats: 3 claps. The last beat says shun, so I write tion.',tiles('addition',[[4,8]]),{say:'Watch me spell addition. I clap the beats: 3 claps. The last beat says shun, so I write t, i, o, n.'}),
    tap('Your turn. location: which letters go in the gold gap?',gapT('location',[[4,8]]),['tion','shun','sion'],'tion','Not that one. The shun sound at the end is usually spelt t, i, o, n.','Your turn. location. Which letters go in the gold gap?')],
   walk,
-  cue:'Clap the beats. How do we usually spell the shun sound at the end of a word?',
+  cue:'Clap the beats. How do we spell the shun sound at the end?',
   why:T.mcs([['How is the shun sound at the end of station spelt?','tion',['shun','son'],'tion says shun: station, action, motion.'],['Which word is spelt right?','motion',['moshun','motian'],'mo-tion: tion says shun.']])})}
 
 /* ---- Homophones (Years 2, 3, 4) ---- */
@@ -149,14 +149,14 @@ const homWalk=it=>{const a=A(it),o=others(it)[0]||'',la=lc(a),lo=lc(o),s=strip(i
  return[b(`${la} and ${lo} sound ${near?'nearly ':''}the same, but they mean different things.`,V.chips([esc(la),esc(lo)])),
   b(`${la}: ${mean(a)}. ${lo}: ${mean(o)}.`,V.table([[esc(la),esc(mean(a))],[esc(lo),esc(mean(o))]])),
   b('Read the sentence again. Which meaning fits the gap?',q(esc(BIG(it).replace('…','___')))),
-  rv(`${s} In this sentence the word means ${mean(a)}, so it is ${la}.${a!==la?` It starts the sentence, so it has a capital letter: ${a}.`:''}`,q(hl(s,a)))]};
+  rv(`${s} Here the word means ${mean(a)}. So it is ${la}.${a!==la?` It is the first word, so it has a capital: ${a}.`:''}`,q(hl(s,a)))]};
 const homCue=it=>{const c=T.choices(it).map(lc);return c.length>=2?`Is it ${c[0]} or ${c[1]}? Say what each one means, then read the sentence again.`:'Say what each word means, then read the sentence again.'};
 FIX(K('Homophones'),{
- lesson:T.les(['Homophones sound the same, but they have different spellings and different meanings. The sentence tells you which one to use.',
+ lesson:T.les(['Some words sound the same but mean different things. Read the sentence. What does the word mean?',
   b('At night it is dark. A knight wears armour. night and knight sound the same, but they mean different things.',V.chips(['night 🌙','knight 🛡️'])),
   b('So first think what each word means. Then read the sentence and choose the meaning that fits.')],homWalk),
  walk:homWalk,cue:homCue,
- why:T.mcs([['What is a homophone?','A word that sounds the same as another but means something different',['A word that rhymes','A very long word'],'see and sea sound the same, but mean different things.'],['How do you choose the right homophone?','Think about what the sentence means',['Pick the shorter one','Pick the first one'],'The meaning of the sentence tells you which spelling to use.']])});
+ why:T.mcs([['Which word sounds the same as see?','sea',['bee','say'],'see and sea sound the same. You see with your eyes. The sea is water.'],['I swim in the … Which one is right?','sea',['see'],'The sea is water. You see with your eyes.']])});
 FIX(K('Year 3 homophones'),{
  lesson:T.les(['Homophones sound the same, or nearly the same. The meaning of the sentence tells you the spelling.',
   b('The brake on my bike squeaks. Try not to break the glass. brake stops a bike; break means to smash.',V.chips(['brake 🚲','break 💥'])),
@@ -172,11 +172,11 @@ FIX(K('Year 4 homophones'),{
 
 /* ---- Year 2 tricky words ---- */
 FIX(K('Year 2 tricky words'),{
- lesson:['Year 2 tricky words: sound out the parts you can, then find the tricky bit and learn it.',
-  ...worked('c[oul]d','In could, the oo sound is spelt oul, and the l is silent.'),
+ lesson:['Sound out the easy bits. Then learn the tricky bit.',
+  ...worked('c[oul]d','In could, the oo sound is spelt oul. The l is silent.'),
   tap('Your turn. would rhymes with could. Which letters go in the gold gap?',gapT('would',[[1,4]]),['oul','oo','u'],'oul','Not that one. would is spelt like could.')],
  walk:trickWalk(2),cue:trickCue,
- why:T.mcs([['In could, would and should, which letter is silent?','l',['d','c'],'oul says oo, and the l is silent.'],['Why is find spelt with just i?','Before nd, the i says its name',['It is a mistake','Because of the f'],'Before nd and ld, the i often says eye: find, kind, child.']])});
+ why:T.mcs([['In could, which letter is silent?','l',['d','c'],'The l is silent. We do not say it.'],['Which one is spelt right?','find',['fighnd','fiend'],'The i says eye: find, kind, child.']])});
 
 /* ======================= Year 3 and 4 ======================= */
 const Y34L=(wkMk,wkNote,tw,twWrong,why1)=>({
@@ -207,8 +207,8 @@ FIX(K('Year 3 and 4 words: occasionally to women'),Y34L('o[cc]a[s]ion','There is
    b('To choose, think what the new word means. Then pick the beginning with that meaning.')],walk),
   walk,
   cue:it=>{const {r,mean}=parse(it);return mean?`The root word is ${r}. Which beginning gives the meaning ${mean}?`:`The root word is ${r}. Which beginning fits?`},
-  why:T.mcs([['Why does misspell have a double s?','mis ends in s and spell starts with s, and nothing changes',['It is a mistake','Double letters look nice'],'mis + spell: the prefix and the root word both keep their letters.'],
-   ['Why is it illegal, not inlegal?','Before l, the not prefix is il',['It sounds ill','Legal starts with i'],'il goes before l, im before m or p, ir before r.'],
+  why:T.mcs([['Why does misspell have a double s?','mis ends in s, spell starts with s',['It is a mistake','Double letters look nice'],'mis + spell: the prefix and the root word both keep their letters.'],
+   ['Why is it illegal, not inlegal?','il goes before l',['It sounds ill','Legal starts with i'],'il goes before l. im goes before m or p. ir goes before r.'],
    ['What does re mean in rebuild?','again',['not','under'],'rebuild means build again.']])})}
 
 /* ---- Endings: ous, ation, ly, cian, sion, ture, sure ---- */
@@ -232,19 +232,19 @@ FIX(K('Year 3 and 4 words: occasionally to women'),Y34L('o[cc]a[s]ion','There is
   picture:['','Listen to the end: the chuh sound. Which ending says chuh?','The chuh sound at the end is spelt ture: picture.']};
  const MIS={famous:'famus',nervous:'nervus',dangerous:'dangerus',enormous:'enormus'};
  const walk=it=>{const a=A(it),d=END[a]||['','Find the root word, then listen to the end. Which ending makes that sound?',`So it is ${a}.`];
-  return[b('Find the root word, if there is one, and listen to the end of the word.',null,{say:`Find the root word, if there is one, and listen to the end of the word: ${a}.`}),b(d[1]),
+  return[b('Find the root word. Then listen to the end of the word.',null,{say:`Find the root word. Then listen to the end of the word: ${a}.`}),b(d[1]),
    rv(d[2]+(MIS[a]?` Not ${MIS[a]}: the ending always has the o.`:''),tiles(a,endMk(a,(a.match(/(ous|ation|ly|cian|ssion|sion|ture|sure)$/)||[''])[0])))]};
  FIX(K('Endings: ous, ation, ly, cian, sion, ture, sure'),{
-  lesson:T.les(['An ending goes on the end of a root word. Find the root word, then listen to the end of the word to choose the spelling.',
+  lesson:T.les(['An ending goes on the end of a root word. Find the root word. Then listen to the end. Which spelling is it?',
    b('ous says us at the end of a describing word: poison + ous = poisonous. If the root word ends in e, the e usually goes.',V.chips(['poison<b>ous</b>'])),
    b('ation turns a doing word into a thing: admire + ation = admiration. The e of admire goes.',V.chips(['admir<b>ation</b>'])),
    b('ly tells you how: quick + ly = quickly. A consonant and y changes y to i: easy → easily. A word ending in le changes le to ly: simple → simply.',V.chips(['quick<b>ly</b>','eas<b>ily</b>','simp<b>ly</b>']),{say:'ly tells you how: quick, and ly: quickly. A consonant and y changes y to i: easy becomes easily. A word ending in le changes le to ly: simple becomes simply.'}),
    b('cian says shun for a person, when the root word ends in c: electric → electrician.',V.chips(['electri<b>cian</b>']),{say:'c, i, a, n says shun for a person, when the root word ends in c: electric becomes electrician.'}),
-   b('sion often says zhun: decide → decision. After a root word ending in mit or ss, use ssion, which says shun: admit → admission.',V.chips(['deci<b>sion</b>','admi<b>ssion</b>']),{say:'s, i, o, n often says zhun: decide becomes decision. After a root word ending in mit or double s, use double s, i, o, n, which says shun: admit becomes admission.'}),
+   b('sion often says zhun: decide → decision. After a root word ending in mit or ss, use ssion, which says shun: admit → admission.',V.chips(['deci<b>sion</b>','admi<b>ssion</b>']),{say:'s, i, o, n often says zhun: decide, decision. Does the root word end in mit or double s? Then use double s, i, o, n. It says shun: admit, admission.'}),
    b('ture says chuh at the end: nature, creature. sure says zhuh at the end: pleasure.',V.chips(['na<b>ture</b>','plea<b>sure</b>']))],walk),
   walk,
   cue:it=>{const d=END[A(it)];return d&&d[0]?`Think of the root word, ${d[0]}. Then listen to the end: which ending spells that sound?`:'Listen to the end of the word. Which ending spells that sound?'},
-  why:T.mcs([['Why is musician spelt with cian, not tion?','It is a person, and the root music ends in c',['It is a job in a shop','Because of the m'],'music ends in c and a musician is a person, so the ending is cian. The c of music stays.'],
+  why:T.mcs([['Why is musician spelt with cian, not tion?','A musician is a person',['It is a job in a shop','Because of the m'],'cian is for people. The c of music stays.'],
    ['How do you add ly to happy?','Change the y to i: happily',['Just add ly: happyly','Drop the y: haply'],'happy ends in a consonant and y, so the y becomes i before ly.'],
    ['Which ending says zhuh, as in treasure?','sure',['ture','sion'],'treasure, measure, pleasure: the zhuh sound at the end is spelt sure.']])})}
 
@@ -252,16 +252,16 @@ FIX(K('Year 3 and 4 words: occasionally to women'),Y34L('o[cc]a[s]ion','There is
 {const parse=it=>{const w=(LN(it).match(/not (\w+)\?/)||[])[1]||BIG(it),a=A(it);return{w,a,p:a.slice(0,2)}};
  const RULE={il:'Before l, in becomes il.',im:'Before m or p, in becomes im.',ir:'Before r, in becomes ir.',in:'Before other letters, it stays in.'};
  const walk=it=>{const {w,a,p}=parse(it);
-  return[b(`We need the word that means not ${w}. The prefix in means not, and it changes to match the first letter of the root word.`),
+  return[b(`We need the word that means not ${w}. The prefix in means not. It changes to match the first letter of the root word.`),
    b(`Look at the first letter of ${w}: ${w[0]}. Which one goes before ${w[0]}: in, il, im or ir?`,tiles(w,[[0,1]])),
    rv(`${RULE[p]} ${p} + ${w} = ${a}.${(p==='il'||p==='ir'||(p==='im'&&w[0]==='m'))?` Both ${w[0]}'s stay, so there is a double ${w[0]}.`:''}`,tiles(a,[[0,2]]))]};
  FIX(K('Not words: in, il, im, ir'),{
-  lesson:T.les(['The prefix in can mean not. It changes to match the first letter of the root word, so the word is easy to say.',
+  lesson:T.les(['The prefix in can mean not. It changes to match the first letter of the root word. That makes it easy to say.',
    b('Before l, use il: logical → illogical. Before m or p, use im: polite → impolite. Before r, use ir: resistible → irresistible. Before other letters, keep in: edible → inedible.',V.table([['<b>il</b>logical','before l'],['<b>im</b>polite','before m or p'],['<b>ir</b>resistible','before r'],['<b>in</b>edible','other letters']]),{say:'Before l, use il: logical becomes illogical. Before m or p, use im: polite becomes impolite. Before r, use ir: resistible becomes irresistible. Before other letters, keep in: edible becomes inedible.'}),
    b('Some other words use un to mean not, like unhappy. That is a different prefix. In this step, every word takes in, il, im or ir.')],walk),
   walk,
   cue:it=>{const {w}=parse(it);return `Look at the first letter of ${w}. Which form of in goes before that letter?`},
-  why:T.mcs([['Why is it impossible, not inpossible?','Before p, the prefix is im',['It sounds nicer','Possible starts with i'],'im goes before m or p.'],['Why does irregular have a double r?','ir + regular: the prefix ends in r and the root starts with r',['It is a mistake','All long words have double r'],'Nothing is dropped, so both r\'s stay.']])})}
+  why:T.mcs([['Why is it impossible, not inpossible?','Before p, we use im',['It sounds nicer','Possible starts with i'],'im goes before m or p.'],['Why does irregular have a double r?','One r from ir, one from regular',['It is a mistake','All long words have double r'],'ir ends in r. Regular starts with r. We keep both.']])})}
 
 /* ---- Prefixes: sub, inter, super, anti, auto (Year 4) ---- */
 {const PM={sub:'under',inter:'between',super:'above, or more than usual',anti:'against, or the opposite',auto:'self, or by itself'};
@@ -276,7 +276,7 @@ FIX(K('Year 3 and 4 words: occasionally to women'),Y34L('o[cc]a[s]ion','There is
    b(`Which part of ${w} is a word on its own? Cover the beginning and look at what is left.`,tiles(w)),
    rv(`${RW[r]||r} is the root word, so ${p} is the prefix. It means ${PM[p]}: ${w} is ${WM[w]||''}. Not ${p+r[0]}: the ${r[0]} belongs to ${r}.`,tiles(w,[[0,p.length]]))]};
  FIX(K('Prefixes: sub, inter, super, anti, auto'),{
-  lesson:['A prefix has a meaning. sub means under, inter means between, super means above or more than usual, anti means against, and auto means self.',
+  lesson:['A prefix has a meaning. sub means under. inter means between. super means above. anti means against. auto means self.',
    b('To find the prefix, find the root word first. In subtitle, title is a word on its own, so sub is the prefix. Subtitles are words under the picture.',V.chips(['<b>sub</b>','+','title'])),
    b('To spell a word with a prefix, spell the prefix, then the root word. Nothing changes where they join: auto + pilot = autopilot.',V.chips(['<b>auto</b>','+','pilot'])),
    tap('Your turn. Which part of antifreeze is the prefix?',q('antifreeze'),['anti','freeze','antif'],'anti','Not that one. Find the part that is a word on its own first.')],
@@ -382,7 +382,7 @@ FIX(K('Year 3 and 4 words: occasionally to women'),Y34L('o[cc]a[s]ion','There is
   relevant:['None of the clues helps with this word. Picture it: which spelling looks right?','relevant has to be learnt: rel-e-vant, ending in ant.'],
   elegant:['None of the clues helps with this word. Picture it: which spelling looks right?','elegant has to be learnt: el-e-gant, ending in ant.']};
  const walk=it=>{const w=A(it),d=AE[w]||['Is there a clue?',`So it is ${w}.`];
-  return[b('The end sounds the same either way, so look for a clue: a related word with ation, a soft c or g or a qu before the ending, or a related word where you can hear the e clearly.'),
+  return[b('The end sounds the same either way. So look for a clue. Is there a related word with ation? Is there a soft c or g, or a qu? Can you hear the e clearly in a related word?'),
    b(d[0]),rv(d[1],tiles(w,endMk(w,w.slice(-3))))]};
  FIX(K('ant or ent'),{
   lesson:T.les(['ant or ent? The end sounds the same, so look for a clue.',
@@ -391,7 +391,7 @@ FIX(K('Year 3 and 4 words: occasionally to women'),Y34L('o[cc]a[s]ion','There is
    b('Clue 3: a related word where you can hear the e clearly means ent: residential → resident.',V.chips(['resid<b>e</b>ntial','→','resid<b>ent</b>']),{say:'Clue 3: a related word where you can hear the e clearly means ent: residential, so resident.'}),
    b('If there is no clue, the word has to be learnt.')],walk),
   walk,
-  cue:'Look for a clue: a related word with ation, a soft c or g or qu before the ending, or a related word with a clear e sound.',
+  cue:'Look for a clue: a related word with ation, a soft c or g or qu, or a clear e sound.',
   why:T.mcs([['Why is it hesitant, not hesitent?','There is the word hesitation, so ant',['It sounds like ant','All words end in ant'],'A related word with ation usually means ant.'],
    ['Why is innocent spelt with ent?','The c before the ending is soft: it says s',['It sounds like a tent','innocent is a long word'],'After a soft c, saying s, we use ent: innocent, decent.']])})}
 
@@ -440,8 +440,8 @@ FIX(K('Year 3 and 4 words: occasionally to women'),Y34L('o[cc]a[s]ion','There is
 {const OUGH={ought:'or',bought:'or',thought:'or',nought:'or',brought:'or',fought:'or',rough:'uff',tough:'uff',enough:'uff',cough:'off',though:'oh',although:'oh',dough:'oh',through:'oo',thorough:'uh',borough:'uh',plough:'ow',bough:'ow'};
  const FAM={or:['bought','thought','fought','ought'],uff:['rough','tough','enough'],off:['trough'],oh:['dough','though'],oo:[],uh:['thorough','borough'],ow:['plough','bough']};
  const walk=it=>{const w=it.word,s=OUGH[w]||'',fam=(FAM[s]||[]).filter(x=>x!==w&&!(w==='although'&&x==='though'));
-  return spellW(it,{m:findMk(w,'ough'),ask:`The gold gap says ${s} in this word. Which letters spell it here? Think of the family it belongs to.`,
-   note:`Here ough says ${s}${fam.length?`, like in ${fam[0]}`:''}.${s==='oo'?' through is one to learn: very few words have ough saying oo.':''}`})};
+  return spellW(it,{m:findMk(w,'ough'),ask:`The gold gap says ${s}. Which letters spell it?`,
+   note:`Here ough says ${s}${fam.length?`, like in ${fam[0]}`:''}.`})};
  FIX(K('ough words'),{
   lesson:['The letters ough can make at least seven different sounds. Learn the words in families that sound the same.',
    b('bought, thought, fought: here ough says or.',V.chips(['b<b>ough</b>t','th<b>ough</b>t','f<b>ough</b>t'])),
@@ -461,7 +461,7 @@ FIX(K('Year 3 and 4 words: occasionally to women'),Y34L('o[cc]a[s]ion','There is
  FIX(K('Silent letters'),{
   lesson:['Some letters are written but not said. Many are left over from how words were said long ago.',
    b('climb: the b after m is silent. comb and thumb are the same.',tiles('climb',[[4,5]])),
-   b('To spell a word with a silent letter, say it in your spelling voice, sounding the silent letter too: clim-b.'),
+   b('Some words have a silent letter. Say it in your spelling voice and sound the silent letter too: clim-b.'),
    tap('Your turn. listen has a silent letter. Which letter goes in the gold gap?',gapT('listen',[[3,4]]),['t','s','n'],'t','Not that one. Say it in your spelling voice: lis-ten.')],
   walk,
   cue:'Say it slowly in your spelling voice. Which letter do we write but not say?',
@@ -475,7 +475,7 @@ FIX(K('Year 3 and 4 words: occasionally to women'),Y34L('o[cc]a[s]ion','There is
    b('Which part is said most strongly? Is it still fer, or has the strong part moved away from fer?'),
    rv(dbl?`${ST[a]||a}: fer stays strong, so double the r: ${a}.`:`${ST[a]||a}: the strong part moves away from fer, so keep one r: ${a}.`,tiles(a,dbl?findMk(a,'rr'):findMk(a,'r',a.indexOf('fer'))))]};
  FIX(K('Adding endings to fer words'),{
-  lesson:T.les(['When you add an ending to a word that ends in fer, say the new word out loud and listen for the strong part.',
+  lesson:T.les(['When a word ends in fer, say the new word out loud. Listen for the strong part.',
    b('If fer is still the strong part, double the r: con-FER-ring, so conferring.',V.chips(['confe<b>rr</b>ing']),{say:'If fer is still the strong part, double the r: conferring.'}),
    b('If the strong part moves away from fer, keep one r: DEF-er-ence, so deference.',V.chips(['defe<b>r</b>ence']),{say:'If the strong part moves away from fer, keep one r: deference.'})],walk),
   walk,

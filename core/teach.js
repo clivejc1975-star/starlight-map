@@ -96,7 +96,7 @@ T.lessonFor=(key,example)=>{const sp=T.U[key];if(!sp)return null;let b=typeof sp
  if(!b&&sp.walk&&example)b=sp.walk(example);return b&&b.length?b:null};
 /* an understanding question carries its own reason: walk through it instead of the step's method parser */
 const whyWalk=q=>{const r=strip(q.why||q.help||'');const a=q.opts?strip(q.opts[q.ans]):q.ch?strip((q.ch.find(c=>String(c.v)===String(q.ans))||{}).s):'';
- return[{text:'Read each answer slowly. Which one really explains it, not just sounds right?'},{text:'Think it through: '+r},{text:`So the answer is: ${a}${/[.!?]$/.test(a)?'':'.'}`,reveal:true}]};
+ return[{text:'Look at each answer. Which one tells us why?'},{text:r},{text:`So the answer is: ${a}${/[.!?]$/.test(a)?'':'.'}`,reveal:true}]};
 T.walkFor=(key,item,full)=>{const sp=T.U[key];if(!sp||!sp.walk)return null;let b;try{b=item&&item.__why?whyWalk(item):sp.walk(item)}catch(e){console.warn('walk',key,e);return null}
  if(!b||!b.length)return null;if(full)return b;const pre=b.filter(x=>!x.reveal);return pre.length?pre:null};
 T.cueFor=(key,item,fallback)=>{const sp=T.U[key];if(!sp)return fallback||'';const c=typeof sp.cue==='function'?sp.cue(item):sp.cue;return c||fallback||''};
@@ -265,7 +265,7 @@ const ladKey=()=>{try{if(!R)return null;if(R.kind==='story'||R.w==='rea'||R.w===
  if(R.w==='mul'||R.w==='div')return `T:${R.w}:${R.kind}`}catch(e){}return null};
 const ladItem=()=>{try{const x=R.items[R.q];if(R.w==='mul'||R.w==='div'){const n=typeof x==='object'?x.n:x;return{n,k:x&&x.k||R.k,stage:R.kind}}return x&&x.it}catch(e){return null}};
 T.ladKey=ladKey;T.ladItem=ladItem;
-const toFair=q=>({big:q.big||q.say,sub:q.sub||'Think it through',line:q.say,scene:q.html||'',ch:q.opts.map((o,i)=>({v:i,h:o,s:PHA.optSay(q.say,strip(o))})),ans:q.ans,wide:true,
+const toFair=q=>({big:q.big||q.say,sub:q.sub||'Think',line:q.say,scene:q.html||'',ch:q.opts.map((o,i)=>({v:i,h:o,s:PHA.optSay(q.say,strip(o))})),ans:q.ans,wide:true,
  help:q.why,right:q.why,__why:1});
 /* every ladder start: one understanding question goes into the round (it counts toward the step like any question) */
 const _start=startLevel;

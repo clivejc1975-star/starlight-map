@@ -26,11 +26,11 @@ if(has('orc')){
 
 /* ---------- Studio (art, Year 1-2) ---------- */
 if(has('studio')){
- const AQ={'Who painted bright yellow sunflowers in a vase?':'sunflowers','Who painted a swirling night sky full of stars, called The Starry Night?':'starry',
-  'Who painted the water lilies in his garden pond in France, again and again?':'lilies','Who painted the Mona Lisa, the lady with the mysterious smile?':'mona',
-  'Who made the famous print of a giant wave, with Mount Fuji far behind?':'wave','Who carved smooth sculptures with holes right through them?':'hepworth'};
+ const AQ={'Who painted bright yellow sunflowers in a vase?':'sunflowers','Who painted The Starry Night?':'starry',
+  'Who painted the water lilies in his pond?':'lilies','Who painted the Mona Lisa? It is a lady with a little smile.':'mona',
+  'Who made a picture of a giant wave?':'wave','Who carved smooth sculptures with holes right through them?':'hepworth'};
  PICW.lk('studio','artists',Q=>AQ[Q.key]?img(AQ[Q.key]):'');
- PICW.lk('studio','makers',Q=>Q.key==='Who designed wallpaper and fabric covered in flowers, leaves and birds?'?img('morris'):'');
+ PICW.lk('studio','makers',Q=>Q.key==='Who made wallpaper with flowers, leaves and birds?'?img('morris'):'');
  sp('studio','artists',{subj:'art',y:1,cov:0.35,note:'6 of 12 show the real work, no caption (images pending). None for Lowry, Goldsworthy: in copyright. Mondrian, Kandinsky, Matisse (The Snail) and Beatrix Potter are public domain but have no image in the set: add keys to raise this'});
  sp('studio','makers',{subj:'art',y:1,cov:0.015,note:'1 of 12 (Morris wallpaper). Clarice Cliff and Calder: in copyright; Wedgwood and Gaudí: no image in the set; the rest are what-does-a-maker-do word questions'});
  sp('studio','paint',NOPIC('painting know-how (brushes, warm and cool, washing the brush): answers are words, no artwork is named'));

@@ -17,7 +17,7 @@ const DUR={semibreve:'w',minim:'h',crotchet:'q',quaver:'e'};
 const n1=k=>F('note1',{d:DUR[k]});
 /* m3note: same question (steps -2..9 = C4..G5), now on an engraved stave */
 PICW.lkGen('a-mus','m3note',()=>{const st=rnd(-2,9);const a=nameOf(st);const o=shuffle([a,...shuffle(NN.filter(x=>x!==a)).slice(0,3)]);
- return{key:'note'+st,say:'What is the name of this note?',html:`<div class="ac-pic">${F('stave',{notes:[{p:pitchOf(st),d:'q'}],w:250})}</div>`,opts:o,hear:o,ans:o.indexOf(a),wordy:true,why:(st===-2?`This note sits on a short extra line below the stave. That note is middle C.`:st===-1?`This note sits just under the bottom line. The bottom line is E, and one step below E is D.`:st===9?`This note sits just above the top line. The top line is F, and one step above F is G.`:st%2===0?`This note sits on the ${['bottom','second','middle','fourth','top'][st/2]} line. The lines from the bottom up are E, G, B, D, F, so it is ${a}.`:`This note sits in the ${['bottom','second','third','top'][(st-1)/2]} space. The spaces from the bottom up spell FACE: F, A, C, E. So it is ${a}.`)}});
+ return{key:'note'+st,say:'What is the name of this note?',html:`<div class="ac-pic">${F('stave',{notes:[{p:pitchOf(st),d:'q'}],w:250})}</div>`,opts:o,hear:o,ans:o.indexOf(a),wordy:true,why:(st===-2?`This note sits on a short extra line below the stave. That note is middle C.`:st===-1?`This note sits just under the bottom line. The bottom line is E, and one step below E is D.`:st===9?`This note sits just above the top line. The top line is F, and one step above F is G.`:st%2===0?`This note sits on the ${['bottom','second','middle','fourth','top'][st/2]} line. The lines from the bottom are E, G, B, D, F. So it is ${a}.`:`This note sits in the ${['bottom','second','third','top'][(st-1)/2]} space. The spaces from the bottom up spell FACE: F, A, C, E. So it is ${a}.`)}});
 /* m3val: same three question types, Bravura note values */
 const VAL={semibreve:'4 beats',minim:'2 beats',crotchet:'1 beat',quaver:'half a beat'};
 if(PIC.has('note1'))PICW.lkGen('a-mus','m3val',()=>{const t=rnd(0,2);const ks=Object.keys(VAL);const k=pick(ks);
@@ -34,7 +34,7 @@ const S=o=>()=>F('stave',o);const q4=p=>[0,1,2,3].map(()=>({p:p||'B4',d:'q'}));
 byQ('a-mus','m3word',{
  'What does forte mean?':S({notes:q4('G4'),dyn:'f',w:330}),'What does piano mean in music?':S({notes:q4('G4'),dyn:'p',w:330}),
  'What does pitch mean?':S({notes:[{p:'C4',d:'q'},{p:'E4',d:'q'},{p:'G4',d:'q'},{p:'C5',d:'q'},{p:'E5',d:'q'},{p:'G5',d:'q'}],w:420}),
- 'What do we call the five lines music is written on?':S({notes:[],w:300}),'What do we call the sign at the start of the stave for high notes?':S({notes:[],w:300}),
+ 'What do we call the five lines music is written on?':S({notes:[],w:300}),'Which sign at the start of the stave is for high notes?':S({notes:[],w:300}),
  'What does crescendo mean?':S({notes:[{p:'E4',d:'q'},{p:'F4',d:'q'},{p:'G4',d:'q'},{p:'A4',d:'q'}],hairpin:'<',w:360}),
  'What does diminuendo mean?':S({notes:[{p:'A4',d:'q'},{p:'G4',d:'q'},{p:'F4',d:'q'},{p:'E4',d:'q'}],hairpin:'>',w:360}),
  'What is a rest in music?':S({notes:[{rest:'q'},{rest:'h'}],w:260}),
@@ -127,7 +127,7 @@ PICW.spec('a-art','a6his',{subj:'art',y:6,cov:0.4,note:'7 of 13. No artwork for 
 /* audit 7 Dec 2026: Year 3 turns are quarter turns (a right angle), clockwise (d 2) or anticlockwise (d 6); the wrong options are the shape turned the wrong way, not turned again, or turned only an eighth */
 PICW.lkGen('a-rsn','r3rot',()=>{const k=pick(['flag','arrow','L']),st=rnd(0,7),d=pick([2,6]);const r=i=>((st+d*i)%8)*45;
  const ans=(st+d*4)%8;const w=[...new Set([(ans+4)%8,(st+d*3)%8,(ans+1)%8,(ans+7)%8])].filter(x=>x!==ans);const o=shuffle([ans,...w.slice(0,3)]);
- return{key:'rot|'+st+d+k,say:'Which shape comes next?',html:`<div class="ac-pic">${F('nvrRotate',{k,seq:[r(0),r(1),r(2),r(3),null]})}</div>`,opts:o.map(x=>F('nvrOpt',{k,r:x*45})),ans:o.indexOf(ans),why:`The shape turns a quarter turn ${d===2?'clockwise':'anticlockwise'} each time, so shape 5 is shape 4 turned a quarter turn ${d===2?'clockwise':'anticlockwise'} once more.`}});
+ return{key:'rot|'+st+d+k,say:'Which shape comes next?',html:`<div class="ac-pic">${F('nvrRotate',{k,seq:[r(0),r(1),r(2),r(3),null]})}</div>`,opts:o.map(x=>F('nvrOpt',{k,r:x*45})),ans:o.indexOf(ans),why:`The shape turns a quarter turn ${d===2?'clockwise':'anticlockwise'} each time. So shape 5 is shape 4 turned a quarter turn ${d===2?'clockwise':'anticlockwise'} once more.`}});
 /* r4mat: same Latin-square rule (each row and column has one of each), drawn shapes; the missing cell moves */
 const COL={circle:'#e56b6f',square:'#6a9be0',triangle:'#5cb85c',star:'#f2c46d',pentagon:'#c39bd3',hexagon:'#f08a24'};
 /* audit 7 Dec 2026 (Year 4): two rules at once. Each row has one of each shape, and each column has its own colour,

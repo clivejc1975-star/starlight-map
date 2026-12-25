@@ -62,11 +62,11 @@ sh[e]||sh, then the e says its name, ee.|ee,ea
 w[e]||The e says its name, ee.|ee,ea
 m[e]||The e says its name, ee.|ee,ea
 b[e]||The e says its name, ee.|ee,ea
-w[as]||The a says o, and the s says z.|oz,oss
+w[as]||The a says o. The s says z.|oz,oss
 y[ou]||The oo sound is spelt ou.|oo,ew
 th[ey]||The ay sound at the end is spelt ey.|ay,ai
-[all]||The a says or, and there are two l's.|orl,ol
-[are]||It sounds like ar, but there is an e on the end.|ar,ah
+[all]||The a says or. There are two l's.|orl,ol
+[are]||It sounds like ar. There is an e on the end.|ar,ah
 m[y]||The y says eye at the end.|igh,i
 h[er]||The er sound is spelt er.|ur,ir
 [a]||Just one letter. It often sounds like uh.|u,ah
@@ -74,7 +74,7 @@ d[o]||The o says oo.|oo,ue
 t[o]day|to-day|to and day joined. The o says oo.|oo,u
 [of]||The f says v here. Just o and f.|ov,uv
 s[ai]d||The eh sound is spelt ai.|e,ea
-s[ay]s||The eh sound is spelt ay, and the s says z.|e,ai
+s[ay]s||The eh sound is spelt ay. The s says z.|e,ai
 w[ere]||The er sound is spelt ere.|er,ur
 i[s]||The s says z.|z,zz
 hi[s]||The s says z.|z,zz
@@ -83,54 +83,54 @@ y[our]||It starts like you, then add r.|or,oor
 b[y]||The y says eye at the end.|igh,ie
 h[ere]||The ear sound is spelt ere.|ear,eer
 th[ere]||The air sound is spelt ere.|air,are
-[wh][ere]||It starts with wh, and the air sound is spelt ere.|w,h
-l[o]v[e]||The o says u, and no English word ends in v, so we add e.|u,oo
-c[o]m[e]||The o says u, and there is an e on the end.|u,oo
-s[o]m[e]||The o says u, and there is an e on the end.|u,oo
-[o]n[e]||It sounds like won, but it starts with o and ends with e.|w,wo
+[wh][ere]||It starts with wh. The air sound is spelt ere.|w,h
+l[o]v[e]||The o says u. We do not end a word in v. So we add e.|u,oo
+c[o]m[e]||The o says u. There is an e on the end.|u,oo
+s[o]m[e]||The o says u. There is an e on the end.|u,oo
+[o]n[e]||It sounds like won. It starts with o. It ends with e.|w,wo
 [o]n[ce]||It starts like one. The s sound at the end is spelt ce.|w,wo
-[a]sk||The a says ar here, but we write just a.|ar,ah
+[a]sk||The a says ar here. We write just a.|ar,ah
 fr[ie]nd||The eh sound is spelt ie.|e,ea
 s[ch]ool||The k sound is spelt ch.|k,c
 p[u]t||The u says the short oo here.|oo,o
 p[u]sh||The u says the short oo here.|oo,o
-p[u][ll]||The u says the short oo, and the l is doubled.|oo,o
-f[u][ll]||The u says the short oo, and the l is doubled.|oo,o
-h[ou]s[e]||ou says ow, and there is an e on the end.|ow,o
-[our]||It sounds like ow-er, but it is spelt our.|owr,ower
+p[u][ll]||The u says the short oo. The l is doubled.|oo,o
+f[u][ll]||The u says the short oo. The l is doubled.|oo,o
+h[ou]s[e]||ou says ow. There is an e on the end.|ow,o
+[our]||It sounds like ow-er. It is spelt our.|owr,ower
 s[o]||The o says its name, oh.|oa,ow
-l[i]k[e]||The e on the end makes the i say its name, eye.|igh,y
-li[ttle]|lit-tle|Double t, and the end is spelt le.|tel,tul
+l[i]k[e]||The e is quiet. The i says its name, eye.|igh,y
+li[ttle]|lit-tle|Double t. The end is spelt le.|tel,tul
 [wh]en||wh says w here.|w,h
-[wh][a]t||wh says w, and the a says o.|w,h
+[wh][a]t||wh says w. The a says o.|w,h
 [ou]t||ou says ow.|ow,o
-ha[ve]||No English word ends in v, so we add e. The a stays short.|v,f
+ha[ve]||We do not end a word in v. So we add e. The a stays short.|v,f
 [a]nd||Sound it out: a, n, d. Every sound is there.|e,u
 a[s]||The s says z.|z,zz
 [oh]||Just o and h. The h is silent.|o,oe
 th[eir]||th, then eir says air. Their means belonging to them.|air,ere
-p[eo]p[le]|peo-ple|The ee sound is spelt eo, and the end is le.|ee,e
-[M]r||Short for Mister: a capital M, then r.|m
-[M]rs||Short for Missis: a capital M, then r and s.|m
+p[eo]p[le]|peo-ple|The ee sound is spelt eo. The end is le.|ee,e
+[M]r||Short for Mister. A capital M, then r.|m
+[M]rs||Short for Missis. A capital M, then r and s.|m
 look[ed]||look and ed. The ed says t.|t,d
 call[ed]||call and ed. The ed says d.|d,t
 ask[ed]||ask and ed. The ed says t.|t,d
 c[oul]d||The oo sound is spelt oul. The l is silent.|oo,u
 w[a]t[er]|wa-ter|The a says or.|or,au
-[wh][o]||wh says h here, and the o says oo.|h,w
+[wh][o]||wh says h here. The o says oo.|h,w
 ag[ai]n|a-gain|The end is spelt ai, like in said.|e,ay
 th[ough]t||ough says or here.|or,aw
 thr[ough]||ough says oo here.|oo,ew
 w[or]k||After w, the er sound is spelt or.|er,ur
-m[ou]s[e]||ou says ow, and se at the end says s.|ow,o
+m[ou]s[e]||ou says ow. se at the end says s.|ow,o
 m[a]ny|ma-ny|The a says eh.|e,ai
-l[au][gh][ed]||au says ar, gh says f, and ed says t.|ar,a
-be[cau]se|be-cause|The middle is spelt au, and se says z.|cos,coz
-di[ff]er[ent]|dif-fer-ent|Double f, and it ends in ent.|f,ph
+l[au][gh][ed]||au says ar. gh says f. ed says t.|ar,a
+be[cau]se|be-cause|The middle is spelt au. se says z.|cos,coz
+di[ff]er[ent]|dif-fer-ent|Double f. It ends in ent.|f,ph
 [a]ny|a-ny|The a says eh.|e,ai
 [eye]s||The eye sound is spelt e, y, e. Then add s.|i,igh
 fr[ie]nds||friend and s. The eh sound is spelt ie.|e,ea
-pl[ea][se]||ea says ee, and se says z.|ee,e
+pl[ea][se]||ea says ee. se says z.|ee,e
 [s]ure||The sh sound is spelt s.|sh,ch
 p[ure]||ure says yoor.|oor,uer
 d[oor]||The or sound is spelt oor.|or,ore
@@ -143,7 +143,7 @@ beh[i]nd|be-hind|be and hind. Before nd, the i says eye.|igh,y
 ch[i]ld||Before ld, the i says its name, eye.|igh,y
 chil[dren]|chil-dren|child and ren. The i is short here.|drin,drun
 w[i]ld||Before ld, the i says its name, eye.|igh,y
-cl[i]m[b]||The i says eye, and the b at the end is silent.|igh,y
+cl[i]m[b]||The i says eye. The b at the end is silent.|igh,y
 m[o]st||Before st, the o says its name, oh.|oa,ow
 [o]nly|on-ly|The o says its name, oh.|oa,ow
 b[o]th||Before th, the o says its name, oh.|oa,ow
@@ -152,40 +152,40 @@ c[o]ld||Before ld, the o says its name, oh.|oa,ow
 g[o]ld||Before ld, the o says its name, oh.|oa,ow
 h[o]ld||Before ld, the o says its name, oh.|oa,ow
 t[o]ld||Before ld, the o says its name, oh.|oa,ow
-ev[er]y|ev-er-y|Say it in three parts, ev-er-y, so you don't miss the er.|r,ur
+ev[er]y|ev-er-y|Say three parts: ev-er-y. Don't miss the er.|r,ur
 ev[er]ybody|ev-er-y-bod-y|every and body joined. Don't miss the er in every.|r,ur
 [e]ven|e-ven|The first e says its name, ee.|ee,ea
 gr[ea]t||The ay sound is spelt ea.|ai,ay
 br[ea]k||The ay sound is spelt ea.|ai,ay
 st[ea]k||The ay sound is spelt ea.|ai,ay
-pr[e]tty|pret-ty|The e says i here, and the t is doubled.|i,u
+pr[e]tty|pret-ty|The e says i here. The t is doubled.|i,u
 b[eau]ti[ful]|beau-ti-ful|beau says byoo. The end is ful, with one l.|bew,bu
-[a]fter|af-ter|The a says ar here, but we write just a.|ar,ah
-f[a]st||The a says ar here, but we write just a.|ar,ah
-l[a]st||The a says ar here, but we write just a.|ar,ah
-p[a]st||The a says ar here, but we write just a.|ar,ah
+[a]fter|af-ter|The a says ar here. We write just a.|ar,ah
+f[a]st||The a says ar here. We write just a.|ar,ah
+l[a]st||The a says ar here. We write just a.|ar,ah
+p[a]st||The a says ar here. We write just a.|ar,ah
 f[a]ther|fa-ther|The a says ar.|ar,ah
-cl[a][ss]||The a says ar, and the s is doubled at the end.|ar,ah
-gr[a][ss]||The a says ar, and the s is doubled at the end.|ar,ah
-p[a][ss]||The a says ar, and the s is doubled at the end.|ar,ah
-pl[a]nt||The a says ar here, but we write just a.|ar,ah
-p[a]th||The a says ar here, but we write just a.|ar,ah
-b[a]th||The a says ar here, but we write just a.|ar,ah
+cl[a][ss]||The a says ar. The s is doubled at the end.|ar,ah
+gr[a][ss]||The a says ar. The s is doubled at the end.|ar,ah
+p[a][ss]||The a says ar. The s is doubled at the end.|ar,ah
+pl[a]nt||The a says ar here. We write just a.|ar,ah
+p[a]th||The a says ar here. We write just a.|ar,ah
+b[a]th||The a says ar here. We write just a.|ar,ah
 [h]our||The h is silent. It sounds just like our.|ow,au
-m[o]v[e]||The o says oo, and an e goes on the end.|oo,ew
-pr[o]v[e]||The o says oo, and an e goes on the end.|oo,ew
+m[o]v[e]||The o says oo. An e goes on the end.|oo,ew
+pr[o]v[e]||The o says oo. An e goes on the end.|oo,ew
 impr[o]v[e]|im-prove|im and prove. The o says oo.|oo,ew
 [s]ugar|su-gar|The sh sound is spelt s.|sh,ch
 [eye]||The eye sound is spelt e, y, e.|i,igh
 sh[oul]d||The oo sound is spelt oul. The l is silent.|oo,u
 w[oul]d||The oo sound is spelt oul. The l is silent.|oo,u
 [w]hole||The w is silent. Whole means all of it.|h,o
-cl[o]th[es]||The o says oh, then th and es.|oa,ow
-b[u]sy|bu-sy|The u says i, and the s says z.|i,e
-h[al]f||The l is silent, and the a says ar.|ar,arl
-m[o]n[ey]|mon-ey|The o says u, and ey says ee.|u,a
+cl[o]th[es]||The o says oh. Then th. Then es.|oa,ow
+b[u]sy|bu-sy|The u says i. The s says z.|i,e
+h[al]f||The l is silent. The a says ar.|ar,arl
+m[o]n[ey]|mon-ey|The o says u. ey says ee.|u,a
 p[ar]ents|par-ents|The air sound is spelt ar.|air,are
-[Ch]ris[t]mas|Christ-mas|Capital C. The k sound is spelt Ch, and the t is silent.|K,C
+[Ch]ris[t]mas|Christ-mas|Capital C. The k sound is spelt Ch. The t is silent.|K,C
 a[cc]ident|ac-ci-dent|Double c: the first c says k and the second says s.
 a[cc]ident[ally]|ac-ci-dent-al-ly|Double c, then accidental and ly, so there is a double l.
 act[ual]|ac-tu-al|act, then ual. The t sounds like ch.
@@ -202,7 +202,7 @@ b[ui]ld||The i sound is spelt ui.
 bus[i]ness|bus-i-ness|busy and ness: the y changes to i.
 calend[ar]|cal-en-dar|It ends in ar, not er.
 c[augh]t||The or sound is spelt augh.
-[c]ent[re]|cen-tre|The c says s, and it ends in re, the British way.
+[c]ent[re]|cen-tre|The c says s. It ends in re.
 [c]entury|cen-tu-ry|The c says s. Cent means a hundred.
 [c]ert[ai]n|cer-tain|The c says s, and it ends in ain.
 [c]ir[c]le|cir-cle|The first c says s, the second says k. It ends in le.
@@ -569,17 +569,17 @@ for(const nm of ['Year 3 and 4 words: accident to February','Year 3 and 4 words:
 const PRE3E={in:'Before most letters, not is in.',im:'Before m or p, use im.',il:'Before l, use il.',ir:'Before r, use ir.'};
 S['Prefixes: dis, mis, in, im, il, ir, re, sub']={y:3,i:['A prefix goes on the front of a word and changes its meaning. The root word does not change.',b('dis + appear = disappear.',V.chips(['dis','+','appear']))],
  w:it=>{const w=(LN(it).match(/word (\w+)\?/)||[])[1]||'',p=A(it),r=w.slice(p.length);return[b(`Find the root word inside ${w}: ${r}.`,tiles(w,[[p.length,w.length]])),b(`What goes on the front? It means ${UNO[p]}.${PRE3E[p]?' '+PRE3E[p]:''}`),rv(`${p} + ${r} = ${w}.`,tiles(w,[[0,p.length]]))]},
- q:[['Why does misspell have a double s?','mis ends in s and spell starts with s, and nothing changes',['It is a mistake','Double letters look nice'],'mis + spell: the prefix and the root both keep their letters.'],['Why is it illegal, not inlegal?','Before l, the not prefix is il',['It sounds ill','Legal starts with i'],'il goes before l, im before m or p, ir before r.']]};
+ q:[['Why does misspell have a double s?','mis ends in s, spell starts with s',['It is a mistake','Double letters look nice'],'mis + spell. Both parts keep all their letters.'],['Why is it illegal, not inlegal?','il goes before l',['It sounds ill','Legal starts with i'],'il goes before l. im goes before m or p. ir goes before r.']]};
 const SUFN={famous:'fame loses its e, then add ous.',nervous:'nerve loses its e, then add ous.',dangerous:'danger + ous.',enormous:'There is no root word, but the us sound at the end is still spelt ous.',information:'inform + ation.',preparation:'prepare loses its e, then add ation.',sadly:'sad + ly.',happily:'happy: change the y to i, then add ly.',gently:'gentle: the le changes to ly.',musician:'music + ian. cian is for a person who does a job.',magician:'magic + ian. cian is for a person who does a job.',television:'televise becomes television: sion says zhun.',division:'divide becomes division: sion says zhun.',permission:'permit becomes permission: ssion says shun.',treasure:'The zhuh sound at the end is spelt sure.',adventure:'The chuh sound at the end is spelt ture.',picture:'The chuh sound at the end is spelt ture.',measure:'The zhuh sound at the end is spelt sure.'};
 S['Endings: ous, ation, ly, cian, sion, ture, sure']={i:['Endings have spelling rules. Find the root word, then think about the ending.',b('magic + ian = magician. cian is for a person who does a job.',V.chips(['magic','+','ian']))],
  w:it=>{const a=A(it),e=(a.match(/(ous|ation|ly|cian|ssion|sion|ture|sure)$/)||['',''])[0];return[b(`Listen to the end of the word: ${e}.`,tiles(a,endMk(a,e),true)),b(SUFN[a]||`The ending is spelt ${e}.`),rv(`So it is ${a}.`,tiles(a,endMk(a,e)))]},
- q:[['Why is musician spelt with cian, not tion?','It is a person, and the root music ends in c',['It is a job in a shop','Because of the m'],'cian is used for people: musician, magician, electrician.'],['How do you add ly to happy?','Change the y to i: happily',['Just add ly: happyly','Drop the y: haply'],'happy ends in a consonant and y, so y becomes i.']]};
+ q:[['Why is musician spelt with cian, not tion?','A musician is a person',['A musician is a shop','It starts with m'],'cian is used for people: musician, magician, electrician.'],['How do you add ly to happy?','Change the y to i: happily',['Just add ly: happyly','Drop the y: haply'],'There is a consonant before the y. So y becomes i.']]};
 S['Year 3 homophones']={i:['Homophones sound the same. The meaning of the sentence tells you the spelling.',b('Put on the brake to stop. Do not break the cup.',V.chips(['brake 🚲','break 💥']))],w:homWalk,
  q:[['How do you choose between piece and peace?','Think about the meaning: a part, or calm',['Pick the shorter one','They mean the same'],'piece is a part of something. peace is calm, with no fighting.'],['Which sentence is right?','I have seen that film.',['I have scene that film.','I have sean that film.'],'seen comes from see. A scene is a place where something happens.']]};
 S['Not words: in, il, im, ir']={i:['To make a word mean not, add a prefix. Look at the first letter of the root word to choose.',b('possible → impossible. legal → illegal. regular → irregular.',V.chips(['<b>im</b>possible','<b>il</b>legal','<b>ir</b>regular']))],
  w:it=>{const w=(LN(it).match(/not (\w+)\?/)||[])[1]||'',a=A(it),p=a.slice(0,2);const why={il:`${w} starts with l, so we use il.`,im:`${w} starts with ${w[0]}, so we use im.`,ir:`${w} starts with r, so we use ir.`,in:`${w} starts with ${w[0]}. That is not l, m, p or r, so we use in.`}[p];
   return[b(`Look at the first letter of ${w}.`,tiles(w,[[0,1]])),b(why),rv(`${p} + ${w} = ${a}.`,tiles(a,[[0,2]]))]},
- q:[['Why is it impossible, not inpossible?','Before p, the prefix is im',['It sounds nicer','Possible starts with i'],'im goes before m or p.'],['Why does irregular have a double r?','ir + regular: the prefix ends in r and the root starts with r',['It is a mistake','All long words have double r'],'Nothing is dropped, so both r\'s stay.']]};
+ q:[['Why is it impossible, not inpossible?','Before p, we use im',['It sounds nicer','Possible starts with i'],'im goes before m or p.'],['Why does irregular have a double r?','One r from ir, one from regular',['It is a mistake','All long words have double r'],'ir ends in r. Regular starts with r. We keep both.']]};
 const PRE2=[['sub','way'],['sub','marine'],['sub','heading'],['inter','national'],['inter','city'],['inter','act'],['super','market'],['super','star'],['super','hero'],['anti','septic'],['anti','clockwise'],['auto','biography'],['auto','graph']];
 S['Prefixes: sub, inter, super, anti, auto']={i:['A prefix has a meaning. sub means under, inter means between, super means above, anti means against, auto means self.',b('sub + marine = submarine: a boat that goes under the sea.',V.chips(['sub','+','marine']))],
  w:it=>{if(it.build){const pr=PRE2.find(x=>x[0]+x[1]===it.word)||['',it.word];return spellWalk(it,{morph:pr,pre:true,m:[[0,pr[0].length]],note:`${pr[0]} means ${UNO[pr[0]]}. Add it to the front; the root word does not change.`},4)}
@@ -666,7 +666,7 @@ G['Build a sentence about a picture']={i:['Look at the picture. Say the sentence
  q:[['What should you do before you build a sentence?','Say it out loud first',['Pick any word','Start with the full stop'],'Saying it first helps you hear the order of the words.'],['Which word gets a capital letter?','The first word',['The last word','Every word'],'Only the first word (and names, and I) get a capital letter.']]};
 G['Build a longer sentence with because']={i:['because joins two parts: what happened, and why it happened.',b('I wore my hat because it was sunny.',V.chips(['I wore my hat','<b>because</b>','it was sunny']))],
  w:it=>{const s=sent(it),[p1,p2]=s.replace(/\.$/,'').split(' because ');return buildWalk(it,[b(`What happened? ${p1}. Why? ${p2}.`,V.chips([esc(p1),'<b>because</b>',esc(p2)])),tapOf('Which word joins the two parts?','because',['but','or','and'],'Which word gives a reason?')])},
- q:[['What does because tell you?','Why something happened',['When it happened','Where it happened'],'because gives a reason.'],['Which sentence uses because correctly?','I had a nap because I was tired.',['I had a nap because.','Because I nap tired was.'],'The part after because gives the reason.']]};
+ q:[['What does because tell you?','why',['when','where'],'because tells you why.'],['Which one is right?','I had a nap because I was tired.',['I had a nap because.','Because I nap tired was.'],'I was tired. That is why I had a nap.']]};
 G['Describing words']={i:['Describing words (adjectives) tell you what something is like. They go before the thing they describe.',b('a big pink cake: big and pink describe the cake.',V.chips(['a','<b>big</b>','<b>pink</b>','cake']))],
  w:it=>{const ws=it.seq,n=ws[ws.length-1],adj=ws.slice(1,-1);return[b(`What is the thing? ${n}. That goes last.`),tapOf('Which word is the thing?',n,adj.concat(ws[0])),b(`The describing words, ${adj.join(' and ')}, go before ${n}.`,V.chips(ws.map((x,i)=>i>0&&i<ws.length-1?`<b>${esc(x)}</b>`:esc(x)))),rv(`${ws.join(' ')}`,q(esc(ws.join(' '))))]},
  q:[['Where do describing words go?','Before the thing they describe',['After the full stop','At the very end'],'a fluffy white bunny: fluffy and white come before bunny.'],['Which word is a describing word?','sparkly',['unicorn','the'],'sparkly tells you what something is like.']]};
@@ -680,7 +680,7 @@ G['Capitals for names and I']={i:['Capital letters go at the start of a sentence
 const PUNC={'.':'full stop','?':'question mark','!':'exclamation mark'};
 G['Full stop, question mark, exclamation mark']={i:['A question asks something: ?. An exclamation shows surprise or strong feeling: !. Telling sentences end with a full stop.',b('Can you swim? What a big cake! I like apples.',V.chips(['?','!','.']))],
  w:it=>{const s=big(it).replace('…','').trim(),a=it.ans;const w0=s.split(' ')[0];const why=a==='?'?(/^(who|what|where|when|why|how|which|whose)$/i.test(w0)?`It asks something. It starts with ${w0}, a question word.`:`It asks something. It starts with ${w0}, so it is a question.`):a==='!'?`It starts with ${s.split(' ').slice(0,2).join(' ')}: it shows surprise or strong feeling.`:'It just tells you something. It is not asking, and it is not surprised.';
-  return[b('Read it. Is it asking, telling, or showing surprise?',q(esc(s)+' …')),b(why),rv(`${s}${a} It needs ${an(PUNC[a])} ${PUNC[a]}.`,q(esc(s)+`<b>${a}</b>`))]},
+  return[b('Read it. Does it ask, tell, or show a big feeling?',q(esc(s)+' …')),b(why),rv(`${s}${a} It needs ${an(PUNC[a])} ${PUNC[a]}.`,q(esc(s)+`<b>${a}</b>`))]},
  q:[['Why does "Where is my hat" need a question mark?','It is asking something',['It is short','It is about a hat'],'Where starts a question, so it ends with a question mark.'],['Which ends with an exclamation mark?','What a lovely day',['I had a picnic','Can you swim'],'What a… shows strong feeling.']]};
 G['Join with and']={i:['To join two sentences with and: take away the full stop in the middle and put and there.',b('I have a cat. I have a dog. → I have a cat and a dog.',V.chips(['I have a cat','<b>and</b>','a dog']))],
  w:it=>{const l=LN(it).replace(' Which joins them with and?',''),i=l.indexOf('. ')+1,s1=l.slice(0,i),s2=l.slice(i+1),r=A(it);const nw=x=>x.split(/\s+/).filter(Boolean).length,short=nw(r)<nw(s1)+nw(s2)+1;return[b('Two sentences.',V.chips([esc(s1),esc(s2)])),
@@ -707,7 +707,7 @@ G['Is running, was running']={i:['is and are say it is happening now. was and we
   const who=/^(I)$/.test(subj)?'I goes with am':/^(we|they|you)$/i.test(subj)?`${subj} takes ${now?'are':'were'}`:/[^su]s$/.test(subj.split(' ').pop())?`${subj}: more than one, so ${now?'are':'were'}`:`${subj}: just one, so ${now?'is':'was'}`;
   return[b(`Time clue: ${tc}. ${now?'It is happening now.':'It was happening before.'}`,q(hl(s,tc))),b(`Who is doing it? ${who}.`),rv(strip(it.right),q(hl(strip(it.right),a)))]},
  q:[['Which shows it is happening right now?','is singing',['was singing','sang'],'is plus ing: happening now.'],['Yesterday, they ___ playing. Which fits?','were',['are','is'],'Yesterday means the past, and they takes were.']]};
-G['Commas in a list']={i:['Put a comma between things in a list. Use and before the last thing, with no comma before and.',b('I like red, pink and purple.',q('I like red<b>,</b> pink <b>and</b> purple.'))],
+G['Commas in a list']={i:['Put a comma between things in a list. Put and before the last one.',b('I like red, pink and purple.',q('I like red<b>,</b> pink <b>and</b> purple.'))],
  w:it=>{const r=A(it),n=(r.match(/,/g)||[]).length+2;return[b('Find the list in the sentence.'),b(`There are ${n} things in the list. Put a comma between them, and use and before the last one.`),rv(r,q(esc(r).replace(/,/g,'<b>,</b>').replace(' and ',' <b>and</b> ')))]},
  q:[['Is there a comma before and in a list?','No, and does the job',['Yes, always','Only in long lists'],'red, pink and purple: no comma before and.'],['How many commas in: eggs, milk and flour?','1',['2','3'],'Three things: one comma, then and.']]};
 G["Whose is it? (the cat's bowl)"]={i:["To show something belongs to someone, add an apostrophe and s to the owner.",b("The bowl belongs to the cat: the cat's bowl.",q("the cat<b>'s</b> bowl"))],
@@ -737,7 +737,7 @@ G['New paragraph']={i:['Start a new paragraph when the time, the place, or the t
 const ANS={hour:'The h is silent, so it starts with the vowel sound ow.','honest girl':'The h is silent, so it starts with a vowel sound.',unicorn:'It starts with a you sound. That is not a vowel sound.',uniform:'It starts with a you sound. That is not a vowel sound.','useful tool':'It starts with a you sound. That is not a vowel sound.'};
 G['a or an']={i:['Use an before a vowel SOUND. Use a before other sounds. Listen, don\'t just look.',b('an apple, an hour (silent h). a unicorn (it starts with a you sound).',V.chips(['<b>an</b> apple','<b>an</b> hour','<b>a</b> unicorn']))],
  w:it=>{const w=big(it).replace('…','').trim(),a=it.ans;return[b(`Say ${w}. What sound does it start with?`),b(ANS[w]||(a==='an'?`It starts with a vowel sound, ${w[0]}.`:`It starts with ${w[0]}, which is not a vowel sound.`)),rv(`${a} ${w}.`,q(`<b>${a}</b> ${esc(w)}`))]},
- q:[['Why is it an hour?','The h is silent, so it starts with a vowel sound',['Hour starts with h','It is a time word'],'We go by the sound, not the letter.'],['Why is it a unicorn, not an unicorn?','unicorn starts with a you sound',['It is a magic animal','It starts with u'],'u here says you, which is not a vowel sound.']]};
+ q:[['Why is it an hour?','The h is silent',['Hour starts with h','It is a time word'],'You hear a vowel sound first. We go by the sound, not the letter.'],['Why is it a unicorn, not an unicorn?','unicorn starts with a you sound',['It is a magic animal','It starts with u'],'The u says you. That is not a vowel sound.']]};
 G['Has and have (present perfect)']={i:['has goes with one person or thing (he, she, it, Mum). have goes with I, you, we and they.',b('She has finished. They have finished.',V.chips(['she <b>has</b>','they <b>have</b>']))],
  w:it=>{const s=big(it),subj=s.split('…')[0].trim(),a=A(it),aux=a.split(' ')[0];return[b(`Who is doing it? ${subj}.`,q(hl(s,subj))),b(aux==='has'?`${subj} is one person or thing, so has.`:`${subj} goes with have.`),...(a.includes(' ')?[b(`Then the right verb form: ${a.split(' ').slice(1).join(' ')}.`)]:[]),rv(strip(it.right),q(hl(strip(it.right),a)))]},
  q:[['Which goes with I?','have',['has','haves'],'I have, you have, we have, they have.'],['Which is right?','He has eaten.',['He have eaten.','He has ate.'],'One person: has. And eaten, not ate, goes after has.']]};
@@ -768,7 +768,7 @@ G['Relative clauses']={i:['A relative clause adds information about a noun. who 
  q:[['Which relative pronoun is for places?','where',['who','which'],'This is the house where I was born.'],['Which relative pronoun shows belonging?','whose',['who','which'],'The dog, whose tail was wagging.']]};
 G['Modal verbs and adverbs of possibility']={i:['Some words show how sure we are. might and perhaps: possible. will, must and definitely: certain.',b('It might snow (possible). It will snow (certain).',V.chips(['might','perhaps','probably','will','definitely']))],
  w:it=>{const s=big(it),a=A(it);const why=/modal verb\?$/.test(s)&&/Which word/.test(s)?`A modal verb goes before another verb: ${a} go, ${a} come.`:/certain/.test(s)&&/most certain/.test(s)?'will definitely is the strongest: certain.':/least certain/.test(s)?'might possibly is the weakest: only possible.':/"It might/.test(s)?'might shows it is possible, not certain.':/"It will/.test(s)?'will shows it is certain.':/high possibility/.test(s)?'probably means very likely, but not certain.':/certain\?/.test(s)?`${a} shows certainty.`:/possible\?/.test(s)?`${a} shows it is only possible.`:'';
-  return[b('Put the words on a scale, from possible to certain.',V.chips(['might','may','could','perhaps','probably','will','must','definitely'])),b(why),rv(`So the answer is: ${a.replace(/[.!?]$/,'')}.`)]},
+  return[b('Put the words on a scale, from possible to certain.',V.chips(['might','may','could','perhaps','probably','will','must','definitely'])),b(why),rv(`So it is: ${a.replace(/[.!?]$/,'')}.`)]},
  q:[['Which is more certain: might or will?','will',['might','they are the same'],'will is certain. might is only possible.'],['Which word is a modal verb?','could',['quickly','table'],'could goes before another verb: could run.']]};
 G['Parenthesis']={i:['Parenthesis is extra information in a sentence. It goes in brackets, between dashes, or between commas. Take it out and the sentence still works.',b('My uncle (who lives in Spain) is visiting.',q('My uncle <b>(who lives in Spain)</b> is visiting.'))],
  w:it=>{const s=big(it),a=A(it);let ex='';if(s.includes('('))ex=s.match(/\((.*?)\)/)[1];else if(s.includes('–'))ex=(s.match(/– (.*?) –/)||['',''])[1];else ex=(s.match(/, (.*?),/)||['',''])[1];const rest=s.replace(' ('+ex+')','').replace(' – '+ex+' –','').replace(', '+ex+',','');
@@ -800,7 +800,7 @@ G['Synonyms and antonyms']={i:['A synonym means the same. An antonym means the o
 G['Subject and object']={i:['The subject does the action. The object has the action done to it.',b('The dog (subject) chased (verb) the ball (object).',V.chips(['<b>The dog</b>','chased','the ball']))],
  w:it=>{const m=LN(it).match(/In "(.*)", what is the (subject|object)\?/)||[],s=(m[1]||'').replace(/\.$/,''),k=m[2],a=A(it);let subj,vb,obj;
   if(k==='subject'){subj=a;const rest=s.slice(a.length).trim().split(' ');vb=rest[0];obj=rest.slice(1).join(' ')}else{obj=a;const pre=s.slice(0,s.lastIndexOf(a)).trim().split(' ');vb=pre.pop();subj=pre.join(' ')}
-  return[b(`Find the verb: ${vb}.`,q(hl(s+'.',vb))),b(`Who does it? ${subj}: the subject. What is it done to? ${obj}: the object.`),rv(`The ${k} is ${a.replace(/^The /,'the ')}.`)]},
+  return[b(`Find the verb: ${vb}.`,q(hl(s+'.',vb))),b(`Who does it? ${subj}. That is the subject. Who or what is it done to? ${obj}. That is the object.`),rv(`The ${k} is ${a.replace(/^The /,'the ')}.`)]},
  q:[['In "Ben read the book", what is the object?','the book',['Ben','read'],'The book is what was read.'],['What does the subject do?','The action',['Nothing','It describes'],'The subject is the doer.']]};
 const BULR={'Each bullet point starts with a capital letter and ends with a full stop when it is a full sentence.':'Full sentences in bullet points keep their capital letter and full stop.','Bullet points help organise a list clearly.':'Bullets split a list into neat, separate points.','Bullet points must all be in the same style.':'Keep every bullet the same style, so the list is easy to read.','Bullet points are only for stories.':'Bullet points are used in instructions, notes and reports, not just stories, and rarely in stories at all.','You should mix full sentences and single words in one list.':'Mixing styles is confusing. Keep one style in a list.','A colon often comes before a bulleted list.':'A colon introduces the list, like: You will need:','Bullet points make text harder to read.':'Bullets make text easier to scan.','Bullet points are useful in instructions and notes.':'Instructions and notes are perfect for bullets.','Every bullet point must be a whole paragraph.':'Bullets are usually short: a word, a phrase or a sentence.','Bullet points can be words, phrases or sentences, used consistently.':'Any of these work, as long as you keep to one style.','You never need bullet points in non-fiction.':'Non-fiction often uses bullet points.','An ellipsis (…) shows words are missing or a pause.':'Three dots show a pause or missing words.'};
 G['Bullet points and ellipsis']={i:['Bullet points organise a list. Keep them in the same style. A colon often introduces them. An ellipsis (…) shows a pause or missing words.',b('You will need: • a pen • a ruler • a rubber',q('You will need<b>:</b><br>• a pen<br>• a ruler<br>• a rubber'))],
@@ -817,7 +817,7 @@ const pscWalk=it=>{const w=big(it),g=gs(w),a=A(it),alien=it.ans==='alien';return
  b(alien?`Is ${w} a word you know? No. It is made up: an alien word.`:`Is ${w} a word you know? Yes! It is a real word.`),
  rv(`${w} is ${alien?'an':'a'} ${a}.`,q(alien?'👽':'🏆'))]};
 RW['Real or alien? (Phase 2 and 3 sounds)']={i:['Alien words are made-up words. Read them the same way: say each sound, then blend.',b('v-a-p: vap. Not a word we know, so it is an alien word!',V.chips(['v','a','p']),{say:'⟦v⟧, ⟦a⟧, ⟦p⟧. vap! Not a word we know: an alien word.'})],w:pscWalk,
- q:[['How do you read an alien word?','Say each sound, then blend them',['Guess from the first letter','Skip it'],'Alien words follow the same sound rules as real words.'],['Is shug a real word?','No, it is an alien word',['Yes','It is a tricky word'],'sh-u-g blends to shug, which is not a real word.']]};
+ q:[['How do you read an alien word?','Sound it out',['Guess it','Skip it'],'Say each sound. Then push them together.'],['Is shug a real word?','No',['Yes'],'sh, u, g. It is shug. That is an alien word.']]};
 RW['Real or alien? (Phase 4 and 5 sounds)']={i:['Longer alien words have blends and special sounds. Find the sounds first, then blend.',b('s-t-r-oa-m. stroam? Not a word: alien!',V.chips(['s','t','r','oa','m']),{say:'⟦s⟧, ⟦t⟧, ⟦r⟧, ⟦oa⟧, ⟦m⟧. stroam! An alien word.'})],w:pscWalk,
  q:[['In "sploid", which letters make one sound?','oi',['sp','ld'],'oi is one sound, like in coin.'],['Why read every sound in a word like blurst?','So you do not miss the blend at the start or end',['Because it is short','So it rhymes'],'b-l-ur-s-t: every sound matters.']]};
 const ROOTW={gently:'gentle',happily:'happy',sadly:'sad',quickly:'quick',admiration:'admire',preparation:'prepare',invitation:'invite',information:'inform',nervous:'nerve',famous:'fame',joyous:'joy',poisonous:'poison',dangerous:'danger',electrician:'electric',musician:'music',magician:'magic'};
@@ -853,7 +853,7 @@ PO['Learn a poem by heart']={i:['To learn a poem by heart, say it out loud lots 
  q:[['What helps you remember the next word in a poem?','The rhyme and the rhythm',['The title','The page number'],'Rhyming words and the beat help your memory.'],['How do people learn poems by heart?','Say them out loud again and again',['Read them once','Only read the title'],'Saying a poem many times fixes it in your memory.']]};
 PO['Which line comes next?']={i:['Say the poem in your head from the start. Rhymes and the beat help you find the next line.',b('Humpty Dumpty sat on a wall, Humpty Dumpty had a great… fall. wall and fall rhyme!',q('…sat on a <b>wall</b>,<br>…had a great <b>fall</b>.'))],
  w:it=>{const L=poemLines(it).filter(x=>!x.includes('<u>')),a=A(it);const pr=L.find(x=>rhymes(lastW(x),lastW(a)));return[
-  b('Say the poem from the start, in your head.',String(it.scene||'')),
+  b('Say the poem in your head from the start.',String(it.scene||'')),
   b(pr?`The next line ends with a word that rhymes with ${lastW(pr)}.`:'Which line sounds like the poem, and keeps the story going?'),
   rv(a,q(esc(a)))]},
  q:[['Why do rhymes help you remember a poem?','The rhyming word is easy to predict',['They make it longer','They change the title'],'When you know the rhyme is coming, the word pops into your head.'],['What should you do first to find the next line?','Say the poem from the start',['Guess','Read the last line only'],'Starting from the beginning keeps the rhythm going.']]};

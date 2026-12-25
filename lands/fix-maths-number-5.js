@@ -46,31 +46,31 @@ const WORD={1:'ones',2:'twos',5:'fives',10:'tens'};
 const cInfo=it=>{const cs=coinsIn(it&&it.scene);return{c:cs[0],n:cs.length,cs}};
 const countWalk=it=>{const {c,n,cs}=cInfo(it);const run=runOn(cs);
  return[b(`They are all ${c}p coins. Each one is worth ${c}p, so count in ${WORD[c]}.`,coinPic(cs)),
-  b(`Touch the first coin and say ${c}p. For each new coin, say the next number when you count in ${WORD[c]}. Touch every coin once, so you do not miss one or count one twice.`),
+  b(`Touch the first coin. Say ${c}p. Now count on in ${WORD[c]}. Touch each coin once.`),
   ...(c>1?[b(`Careful: a ${c}p coin is worth ${c}, not 1. Do not count 1, 2, 3.`)]:[]),
-  rv(`${run.map(v=>v+'p').join(', ')}. ${n} coins of ${c}p make ${c*n}p${c*n===100?', which is £1':''}.`,coinPic(cs))]};
+  rv(`${run.map(v=>v+'p').join(', ')}. ${n} coins of ${c}p make ${c*n}p.${c*n===100?' That is £1.':''}`,coinPic(cs))]};
 const countUnit=(key,vals,intro,why)=>T.fix(key,{
  lesson:ex=>{ex=freshEx(key,ex);const e=ex?cInfo(ex):{};const out=[b(intro)];
   vals.forEach((c,i)=>{let n=i?4:5;if(e.c===c&&e.n===n)n++;const cs=Array(n).fill(c);
-   out.push(b(`Here are ${['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven'][n]} ${c}p coins. Count in ${WORD[c]}, touching each one: ${runOn(cs).map(v=>v+'p').join(', ')}. That is ${c*n}p.`,coinPic(cs)))});
+   out.push(b(`Here are ${c}p coins. Count in ${WORD[c]}: ${runOn(cs).map(v=>v+'p').join(', ')}. That is ${c*n}p.`,coinPic(cs)))});
   if(ex){out.push(countWalk(ex)[0]);out.push(tapCh(ex,'Your turn! How much money is this?'))}return out},
  walk:countWalk,
  cue:it=>{const {c}=cInfo(it);return c?`They are all ${c}p coins: touch each one and count in ${WORD[c]}.`:'Touch each coin as you count.'},
  why:why});
-countUnit('L:f-mo:Count 1p and 2p coins',[2,1],'A 1p coin is worth 1 penny. A 2p coin is worth 2 pence. So count 1p coins in ones, and 2p coins in twos.',
- T.mcs([['How do you count 2p coins?','Count in twos: 2, 4, 6',['Count in ones: 1, 2, 3','Count in tens: 10, 20, 30'],'Each 2p coin is worth 2 pence, so every coin you touch adds 2 more: 2, 4, 6.'],
-  ['Four 1p coins. How much money is that?','4p',['1p','8p'],'Each 1p coin is worth 1 penny, so count one for each coin: 1, 2, 3, 4. That is 4p.'],
-  ['Which is worth more: three 2p coins, or five 1p coins?','Three 2p coins',['Five 1p coins, because there are more','They are the same'],'Three 2p coins make 2, 4, 6: that is 6p. Five 1p coins make 5p. 6p is more, even though there are fewer coins.']]));
-countUnit('L:f-mo:Count 5p and 10p coins',[10,5],'A 10p coin is worth 10 pence, and a 5p coin is worth 5 pence. So count 10p coins in tens, and 5p coins in fives.',
- T.mcs([['How do you count 10p coins?','Count in tens: 10, 20, 30',['Count in ones: 1, 2, 3','Count in fives: 5, 10, 15'],'Each 10p coin is worth 10 pence, so every coin you touch adds 10 more: 10, 20, 30.'],
-  ['How do you count 5p coins?','Count in fives: 5, 10, 15',['Count in ones: 1, 2, 3','Count in tens: 10, 20, 30'],'Each 5p coin is worth 5 pence, so every coin you touch adds 5 more: 5, 10, 15.'],
-  ['Which is worth more: two 10p coins, or three 5p coins?','Two 10p coins',['Three 5p coins, because there are more','They are the same'],'Two 10p coins make 10, 20: that is 20p. Three 5p coins make 5, 10, 15: that is 15p. 20p is more, even though there are fewer coins.']]));
+countUnit('L:f-mo:Count 1p and 2p coins',[2,1],'A 1p is worth 1. A 2p is worth 2. Count 2p coins in twos.',
+ T.mcs([['We have three 2p coins. How do we count them?','2, 4, 6',['1, 2, 3','10, 20, 30'],'Each 2p coin adds 2 more.'],
+  ['Four 1p coins. How much money is that?','4p',['1p','8p'],'Each coin is 1p. Count: 1, 2, 3, 4. That is 4p.'],
+  ['Which is more, three 2p coins or five 1p coins?','Three 2p coins',['Five 1p coins','The same'],'2, 4, 6. That is 6p. Five 1p coins make 5p.']]));
+countUnit('L:f-mo:Count 5p and 10p coins',[10,5],'A 10p is worth 10. A 5p is worth 5. Count 5p coins in fives.',
+ T.mcs([['We have three 10p coins. How do we count them?','10, 20, 30',['1, 2, 3','5, 10, 15'],'Each 10p coin adds 10 more.'],
+  ['We have three 5p coins. How do we count them?','5, 10, 15',['1, 2, 3','10, 20, 30'],'Each 5p coin adds 5 more.'],
+  ['Which is more, two 10p coins or three 5p coins?','Two 10p coins',['Three 5p coins','The same'],'10, 20. That is 20p. Three 5p coins make 15p.']]));
 
 /* ---------- Mixed coins (Year 2) ---------- */
 const KMX='L:f-mo:Mixed coins';
 const mixWalk=it=>{const cs=coinsIn(it.scene);const run=runOn(cs);
  return[b(`Put the coins in order, biggest first: ${cs.map(money).join(', ')}.`,coinPic(cs)),
-  b(`Start at ${money(cs[0])}. Then count on the next coin, ${money(cs[1])}${cs.length>2?', and then the rest, one at a time':''}. Say the new total after each coin.`),
+  b(`Start at ${money(cs[0])}. Count on ${money(cs[1])}.${cs.length>2?' Then count on the rest.':''} Say the total each time.`),
   b('Careful: count what each coin is worth, not 1 for each coin.'),
   rv(`${run.map(v=>v+'p').join(', ')}. That makes ${money(run[run.length-1])}.`,coinPic(cs))]};
 T.fix(KMX,{
@@ -81,15 +81,15 @@ T.fix(KMX,{
   if(ex){out.push(mixWalk(ex)[0]);out.push(tapCh(ex,'Your turn! How much money is this?'))}return out},
  walk:mixWalk,
  cue:it=>{const cs=coinsIn(it.scene);return cs.length?`Biggest coin first: start at ${money(cs[0])} and count on each smaller coin.`:'Start with the biggest coin, then count on the others.'},
- why:T.mcs([['Why do we start counting coins with the biggest one?','Counting on small amounts from a big number is easier',['Big coins are worth less','The small coins do not count'],'Starting at 20p and counting on 5p and 2p is easy: 20, 25, 27. Starting at 2p and adding 20p is much harder to do in your head.'],
-  ['A 10p, a 5p and a 1p coin. How much money is that?','16p',['3p','15p'],'Count what each coin is worth, not the coins: 10, then 15, then 16. That is 16p. There are 3 coins, but they make 16p.'],
-  ['Does the total change if you count the same coins in a different order?','No, the total is the same',['Yes, biggest first gives more','Yes, smallest first gives more'],'10p + 5p + 2p and 2p + 5p + 10p both make 17p. Biggest first is just easier to count.']])});
+ why:T.mcs([['You have 2p, 20p and 5p. Which coin do you count first?','20p',['2p','5p'],'Start with the biggest. Then it is easy to count on: 20, 25, 27.'],
+  ['A 10p, a 5p and a 1p coin. How much money is that?','16p',['3p','15p'],'10, then 15, then 16. That is 16p. Count what each coin is worth.'],
+  ['10p, 5p and 2p make 17p. What do 2p, 5p and 10p make?','17p',['15p','10p'],'They are the same coins. So the total is the same.']])});
 
 /* ---------- Pounds and pence (Year 2) ---------- */
 const KPP='L:f-mo:Pounds and pence';
 const ppParts=it=>{const cs=coinsIn(it.scene);return{cs,L:cs.filter(c=>c>=100),P:cs.filter(c=>c<100)}};
 const ppReveal=(L,P)=>{const lp=L.reduce((s,c)=>s+c,0),sp=P.reduce((s,c)=>s+c,0);
- return `Pounds: ${runOn(L).map(v=>'£'+v/100).join(', ')}. Pence: ${runOn(P).map(v=>v+'p').join(', ')}.${sp>=100?` ${sp}p is £1${sp>100?` and ${sp-100}p`:''}, so that is one more pound.`:''} Altogether ${money(lp+sp)}.`};
+ return `Pounds: ${runOn(L).map(v=>'£'+v/100).join(', ')}. Pence: ${runOn(P).map(v=>v+'p').join(', ')}.${sp>=100?` 100p makes one more pound.`:''} That is ${money(lp+sp)}.`};
 const ppWalk=it=>{const {cs,L,P}=ppParts(it);
  return[b(`Pound coins first: ${L.map(money).join(', ')}.${L.length>1?' Count them in pounds.':''}`,coinPic(cs)),
   b(`Now count on the pence coins, biggest first: ${P.map(money).join(', ')}. If the pence reach 100p, that is one more pound.`),
@@ -98,15 +98,15 @@ const ppWalk=it=>{const {cs,L,P}=ppParts(it);
 T.fix(KPP,{
  lesson:ex=>{ex=freshEx(KPP,ex);const et=ex?coinsIn(ex.scene).reduce((s,c)=>s+c,0):0;
   const W2=[[100,50,50,20],[200,50,50,10]].find(w=>w.reduce((s,c)=>s+c,0)!==et);
-  const out=[b('Count the pound coins first. Then count on the pence coins, biggest first. 100p make £1, so if the pence reach 100p, that is one more pound.'),
-   b('A £2 coin, a £1 coin, 20p and 10p. Pounds: £2, £3. Pence: 20p, 30p. Altogether £3 and 30p.',coinPic([200,100,20,10])),
+  const out=[b('Count the pounds first. Then count the pence. 100p makes one more pound.'),
+   b('Pounds first: £2, £3. Then pence: 20p, 30p. That makes £3 and 30p.',coinPic([200,100,20,10])),
    b(ppReveal(W2.filter(c=>c>=100),W2.filter(c=>c<100)),coinPic(W2))];
   if(ex){out.push(ppWalk(ex)[0]);out.push(tapCh(ex,'Your turn! How much money is this?'))}return out},
  walk:ppWalk,
  cue:'Count the pound coins first, then count on the pence. 100p make £1.',
- why:T.mcs([['50p and 50p. How much is that?','£1',['50p','£2'],'50p and 50p make 100p, and 100 pence make one pound. So it is £1.'],
-  ['Which is worth more: a £1 coin, or three 20p coins?','The £1 coin',['Three 20p coins, because there are more','They are the same'],'Three 20p coins make 20, 40, 60: that is 60p. £1 is 100p, which is more than 60p.'],
-  ['When you count pounds and pence, what do you count first?','The pound coins',['The smallest coins','Whichever coin is on the left'],'Pounds are worth the most, so count them first. Then count on the pence, and swap every 100p for one more pound.']])});
+ why:T.mcs([['50p and 50p. How much is that?','£1',['50p','£2'],'50 and 50 make 100. 100p is £1.'],
+  ['Which is more, £1 or three 20p coins?','£1',['Three 20p coins','The same'],'Three 20p coins make 60p. £1 is 100p.'],
+  ['You have pounds and pence. Which do you count first?','The pounds',['The pence'],'Pounds are worth more. Count them first. Then count the pence.']])});
 
 /* ---------- Which coins make it? (Year 2) ---------- */
 const KWC='L:f-mo:Which coins make it?';
@@ -114,8 +114,8 @@ const greedy=t=>{const o=[];let r=t;for(const c of [20,10,5,2,1]){while(r>=c&&o.
 const sum=a=>a.reduce((s,c)=>s+c,0);
 const wcWalk=it=>{const t=N(it.big)[0];const G=it.ch.map(c=>({c,cs:coinsIn(c.h)}));const right=G.find(g=>String(g.c.v)===String(it.ans));const others=G.filter(g=>g!==right);
  return[b(`We need exactly ${t}p. Add up each group, biggest coin first.`,`<div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center">${it.ch.map(c=>c.h).join('')}</div>`),
-  b(`Do one group at a time: start at its biggest coin and count on the others. Too much or too little is not right: it must be exactly ${t}p.`),
-  rv(`The right group is ${listAnd(right.cs.map(money))}: ${runOn(right.cs).map(v=>v+'p').join(', ')}. That is exactly ${t}p. ${others.map(g=>g.cs.length>1?`${listAnd(g.cs.map(money))} make ${sum(g.cs)}p`:`${money(g.cs[0])} on its own is only ${sum(g.cs)}p`).join(', and ')}.`,right.c.h)]};
+  b(`Try one group at a time. Start with the biggest coin. Do you get to ${t}p?`),
+  rv(`${runOn(right.cs).map(v=>v+'p').join(', ')}. That makes ${t}p. So it is ${T.A(it)}.`,right.c.h)]};
 T.fix(KWC,{
  lesson:ex=>{ex=freshEx(KWC,ex);const et=ex?N(ex.big)[0]:0;const t0=et===17?13:17;const g1=greedy(t0+1),g2=greedy(t0);
   const out=[b('Add up each group of coins, biggest coin first. The right group makes exactly the amount: not more, and not less.'),
@@ -124,51 +124,51 @@ T.fix(KWC,{
   if(ex){out.push(wcWalk(ex)[0]);out.push(tapCh(ex,'Your turn! Which coins make it?',{raw:true,scene:false}))}return out},
  walk:wcWalk,
  cue:it=>`Add up each group, biggest coin first. Which makes exactly ${N(it.big)[0]}p?`,
- why:T.mcs([['Which coins make 12p?','10p and 2p',['10p and 1p','5p and 2p'],'10 and 2 more make 12, so 10p and 2p make 12p. 10p and 1p make 11p, and 5p and 2p make 7p.'],
-  ['Which coins make 25p?','20p and 5p',['20p and 2p','10p and 5p'],'20 and 5 more make 25, so 20p and 5p make 25p. 20p and 2p make 22p, and 10p and 5p make 15p.'],
-  ['Why must you add up every coin in a group?','Every coin adds its value to the total',['The biggest coin is the total','Small coins do not count'],'20p, 5p and 2p make 27p, not 20p: each coin adds what it is worth.']])});
+ why:T.mcs([['Which coins make 12p?','10p and 2p',['10p and 1p','5p and 2p'],'10 and 2 make 12. The others make 11p and 7p.'],
+  ['Which coins make 25p?','20p and 5p',['20p and 2p','10p and 5p'],'20 and 5 make 25. The others make 22p and 15p.'],
+  ['You have 20p, 5p and 2p. How much is that?','27p',['20p','3p'],'Add every coin: 20, 25, 27.']])});
 
 /* ---------- Change from 10p and 20p (Year 2) ---------- */
 const KC10='L:f-mo:Change from 10p and 20p';
 const c10=it=>{const [cost,pay]=N(it.big);return{cost,pay,bridge:pay===20&&cost<10}};
 const c10Walk=it=>{const {cost,pay,bridge}=c10(it);const ch=pay-cost;const from=pay===10||bridge?0:10;
  if(bridge)return[b(`Start at the price, ${cost}p. Count on to ${pay}p, what you paid.`,V.nl(from,pay,[],{marks:[cost]})),
-  b(`Make it easy: count on from ${cost}p to 10p first. Then count on from 10p to 20p. Then put the two jumps together.`),
-  rv(`${cost}p to 10p is ${10-cost}p. 10p to 20p is 10p. ${10-cost}p + 10p = ${ch}p. The change is ${ch}p. Check: ${cost}p + ${ch}p = ${pay}p.`,V.nl(from,pay,[[cost,10],[10,20]],{marks:[cost]}))];
+  b(`Count on from ${cost}p to 10p. Then from 10p to 20p. Add the two jumps.`),
+  rv(`${cost}p to 10p is ${10-cost}p. 10p to 20p is 10p. ${10-cost}p + 10p = ${ch}p. The change is ${ch}p.`,V.nl(from,pay,[[cost,10],[10,20]],{marks:[cost]}))];
  return[b(`Start at the price, ${cost}p. Count on to ${pay}p, what you paid.`,V.nl(from,pay,[],{marks:[cost]})),
-  b(`Say the numbers after ${cost}, and put up one finger for each number until you say ${pay}. Do not count ${cost} itself.`),
-  rv(`${range(cost+1,pay).join(', ')}: that is ${pl(ch,'number')}, so the change is ${ch}p. Check: ${cost}p + ${ch}p = ${pay}p.`,V.nl(from,pay,range(cost,pay-1).map(x=>[x,x+1,'+1']),{marks:[cost]}))]};
+  b(`Start at ${cost}. Count on to ${pay}. Put up one finger for each number.`),
+  rv(`${range(cost+1,pay).join(', ')}. That is ${pl(ch,'number')}. So the change is ${ch}p.`,V.nl(from,pay,range(cost,pay-1).map(x=>[x,x+1,'+1']),{marks:[cost]}))]};
 T.fix(KC10,{
  lesson:ex=>{ex=freshEx(KC10,ex);const e=ex?c10(ex):{};const a1=e.pay===10&&e.cost===6?7:6;const a2=e.pay===20&&e.cost===14?13:14;
-  const out=[b('Change is the money you get back when you pay more than the price. To find it, start at the price and count on to what you paid.'),
+  const out=[b('You pay too much. The shop gives some back. That is your change.'),
    b(`A sweet costs ${a1}p. You pay 10p. Count on from ${a1}: ${range(a1+1,10).join(', ')}. That is ${10-a1} numbers, so the change is ${10-a1}p.`,V.nl(0,10,range(a1,9).map(x=>[x,x+1,'+1']),{marks:[a1]})),
    b(`A lolly costs ${a2}p. You pay 20p. Count on from ${a2}: ${range(a2+1,20).join(', ')}. That is ${20-a2} numbers, so the change is ${20-a2}p.`,V.nl(10,20,range(a2,19).map(x=>[x,x+1,'+1']),{marks:[a2]}))];
   if(ex){out.push(c10Walk(ex)[0]);out.push(tapCh(ex,'Your turn! How much change?'))}return out},
  walk:c10Walk,
  cue:it=>{const {cost,pay,bridge}=c10(it);return bridge?`Count on from ${cost}p to 10p, then on to 20p.`:`Start at ${cost}p and count on to ${pay}p.`},
- why:T.mcs([['How can you check your change is right?','Add the change to the price: it should make what you paid',['Count the coins twice','Take the change away from the price'],'Price + change = what you paid. A 7p lolly and 3p change make 10p, so 3p change from 10p is right.'],
-  ['A sweet costs 6p. You pay with 10p. Which sum finds the change?','10 − 6',['10 + 6','6 − 10'],'Change is what is left of what you paid after the price: 10 − 6 = 4, so 4p. Counting on from 6 to 10 gives 4 too.'],
-  ['Why do you get change?','You paid more than the price',['You paid less than the price','The shop always gives money back'],'If you pay 10p for a 7p lolly, you paid 3p too much, so the shop gives you 3p back.']])});
+ why:T.mcs([['A lolly is 7p. You pay 10p. How much change do you get?','3p',['7p','10p'],'Count on from 7: 8, 9, 10. That is 3. So you get 3p.'],
+  ['A sweet costs 6p. You pay with 10p. Which sum finds the change?','10 − 6',['10 + 6','6 − 10'],'Count on from 6: 7, 8, 9, 10. That is 4. So you get 4p.'],
+  ['Why do you get change?','You paid more than the price',['You paid less than the price','The shop always gives money back'],'A lolly is 7p. You pay 10p. That is 3p too much. You get 3p back.']])});
 
 /* ---------- Change from £1 (Year 2) ---------- */
 const KC1='L:f-mo:Change from £1';
 const c1Walk=it=>{const cost=N(it.big)[0];const nt=Math.ceil(cost/10)*10;const ch=100-cost;
- const pre=[b(`£1 is 100p. Start at the price, ${cost}p, and count on to 100p. Careful: count all the way to 100, not to 10.`,V.nl(0,100,[],{marks:[cost]})),
-  b(cost%10?(nt<100?`First count on to the next ten: from ${cost}p to ${nt}p. Then count on in tens from ${nt}p to 100p, and count the tens. Then add the jumps together.`:`${cost}p is close to 100p: count on in ones from ${cost}p to 100p.`):`Count on in tens from ${cost}p to 100p, and count how many tens.`)];
+ const pre=[b(`£1 is 100p. Start at ${cost}p. Count on to 100p.`,V.nl(0,100,[],{marks:[cost]})),
+  b(cost%10?(nt<100?`Count on from ${cost}p to ${nt}p. Then count in tens to 100p. Add the jumps.`:`${cost}p is close to 100p: count on in ones from ${cost}p to 100p.`):`Count in tens from ${cost}p to 100p. How many tens?`)];
  const J=[];if(cost%10)J.push([cost,nt]);if(nt<100)J.push([nt,100]);
  const txt=cost%10?(nt<100?`${cost}p to ${nt}p is ${nt-cost}p. ${nt}p to 100p is ${100-nt}p. ${nt-cost}p + ${100-nt}p = ${ch}p.`:`${cost}p to 100p is ${ch}p.`)
-  :`${range(cost/10+1,10).map(x=>x*10).join(', ')}: that is ${pl(ch/10,'ten')}, so ${ch}p.`;
- return[...pre,rv(`${txt} The change is ${ch}p. Check: ${cost}p + ${ch}p = 100p, which is £1.`,V.nl(0,100,J,{marks:[cost]}))]};
+  :`${range(cost/10+1,10).map(x=>x*10).join(', ')}. That is ${pl(ch/10,'ten')}. So ${ch}p.`;
+ return[...pre,rv(`${txt} The change is ${ch}p.`,V.nl(0,100,J,{marks:[cost]}))]};
 T.fix(KC1,{
  lesson:ex=>{ex=freshEx(KC1,ex);const ec=ex?N(ex.big)[0]:0;const w=[35,45,65].find(x=>x!==ec);const nt=w+5;
-  const out=[b('£1 is the same as 100p. To find the change from £1, count on from the price to the next ten, then count on in tens to 100.'),
-   b(`A pencil costs ${w}p. ${w}p to ${nt}p is 5p. Then ${range(nt/10+1,10).map(x=>x*10).join(', ')}: that is ${(100-nt)/10} tens, ${100-nt}p. 5p + ${100-nt}p = ${100-w}p change.`,V.nl(0,100,[[w,nt],[nt,100]],{marks:[w]}))];
+  const out=[b('£1 is 100p. Count on from the price to 100. The jumps are your change.'),
+   b(`A pencil costs ${w}p. ${w}p to ${nt}p is 5p. ${nt}p to 100p is ${100-nt}p. 5p + ${100-nt}p = ${100-w}p change.`,V.nl(0,100,[[w,nt],[nt,100]],{marks:[w]}))];
   if(ex){out.push(c1Walk(ex)[0]);out.push(tapCh(ex,'Your turn! How much change?'))}return out},
  walk:c1Walk,
- cue:it=>{const cost=N(it.big)[0];return cost%10?`Count on from ${cost}p to the next ten, then in tens to 100p.`:`Count on in tens from ${cost}p to 100p.`},
- why:T.mcs([['How many pence make £1?','100',['10','50'],'Ten 10p coins make £1: 10, 20, 30 and on to 100. So £1 is 100p.'],
-  ['A hairclip costs 60p. You pay £1. Which sum finds the change?','100p − 60p',['100p + 60p','60p − 10p'],'Change is what you paid take away the price. £1 is 100p, so 100 − 60 = 40, and the change is 40p.'],
-  ['How can you check your change from £1 is right?','The price and the change should make 100p',['The change should always be 10p','The price and the change should make 10p'],'If it costs 70p and the change is 30p, 70p + 30p = 100p, which is £1. So the change is right.']])});
+ cue:it=>{const cost=N(it.big)[0];return cost%10?`Count on from ${cost}p to the next ten. Then count in tens to 100p.`:`Count on in tens from ${cost}p to 100p.`},
+ why:T.mcs([['How many pence make £1?','100',['10','50'],'100 pennies make £1. Ten 10p coins make £1 too.'],
+  ['A clip is 60p. You pay £1. Which sum finds the change?','100p − 60p',['100p + 60p','60p − 10p'],'£1 is 100p. 100 − 60 = 40. The change is 40p.'],
+  ['A ball is 70p. You pay £1. How much change do you get?','30p',['10p','70p'],'70p and 30p make 100p. That is £1.']])});
 
 /* ---------- Adding money (Year 3): pounds and pence, no decimals yet ---------- */
 const KAM='L:f-mo:Adding money';
@@ -178,12 +178,12 @@ const amTable=(P1,p1,P2,p2,r1='',r2='+')=>V.table([['','pounds','pence'],[r1,`£
 const amWalk=it=>{const [[P1,p1],[P2,p2]]=amParts(it);
  return[b(`Split each price into pounds and pence: £${P1} and ${p1}p, then £${P2} and ${p2}p.`,amTable(P1,p1,P2,p2,'crown','wand')),
   b(`Add the pounds together: £${P1} + £${P2}. Then add the pence together: ${p1}p + ${p2}p.`),
-  b('If the pence make 100p or more, swap 100p for one more pound. That is the step people often forget.'),
+  b('Do the pence make 100p or more? Then swap 100p for one more pound. Do not forget!'),
   rv(amReveal(P1,p1,P2,p2))]};
 T.fix(KAM,{
  lesson:ex=>{ex=freshEx(KAM,ex);const ek=ex?JSON.stringify(amParts(ex)):'';const same=w=>JSON.stringify([[w[0],w[1]],[w[2],w[3]]])===ek;
   const W1=[[2,30,1,45],[3,20,1,35]].find(w=>!same(w)),W2=[[1,80,2,35],[2,70,1,45]].find(w=>!same(w));
-  const out=[b('To add money, add the pounds together and the pence together. 100p make £1, so if the pence make 100p or more, swap 100p for one more pound.'),
+  const out=[b('Add the pounds. Add the pence. 100p make £1. Do the pence make 100p or more? Swap 100p for one more pound.'),
    b(`${money(W1[0]*100+W1[1])} + ${money(W1[2]*100+W1[3])}. ${amReveal(...W1)}`,amTable(...W1)),
    b(`${money(W2[0]*100+W2[1])} + ${money(W2[2]*100+W2[3])}. ${amReveal(...W2)}`,amTable(...W2))];
   if(ex){out.push(amWalk(ex)[0]);out.push(tapCh(ex,'Your turn! How much altogether?'))}return out},
@@ -200,14 +200,14 @@ T.fix(KAM,{
 const KC5='L:f-mo:Change from £5';
 const c5Cost=it=>{const m=strip(it.big).match(/£(\d+)(?: and (\d+)p)?/);return m?+m[1]*100+(+m[2]||0):NaN};
 const c5Walk=it=>{const cost=c5Cost(it),np=Math.ceil(cost/100)*100,ch=500-cost;
- const pre=np<500?[b(`Count on from the price, ${money(cost)}, to the next whole pound, £${np/100}. How many pence is that?`,V.chips([`${money(cost)} → £${np/100}`,`£${np/100} → £5`])),
+ const pre=np<500?[b(`Start at the price, ${money(cost)}. Count on to £${np/100}. How many pence is that?`,V.chips([`${money(cost)} → £${np/100}`,`£${np/100} → £5`])),
    b(`Then count on in pounds from £${np/100} to £5. Add the two jumps together. Careful: the first jump is less than £1, so it is pence.`)]
-  :[b(`Count on from the price, ${money(cost)}, to £5. How many pence is that?`,V.chips([`${money(cost)} → £5`])),b('Careful: £5 is the next whole pound, so the change is less than £1. It is all pence.')];
- return[...pre,rv(np<500?`${money(cost)} to £${np/100} is ${np-cost}p. £${np/100} to £5 is £${(500-np)/100}. ${np-cost}p and £${(500-np)/100} make ${money(ch)}. The change is ${money(ch)}. Check: ${money(cost)} and ${money(ch)} make £5.`
-  :`${money(cost)} to £5 is ${ch}p. The change is ${money(ch)}. Check: ${money(cost)} and ${money(ch)} make £5.`)]};
+  :[b(`Start at the price, ${money(cost)}. Count on to £5. How many pence is that?`,V.chips([`${money(cost)} → £5`])),b('Careful: £5 is the next whole pound. The change is less than £1. It is all pence.')];
+ return[...pre,rv(np<500?`${money(cost)} to £${np/100} is ${np-cost}p. £${np/100} to £5 is £${(500-np)/100}. ${np-cost}p and £${(500-np)/100} make ${money(ch)}. The change is ${money(ch)}.`
+  :`${money(cost)} to £5 is ${ch}p. The change is ${money(ch)}.`)]};
 T.fix(KC5,{
  lesson:ex=>{ex=freshEx(KC5,ex);const ec=ex?c5Cost(ex):0;const w=ec===240?260:240;const np=Math.ceil(w/100)*100;
-  const out=[b('To find the change from £5, count on from the price to the next whole pound. Then count on in pounds to £5. Add the two jumps.'),
+  const out=[b('Start at the price. Count on to the next whole pound. Then count on in pounds to £5. Add the two jumps.'),
    b(`A toy costs ${money(w)}. ${money(w)} to £${np/100} is ${np-w}p. £${np/100} to £5 is £${(500-np)/100}. ${np-w}p and £${(500-np)/100} make ${money(500-w)} change.`,V.chips([`${money(w)} → £${np/100}: ${np-w}p`,`£${np/100} → £5: £${(500-np)/100}`]))];
   if(ex){out.push(c5Walk(ex)[0]);out.push(tapCh(ex,'Your turn! How much change?'))}return out},
  walk:c5Walk,
@@ -230,11 +230,11 @@ const mdParse=it=>{const [x,y]=N(it.big);return{add:/\+/.test(it.big),xa:Math.ro
 const mdWalk=it=>{const {add,xa,ya}=mdParse(it);
  if(add){const px=xa%100,py=ya%100,Px=Math.floor(xa/100),Py=Math.floor(ya/100),ps=px+py;
   return[b('Line up the decimal points, so pence are under pence and pounds are under pounds.',mcol(xa,ya,'+',false)),
-   b(`Add the pence first: ${px}p + ${py}p. If that makes 100p or more, write the pence left over after the point and carry £1 into the pounds.`),
+   b(`Add the pence first: ${px}p + ${py}p. Is that 100p or more? Then carry £1 into the pounds.`),
    b(`Then add the pounds: £${Px} + £${Py}, and £1 more if you carried one. Careful: the carried £1 is the step people often forget.`),
    rv(`Pence: ${px}p + ${py}p = ${ps}p${ps>=100?`, which is £1 and ${ps-100}p, so carry £1`:''}. Pounds: £${Px} + £${Py}${ps>=100?' + £1':''} = £${Px+Py+(ps>=100?1:0)}. So ${dm(xa)} + ${dm(ya)} = ${dm(xa+ya)}.`,mcol(xa,ya,'+',true))]}
  const pay=xa,cost=ya,np=Math.ceil(cost/100)*100,ch=pay-cost;
- const pre=np>cost?[b(`Count on from the price, ${dm(cost)}, to the next whole pound, ${dm(np)}. How many pence is that?`,V.chips([`${dm(cost)} → ${dm(np)}`,...(np<pay?[`${dm(np)} → ${dm(pay)}`]:[])])),
+ const pre=np>cost?[b(`Start at the price, ${dm(cost)}. Count on to ${dm(np)}. How many pence is that?`,V.chips([`${dm(cost)} → ${dm(np)}`,...(np<pay?[`${dm(np)} → ${dm(pay)}`]:[])])),
    b(np<pay?`Then count on in pounds from ${dm(np)} to ${dm(pay)}, and add the two jumps. Careful: the first jump is pence, so it goes after the decimal point.`:'That is all the way to what you paid. Careful: pence go after the decimal point.')]
   :[b(`${dm(cost)} is a whole number of pounds. Count on in pounds to ${dm(pay)}.`),b('Careful: there are no pence to count, so the two digits after the point are 00.')];
  return[...pre,rv(np>cost?`${dm(cost)} to ${dm(np)} is ${np-cost}p.${np<pay?` ${dm(np)} to ${dm(pay)} is £${(pay-np)/100}. ${np-cost}p and £${(pay-np)/100} make ${dm(ch)}.`:''} The change is ${dm(ch)}.`:`${dm(cost)} to ${dm(pay)} is £${ch/100}. The change is ${dm(ch)}.`)]};
@@ -257,7 +257,7 @@ T.fix(KMD,{
 /* ---------- Money problems with decimals (Year 5) ---------- */
 const KMP='L:f-mo:Money problems with decimals';
 const mpParse=it=>{const n=N(it.big);const k=n[0],eP=Math.round(n[1]*100);const pm=ln(it).match(/pay £(\d+)/);return{k,eP,P:Math.floor(eP/100),pp:eP%100,tot:k*eP,pay:pm?+pm[1]*100:0}};
-const mpTotal=(k,P,pp)=>`${k} × £${P} = £${k*P}${pp?`, and ${k} × ${pp}p = ${k*pp}p${k*pp>=100?`, which is ${dm(k*pp)}`:''}. £${k*P} + ${pf(k*pp)} = ${dm(k*(P*100+pp))}`:''}`;
+const mpTotal=(k,P,pp)=>`${k} × £${P} = £${k*P}${pp?`. ${k} × ${pp}p = ${k*pp}p${k*pp>=100?`, which is ${dm(k*pp)}`:''}. Add them: ${dm(k*(P*100+pp))}`:''}`;
 const mpWalk=it=>{const {k,eP,P,pp,tot,pay}=mpParse(it);
  if(!pay)return[b(`Split ${dm(eP)} into pounds and pence: £${P}${pp?` and ${pp}p`:''}.`),
   b(`Multiply each part by ${k}: ${k} × £${P}${pp?`, and ${k} × ${pp}p`:''}. Then add the parts. If the pence come to 100p or more, change them into pounds and pence first.`),
@@ -267,7 +267,7 @@ const mpWalk=it=>{const {k,eP,P,pp,tot,pay}=mpParse(it);
  return[b(`Step 1: find the total cost, ${k} × ${dm(eP)}. Split it: ${k} × £${P}${pp?` and ${k} × ${pp}p`:''}, then add the parts.`),
   b(`Step 2: find the change by counting on from the total to £${pay/100}: first to the next whole pound, then on to £${pay/100}.`),
   b('Careful: the total cost is not the answer. The question asks for the change.'),
-  rv(`Step 1: ${mpTotal(k,P,pp)}. The total is ${dm(tot)}. Step 2: ${np>tot?`${dm(tot)} to ${dm(np)} is ${np-tot}p${np<pay?`, and ${dm(np)} to ${dm(pay)} is £${(pay-np)/100}`:''}`:`${dm(tot)} to ${dm(pay)} is £${(pay-tot)/100}`}. So the change is ${dm(pay-tot)}.`)]};
+  rv(`${mpTotal(k,P,pp)}. Now the change. ${np>tot?`${dm(tot)} to ${dm(np)} is ${np-tot}p${np<pay?`. ${dm(np)} to ${dm(pay)} is £${(pay-np)/100}`:''}`:`${dm(tot)} to ${dm(pay)} is £${(pay-tot)/100}`}. So the change is ${dm(pay-tot)}.`)]};
 T.fix(KMP,{
  lesson:ex=>{ex=freshEx(KMP,ex);const e=ex?mpParse(ex):{};const [k,eP]=e.k===3&&e.eP===245?[4,185]:[3,245];const tot=k*eP,np=Math.ceil(tot/100)*100,pay=1000;
   const out=[b('Some money problems take two steps. Step 1: multiply to find the total cost. Step 2: count on from the total to what you paid, to find the change.'),
@@ -289,14 +289,14 @@ T.fix(KMP,{
 const KST='L:f-wm:Story sums: adding and taking away';
 const stKind=s=>/rest are/.test(s)?['rest']:/gives her/.test(s)?['add','Mum gives her more stickers, so she has more. We add.','Mum gives her more, so add']
  :/hop in/.test(s)?['add','More bunnies hop in, so there are more. We add.','More hop in, so add']:/altogether/.test(s)?['add','"Altogether" means put the two groups together. We add.','Altogether means add']
- :/more\. How many pages/.test(s)?['add','She reads more pages, so the number of pages gets bigger. We add.','More pages, so add']
- :/fly away/.test(s)?['sub','Some ducks fly away, so there are fewer. We take away. Careful: do not add the ones that flew away.','Some fly away, so take away']
- :/were eaten/.test(s)?['sub','Some are eaten, so there are fewer left. We take away. Careful: do not add the ones that were eaten.','Some were eaten, so take away']
- :/She ate/.test(s)?['sub','She eats some, so there are fewer left. We take away. Careful: do not add the ones she ate.','She ate some, so take away']
- :/went home/.test(s)?['sub','Some children go home, so fewer stay. We take away. Careful: do not add the ones who went home.','Some went home, so take away']:['add','The number gets bigger, so we add.','Bigger, so add'];
+ :/more\. How many pages/.test(s)?['add','She reads more. The number gets bigger. So we add.','More pages, so add']
+ :/fly away/.test(s)?['sub','Some ducks fly away. There are fewer now. So we take away.','Some fly away, so take away']
+ :/were eaten/.test(s)?['sub','Some are eaten. There are fewer now. So we take away.','Some were eaten, so take away']
+ :/She ate/.test(s)?['sub','She eats some. There are fewer now. So we take away.','She ate some, so take away']
+ :/went home/.test(s)?['sub','Some children go home. There are fewer now. So we take away.','Some went home, so take away']:['add','The number gets bigger, so we add.','Bigger, so add'];
 const stWalk=it=>{const s=ln(it),[x,y]=N(s),a=+A(it);const k=stKind(s);
  if(k[0]==='rest')return[b(`${x} beads altogether, and ${y} of them are pink. The rest are blue.`,V.bar([{v:y,label:`${y} pink`},{v:Math.max(1,x-y),label:'blue ?'}],`${x}`)),
-  b(`Take the pink beads away from all the beads, and the blue ones are left. Start at ${x} and count back ${y}.`,V.nl(0,20,[],{marks:[x]})),
+  b(`Take the pink beads away. The blue ones are left. Count back ${y} from ${x}.`,V.nl(0,20,[],{marks:[x]})),
   rv(`${x}, then ${range(x-1,a).join(', ')}. ${x} − ${y} = ${a}. ${a} beads are blue.`,V.nl(0,20,[[x,a]],{marks:[x]}))];
  if(k[0]==='add')return[b(k[1]),b(`Start at ${x} and count on ${y}: say one number for each one that is added.`,V.nl(0,20,[],{marks:[x]})),
   rv(`${x}, then ${range(x+1,a).join(', ')}. ${x} + ${y} = ${a}.`,V.nl(0,20,[[x,a]],{marks:[x]}))];
@@ -305,40 +305,40 @@ const stWalk=it=>{const s=ln(it),[x,y]=N(s),a=+A(it);const k=stKind(s);
 T.fix(KST,{
  lesson:ex=>{ex=freshEx(KST,ex);const ea=ex?+A(ex):-1;
   const ad=[[6,3],[5,2]].find(p=>p[0]+p[1]!==ea),sb=[[10,4],[11,3]].find(p=>p[0]-p[1]!==ea),rs=[[8,5],[9,5]].find(p=>p[0]-p[1]!==ea);
-  const out=[b('Read the story and ask: are more coming, or are two groups put together? Then add. Are some going away? Then take away.'),
-   b(`${ad[0]} frogs sit on a log, and ${ad[1]} more jump on. More are coming, so add: ${ad[0]}, then ${range(ad[0]+1,ad[0]+ad[1]).join(', ')}. ${ad[0]} + ${ad[1]} = ${ad[0]+ad[1]} frogs.`,V.emo('🐸',ad[0]+ad[1])),
-   b(`${sb[0]} apples are in a bowl, and ${sb[1]} are eaten. Fewer now, so take away: ${sb[0]}, then ${range(sb[0]-1,sb[0]-sb[1]).join(', ')}. ${sb[0]} − ${sb[1]} = ${sb[0]-sb[1]} apples.`,V.emo('🍎',sb[0],{fade:sb[0]-sb[1]})),
-   b(`${rs[0]} balloons: ${rs[1]} are red and the rest are yellow. Take the red ones away from all of them: ${rs[0]} − ${rs[1]} = ${rs[0]-rs[1]} yellow balloons.`,V.bar([{v:rs[1],label:`${rs[1]} red`},{v:rs[0]-rs[1],label:`${rs[0]-rs[1]} yellow`}],`${rs[0]}`))];
+  const out=[b('Are more coming? Then add. Are some going away? Then take away.'),
+   b(`${ad[0]} frogs, and ${ad[1]} more jump on. So we add. ${ad[0]} + ${ad[1]} = ${ad[0]+ad[1]}.`,V.emo('🐸',ad[0]+ad[1])),
+   b(`${sb[0]} apples, and ${sb[1]} are eaten. So we take away. ${sb[0]} − ${sb[1]} = ${sb[0]-sb[1]}.`,V.emo('🍎',sb[0],{fade:sb[0]-sb[1]})),
+   b(`${rs[0]} balloons. ${rs[1]} are red. The rest are yellow. ${rs[0]} − ${rs[1]} = ${rs[0]-rs[1]}.`,V.bar([{v:rs[1],label:`${rs[1]} red`},{v:rs[0]-rs[1],label:`${rs[0]-rs[1]} yellow`}],`${rs[0]}`))];
   if(ex){out.push(stWalk(ex)[0]);out.push(tapCh(ex,'Your turn! Which is the answer?',{big:false}))}return out},
  walk:stWalk,
- cue:it=>{const s=ln(it),[x,y]=N(s);const k=stKind(s);return k[0]==='rest'?`Take the ${y} pink beads away from all ${x} to find the blue ones.`:k[0]==='add'?`${k[2]}: start at ${x} and count on ${y}.`:`${k[2]}: start at ${x} and count back ${y}.`},
- why:T.mcs([['Some birds fly away. Do we add or take away?','Take away',['Add'],'Flying away makes the group smaller, so we take away.'],
-  ['More bunnies hop in. Do we add or take away?','Add',['Take away'],'Hopping in makes the group bigger, so we add.'],
-  ['{KID} has 7 beads. 4 are red and the rest are blue. How do we find the blue ones?','Take away: 7 − 4',['Add: 7 + 4','Count all the beads: 7'],'7 is all the beads. Take away the red ones and the blue ones are left: 7 − 4 = 3.']])});
+ cue:it=>{const s=ln(it),[x,y]=N(s);const k=stKind(s);return k[0]==='rest'?`Take the ${y} pink beads away. The blue ones are left.`:k[0]==='add'?`${k[2]}: start at ${x} and count on ${y}.`:`${k[2]}: start at ${x} and count back ${y}.`},
+ why:T.mcs([['Some birds fly away. Do we add or take away?','Take away',['Add'],'Some go away. So there are fewer. We take away.'],
+  ['More bunnies hop in. Do we add or take away?','Add',['Take away'],'More are coming. So there are more. We add.'],
+  ['{KID} has 7 beads. 4 are red. The rest are blue. Which sum helps?','7 − 4',['7 + 4','4 + 4'],'Take the red ones away. 7 − 4 = 3. So 3 are blue.']])});
 
 /* ---------- Fact families: + and − (Year 2) ---------- */
 const KFF='L:f-wm:Fact families: + and −';
 const ffWalk=it=>{const s=ln(it);const [a,c,t]=N(it.big);const bar=V.bar([{v:a,label:String(a)},{v:c,label:String(c)}],`${t}`);
  if(/Which take away would check/.test(s))return[b(`Take away undoes adding. In ${a} + ${c} = ${t}, which number is the total?`,bar),
-   b('Look at each choice. Does it start from the total? Does it take away? Does it land back on one of the parts?'),
-   rv(`${t} − ${c} = ${a}: it starts from the total, takes away ${c}, and lands back on ${a}. So the check is ${t} − ${c}.`,bar)];
+   b('Find the total. Which one starts at the total and takes a part away?'),
+   rv(`Start at the total. Take away the part you added. So the check is ${t} − ${c}.`,bar)];
  if(/Which one belongs/.test(s))return[b(`The family is ${a}, ${c} and ${t}. Which is the total?`,bar),
-   b('Check each choice: is it a true fact? A take away must start with the total, and an add must make the total.'),
-   rv(`${t} − ${c} = ${a} is true, so it belongs. ${c} − ${t} starts with a part, not the total, and ${a} + ${t} makes more than ${c}.`,bar)];
+   b('Is it true? A take away starts with the total.'),
+   rv(`${t} − ${c} = ${a}. That is true. The others are not true.`,bar)];
  const q=(s.match(/So what is (.*)\?/)||[])[1]||'it';const sub=/take away/.test(q);const p=N(q)[1];
- return[b(`${a} + ${c} = ${t}. ${t} is the total, and ${a} and ${c} are the two parts.`,bar),
-  b(sub?`${q}: you start at the total, ${t}, and take away the part ${p}. Which part is left? You do not need to work out a new sum.`:`${q}: the same two parts, added the other way round. Does the total change?`),
+ return[b(`${t} is the total. ${a} and ${c} are the two parts.`,bar),
+  b(sub?`Start at the total, ${t}. Take away ${p}. Which part is left?`:`${q}: the same two parts, added the other way round. Does the total change?`),
   rv(sub?`${t} − ${p} = ${A(it)}, because ${a} + ${c} = ${t}. So ${q} is ${A(it)}.`:`${c} + ${a} = ${t}, the same total. So ${q} is ${A(it)}.`,bar)]};
 T.fix(KFF,{
  lesson:ex=>{ex=freshEx(KFF,ex);const en=ex?N(ex.big):[];const [p,q]=[15,9,24].some(x=>en.includes(x))?[16,8]:[15,9];
-  const out=[b('Three numbers make a fact family. If 3 + 4 = 7, then 4 + 3 = 7, 7 − 4 = 3 and 7 − 3 = 4. The biggest number is the total. A take away always starts with the total.',V.chips(['3 + 4 = 7','4 + 3 = 7','7 − 4 = 3','7 − 3 = 4'])),
-   b(`To check ${p} + ${q} = ${p+q}, start at the total and take away one part: ${p+q} − ${q} = ${p}. We are back at ${p}, so the adding was right.`,V.bar([{v:p,label:String(p)},{v:q,label:String(q)}],`${p+q}`))];
+  const out=[b('3 + 4 = 7. So 7 − 4 = 3. And 7 − 3 = 4. The big number is the total.',V.chips(['3 + 4 = 7','4 + 3 = 7','7 − 4 = 3','7 − 3 = 4'])),
+   b(`${p} + ${q} = ${p+q}. Now go back: ${p+q} − ${q} = ${p}. So it is right.`,V.bar([{v:p,label:String(p)},{v:q,label:String(q)}],`${p+q}`))];
   if(ex){out.push(ffWalk(ex)[0]);out.push(tapCh(ex,'Your turn! Which is the answer?'))}return out},
  walk:ffWalk,
  cue:it=>{const s=ln(it);const t=N(it.big)[2];return /check/.test(s)?'Adding is undone by taking away. Which take away gets back to a part?':/belongs/.test(s)?'Which fact uses the same three numbers and is true?':`${t} is the total. Use the fact family: no new sum needed.`},
- why:T.mcs([['Why does taking away check adding?','Taking away undoes adding',['Taking away is quicker','They give the same answer'],'If 30 + 12 = 42, then 42 − 12 takes us back to 30.'],
-  ['Which belongs in the same fact family as 5 + 7 = 12?','12 − 7 = 5',['7 − 5 = 12','5 + 12 = 7'],'The biggest number, 12, is the total, so a take away starts with 12.'],
-  ['23 + 15 = 38. So what is 38 − 15?','23',['53','15'],'23, 15 and 38 are a fact family. 38 − 15 undoes adding 15, so it takes us back to 23. No new sum is needed.']])});
+ why:T.mcs([['Why does taking away check adding?','Taking away undoes adding',['Taking away is quicker','They give the same answer'],'30 + 12 = 42. So 42 − 12 = 30. We are back at 30.'],
+  ['Which belongs in the same fact family as 5 + 7 = 12?','12 − 7 = 5',['7 − 5 = 12','5 + 12 = 7'],'12 is the total. A take away starts with 12.'],
+  ['23 + 15 = 38. So what is 38 − 15?','23',['53','15'],'23 + 15 = 38. So 38 − 15 = 23. We are back at 23.']])});
 
 /* ---------- column methods (Years 3 and 4) ---------- */
 const PV=['ones','tens','hundreds','thousands','ten thousands'],PS=['one','ten','hundred','thousand','ten thousand'];
@@ -347,14 +347,14 @@ const digs=(x,n)=>String(x).padStart(n,' ').split('').map(v=>v===' '?null:+v);
 function addCols(a,c,slip){const n=Math.max(String(a).length,String(c).length);const da=digs(a,n),db=digs(c,n);const out=[];let cy=0;
  for(let i=n-1;i>=0;i--){const p=n-1-i;const terms=[da[i],db[i]].filter(v=>v!==null);let s=terms.reduce((x,v)=>x+v,0)+cy;if(slip&&slip.col===p)s=Math.max(0,s+slip.d);
   const top=i===0,many=terms.length+(cy?1:0)>=2;
-  const lead=many?`${Cap(PV[p])}: ${[...terms,...(cy?[cy]:[])].join(' + ')} = ${s}${cy?', counting the 1 carried':''}.`:`${Cap(PV[p])}: just ${s}.`;
-  out.push({p,many,txt:s>=10&&!top?`${lead} Write ${s-10} and carry 1 into the ${PV[p+1]}.`:`${lead} Write ${s}.`,write:s>=10&&!top?s-10:s});cy=s>=10&&!top?1:0}
+  const lead=many?`${Cap(PV[p])}: ${[...terms,...(cy?[cy]:[])].join(' + ')} = ${s}${cy?'':''}.`:`${Cap(PV[p])}: just ${s}.`;
+  out.push({p,many,txt:s>=10&&!top?`${lead} Write ${s-10}. Carry 1 into the ${PV[p+1]}.`:`${lead} Write ${s}.`,write:s>=10&&!top?s-10:s});cy=s>=10&&!top?1:0}
  return out}
 function subCols(a,c,slip){const n=String(a).length;const x=digs(a,n).map(v=>v||0),y=digs(c,n).map(v=>v||0);const out=[];
  for(let i=n-1;i>=0;i--){const p=n-1-i;let t='';
   if(x[i]<y[i]){let j=i-1;while(j>=0&&x[j]===0)j--;const was=x[i];
-   if(j===i-1)t=`${Cap(PV[p])}: ${was} − ${y[i]}? ${was} is too small, so exchange 1 ${PS[p+1]} for 10 ${PV[p]}: the ${PV[p+1]} digit ${x[j]} becomes ${x[j]-1}, and ${was} becomes ${was+10}. `;
-   else{const zs=range(j+1,i-1).map(k=>PV[n-1-k]).reverse();t=`${Cap(PV[p])}: ${was} − ${y[i]}? ${was} is too small, and the ${zs[0]} digit is 0, so exchange from the ${PV[n-1-j]}: ${x[j]} becomes ${x[j]-1}, the 0 in the ${listAnd(zs)} becomes 10 and then gives 1 away, leaving 9, and ${was} becomes ${was+10}. `}
+   if(j===i-1)t=`${Cap(PV[p])}: ${was} − ${y[i]}? Too small. Exchange 1 ${PS[p+1]}. The ${PV[p+1]} digit is now ${x[j]-1}. ${was} becomes ${was+10}. `;
+   else{const zs=range(j+1,i-1).map(k=>PV[n-1-k]).reverse();t=`${Cap(PV[p])}: ${was} − ${y[i]}? Too small. The ${zs[0]} digit is 0. Exchange 1 ${PS[n-1-j]}. The ${PV[n-1-j]} digit is now ${x[j]-1}. The 0 in the ${listAnd(zs)} becomes 9. ${was} becomes ${was+10}. `}
    x[j]--;for(let k=j+1;k<i;k++)x[k]=9;x[i]+=10}
   const d0=x[i]-y[i];let d=d0;if(slip&&slip.col===p){d=d0+slip.d;if(d<0||d>9)d=d0-slip.d}
   out.push({p,many:true,txt:`${t||Cap(PV[p])+': '}${x[i]} − ${y[i]} = ${d}.${i===0&&d===0&&n>1?' Nothing to write at the front.':''}`,write:d})}
@@ -364,24 +364,24 @@ const colAnswer=cols=>+cols.slice().reverse().map(c=>c.write).join('');
 const lineUp=n=>`Line up the digits: ones under ones, tens under tens${n>=3?', hundreds under hundreds':''}${n>=4?', thousands under thousands':''}.`;
 const nextCols=n=>n<3?'Then do the tens':`Then do the tens, then the hundreds${n>=4?', then the thousands':''}`;
 function colWalk(a,c,op){const r=op==='+'?a+c:a-c;const n=String(Math.max(a,c)).length;const da=digs(a,n),db=digs(c,n);const x=da[n-1],y=db[n-1]||0;
- const first=op==='+'?`Start with the ones: ${x} + ${y}. If a column makes 10 or more, write its ones digit and carry 1 into the next column.`
+ const first=op==='+'?`Start with the ones: ${x} + ${y}. Does a column make 10 or more? Write the ones digit. Carry 1 into the next column.`
   :x>=y?`Start with the ones: ${x} − ${y}. The top digit is not smaller, so you can just take away.`
-  :`Start with the ones: ${x} − ${y}? The top digit is too small, so exchange 1 from the column on its left${(da[n-2]||0)===0?'. That column is 0, so go further left first':''}.`;
+  :`Start with the ones: ${x} − ${y}? The top digit is too small. Exchange 1 from the next column${(da[n-2]||0)===0?'. That column is 0. So go further left first':''}.`;
  return[b(lineUp(n),V.col(a,c,op,0)),b(first,V.col(a,c,op,0)),
-  b(op==='+'?`${nextCols(n)} the same way. Careful: remember to add any 1 you carried.`:`${nextCols(n)} the same way, exchanging whenever the top digit is too small. Careful: never take the top digit away from the bottom one.`),
+  b(op==='+'?`${nextCols(n)} the same way. Careful: remember to add any 1 you carried.`:`${nextCols(n)} the same way. Exchange when the top digit is too small. Careful: always take the bottom digit from the top one.`),
   rv(`${colsTxt(op==='+'?addCols(a,c):subCols(a,c))} So ${a} ${op==='+'?'+':'−'} ${c} = ${r}.`,V.col(a,c,op))]}
 /* spot the mistake for a column sum */
 const colMistake=(key,op)=>()=>{const gen=T.genFor(key);let a,c,ok,k=0;do{let it;do{it=gen()}while(!it||it.__why);[a,c]=N(it.big);ok=op==='+'?addCols(a,c):subCols(a,c);k++}while(ok.filter(x=>x.many).length<2&&k<30);
  const cand=ok.filter(x=>x.many).map(x=>x.p);const col=pick(cand);const cols=op==='+'?addCols(a,c,{col,d:pick([1,-1])}):subCols(a,c,{col,d:pick([1,-1])});
  const st=[...cols.map(x=>x.txt),`So the answer is ${colAnswer(cols)}.`];
- return spot(`${a} ${op==='+'?'+':'−'} ${c}`,st,col,`Step ${col+1} is wrong. It should say: ${ok[col].txt} The steps after it follow on correctly from that mistake.`)};
+ return spot(`${a} ${op==='+'?'+':'−'} ${c}`,st,col,`Step ${col+1} is wrong. It should say: ${ok[col].txt} The next steps are all right.`)};
 const colTap=(a,c,op)=>{const r=op==='+'?a+c:a-c;const n=String(Math.max(a,c)).length;const da=digs(a,n).map(v=>v||0),db=digs(c,n).map(v=>v||0);
  const slip=+da.map((v,i)=>op==='+'?(v+db[i])%10:Math.abs(v-db[i])).join('');return tapNum(`${a} ${op==='+'?'+':'−'} ${c}`,r,[slip,r+10,r-10,r+100],V.col(a,c,op,0))};
-const colWhyAdd=T.mcs([['Why do we start the column method with the ones?','So we can carry into the next column',['Because the ones are the biggest','It does not matter where we start'],'Carrying moves a ten into the column on the left, so the ones must be done first.'],
- ['In column adding the ones make 13. What do we write?','Write 3 and carry 1 ten',['Write 13 in the ones','Write 1 and carry 3'],'13 is 1 ten and 3 ones: the 3 stays in the ones, and the 1 ten moves to the tens column.'],
- ['Why must the digits line up in columns?','So we add ones to ones and tens to tens',['So it looks tidy','So the answer is bigger'],'Each column is a place value. Mixing them up gives the wrong answer.']]);
-const colWhySub=T.mcs([['In column taking away the top digit is too small. What do we do?','Exchange 1 from the next column for 10',['Take the top digit from the bottom one instead','Write 0 in that column'],'Exchanging keeps the number the same but gives that column 10 more, so the take away works.'],
- ['Does exchanging 1 ten for 10 ones change the number?','No: the number stays the same',['Yes: it gets 9 bigger','Yes: it gets 10 smaller'],'1 ten is worth 10 ones, so we just write the same amount a different way.']]);
+const colWhyAdd=T.mcs([['Why do we start the column method with the ones?','So we can carry into the next column',['Because the ones are the biggest','It does not matter where we start'],'Carrying moves a ten into the next column. So do the ones first.'],
+ ['In column adding the ones make 13. What do we write?','Write 3 and carry 1 ten',['Write 13 in the ones','Write 1 and carry 3'],'13 is 1 ten and 3 ones. The 3 stays in the ones. The 1 ten moves to the tens column.'],
+ ['Why must the digits line up in columns?','So we add ones to ones',['So it looks tidy','So the answer is bigger'],'Ones go with ones. Tens go with tens. If you mix them up, the answer is wrong.']]);
+const colWhySub=T.mcs([['In column taking away the top digit is too small. What do we do?','Exchange 1 from the next column for 10',['Take the top digit from the bottom one instead','Write 0 in that column'],'Exchanging does not change the number. It gives that column 10 more. Then you can take away.'],
+ ['Does exchanging 1 ten for 10 ones change the number?','No: the number stays the same',['Yes: it gets 9 bigger','Yes: it gets 10 smaller'],'1 ten is worth 10 ones. It is the same amount.']]);
 const colUnit=(key,op,intro,worked,o={})=>{T.fix(key,{
  lesson:ex=>{ex=freshEx(key,ex);const [ea,ec]=ex?N(ex.big):[0,0];const [wa,wc]=worked.find(w=>w[0]!==ea||w[1]!==ec);const r=op==='+'?wa+wc:wa-wc;
   const out=[b(intro),...(o.pre||[]),b(`${wa} ${op==='+'?'+':'−'} ${wc}. ${colsTxt(op==='+'?addCols(wa,wc):subCols(wa,wc))} So ${wa} ${op==='+'?'+':'−'} ${wc} = ${r}.`,V.col(wa,wc,op))];
@@ -390,32 +390,32 @@ const colUnit=(key,op,intro,worked,o={})=>{T.fix(key,{
  cue:it=>{const [a,c]=N(it.big);const x=a%10,y=c%10;return op==='+'?`Start with the ones: ${x} + ${y}. Carry 1 when a column makes 10 or more.`:`Start with the ones: ${x} − ${y}. If the top digit is too small, exchange from the next column.`},
  ans:it=>{const [a,c]=N(it.big);return String(op==='+'?a+c:a-c)},
  why:[...(op==='+'?colWhyAdd:colWhySub),...(o.why||[]),colMistake(key,op)]});if(o.noAns)T.U[key].noAns=true};
-colUnit('L:f-wm:Column adding','+','Column adding: line up the digits. Add the ones first, then the tens, then the hundreds. If a column makes 10 or more, write its ones digit and carry 1 into the next column.',[[263,158],[274,159]],{noAns:true});
-colUnit('L:f-wm:Column taking away','-','Column taking away: line up the digits and start with the ones. If the top digit is smaller than the bottom digit, exchange: take 1 from the column on its left, which gives this column 10 more.',[[435,172],[528,163]],{noAns:true});
+colUnit('L:f-wm:Column adding','+','Line up the digits. Add the ones first. Then the tens. Then the hundreds. Does a column make 10 or more? Write the ones digit. Carry 1 into the next column.',[[263,158],[274,159]],{noAns:true});
+colUnit('L:f-wm:Column taking away','-','Line up the digits. Start with the ones. Is the top digit smaller than the bottom digit? Then exchange. Take 1 from the next column. This column gets 10 more.',[[435,172],[528,163]],{noAns:true});
 colUnit('L:f-wm:Column adding with 4 digits','+','The same column method, with one more column: ones, tens, hundreds, then thousands. Carry 1 whenever a column makes 10 or more.',[[2475,1368],[3586,2457]]);
 colUnit('L:f-wm:Column taking away with 4 digits','-','Start with the ones. If a top digit is too small, exchange 1 from the column on its left. If that column is 0, go further left first: the 0 becomes 10, gives 1 away, and leaves 9.',[[6203,2158],[7105,3268]],
  {pre:[b(`4352 − 1128. ${colsTxt(subCols(4352,1128))} So 4352 − 1128 = 3224.`,V.col(4352,1128,'-'))],
-  why:T.mcs([['To work out 503 − 128, the ones need an exchange but the tens digit is 0. What do you do?','Exchange 1 hundred into 10 tens, then 1 ten into 10 ones',['Take 3 away from 8 instead','Write 0 and move on'],'The tens have nothing to give, so first change 1 hundred into 10 tens. Then give 1 of those tens to the ones: 503 becomes 4 hundreds, 9 tens and 13 ones.']])});
+  why:T.mcs([['503 − 128. The ones need an exchange, but the tens digit is 0. What do you do?','Exchange 1 hundred first',['Take 3 away from 8','Write 0 and move on'],'The tens have nothing to give. So change 1 hundred into 10 tens. Give 1 of those tens to the ones. Now we have 4 hundreds, 9 tens and 13 ones.']])});
 
 /* ---------- Two-digit times one-digit: the grid method (Year 3) ---------- */
 const KGM='L:f-wm:Two-digit times one-digit';
 const gridPic=(t,o,k,p1,p2)=>V.table([['×',String(t),String(o)],[String(k),p1===undefined?'?':String(p1),p2===undefined?'?':String(p2)]],{head:true,fs:30});
 const gmWalk=it=>{const [a,k]=N(it.big);const t=a-a%10,o=a%10;
  return[b(o?`Split ${a} into tens and ones: ${t} and ${o}.`:`${a} is ${t/10} tens and 0 ones, so only the tens part counts.`,gridPic(t,o,k)),
-  b(`Multiply each part by ${k}. For ${t} × ${k}, work out ${t/10} × ${k} and make it ten times bigger.${o?` Then work out ${o} × ${k}.`:''}`,gridPic(t,o,k)),
+  b(`Multiply each part by ${k}. For ${t} × ${k}, do ${t/10} × ${k}. Then make it ten times bigger.${o?` Then do ${o} × ${k}.`:''}`,gridPic(t,o,k)),
   b(o?'Then add the two parts together. Careful: add the parts. Do not just write their digits side by side.':'Careful: ten times bigger means the digits move one place to the left.'),
   rv(o?`${t} × ${k} = ${t*k} and ${o} × ${k} = ${o*k}. ${t*k} + ${o*k} = ${a*k}. So ${a} × ${k} = ${a*k}.`:`${t/10} × ${k} = ${t/10*k}, so ${t} × ${k} = ${t*k}. So ${a} × ${k} = ${a*k}.`,gridPic(t,o,k,t*k,o*k))]};
 T.fix(KGM,{
  lesson:ex=>{ex=freshEx(KGM,ex);const [ea,ek]=ex?N(ex.big):[0,0];const [wa,wk]=ea===23&&ek===4?[26,3]:[23,4];const wt=wa-wa%10,wo=wa%10;
   const out=[b('The grid method: split the number into tens and ones. Multiply each part, then add the parts.'),
-   b(`${wa} × ${wk}: ${wt} × ${wk} = ${wt*wk}, because ${wt/10} × ${wk} = ${wt/10*wk} and ${wt} is ten times ${wt/10}. ${wo} × ${wk} = ${wo*wk}. ${wt*wk} + ${wo*wk} = ${wa*wk}.`,gridPic(wt,wo,wk,wt*wk,wo*wk))];
+   b(`${wa} × ${wk}. ${wt/10} × ${wk} = ${wt/10*wk}, so ${wt} × ${wk} = ${wt*wk}. ${wo} × ${wk} = ${wo*wk}. ${wt*wk} + ${wo*wk} = ${wa*wk}.`,gridPic(wt,wo,wk,wt*wk,wo*wk))];
   if(ex){const t=ea-ea%10,o=ea%10;out.push(tapNum(`${ea} × ${ek}`,ea*ek,[t*ek+o,ea*ek+10,ea*ek-10],gridPic(t,o,ek)))}return out},
  walk:gmWalk,
  cue:it=>{const [a,k]=N(it.big);const t=a-a%10,o=a%10;return o?`Split ${a} into ${t} and ${o}. Multiply each part by ${k}, then add.`:`${a} is ${t/10} tens: work out ${t/10} × ${k}, then make it ten times bigger.`},
  ans:it=>{const [a,k]=N(it.big);return String(a*k)},noAns:true,
- why:[...T.mcs([['Why do we split 34 into 30 and 4?','Tens and ones are easier to multiply on their own',['Because 34 is too big to write','So the answer is smaller'],'30 × 3 and 4 × 3 are facts we know: 90 and 12. Add them: 34 × 3 = 102.'],
-  ['What is 40 × 3?','120',['12','43'],'4 × 3 = 12, and 40 is ten times 4, so 40 × 3 is ten times 12: 120.'],
-  ['26 × 4: 20 × 4 = 80 and 6 × 4 = 24. What next?','Add them: 80 + 24 = 104',['Multiply them: 80 × 24','Keep only the bigger part: 80'],'26 is 20 and 6, so 26 × 4 is 20 × 4 and 6 × 4 together: 80 + 24 = 104.']]),
+ why:[...T.mcs([['Why do we split 34 into 30 and 4?','Each part is easier to multiply',['34 is too big to write','So the answer is smaller'],'30 × 3 = 90. 4 × 3 = 12. Add them: 34 × 3 = 102.'],
+  ['What is 40 × 3?','120',['12','43'],'4 × 3 = 12. 40 is ten times 4. So 40 × 3 = 120.'],
+  ['26 × 4: 20 × 4 = 80 and 6 × 4 = 24. What next?','Add them: 80 + 24 = 104',['Multiply them: 80 × 24','Keep only the bigger part: 80'],'26 is 20 and 6. 20 × 4 = 80. 6 × 4 = 24. 80 + 24 = 104.']]),
   ()=>{const k=pick([3,4,5,8]),t=rint(1,4)*10,o=rint(2,9);const a=t+o;const bad=rint(1,2);let p1=t*k,p2=o*k;const o1=p1,o2=p2;if(bad===1)p1+=10;else p2+=1;
    const st=[`Split ${a} into ${t} and ${o}.`,`${t} × ${k} = ${p1}.`,`${o} × ${k} = ${p2}.`,`${p1} + ${p2} = ${p1+p2}.`];
    return spot(`${a} × ${k}`,st,bad,bad===1?`Step 2 is wrong: ${t} × ${k} = ${o1}, not ${p1}. The step that adds the parts follows on correctly from that mistake.`:`Step 3 is wrong: ${o} × ${k} = ${o2}, not ${p2}. The step that adds the parts follows on correctly from that mistake.`)}]});
@@ -485,7 +485,7 @@ const easy=(a,c,d)=>{const opts=[[a,c,d],[a,d,c],[c,d,a]];const sc=o=>{const P=o
 const m3Walk=it=>{const [a,c,d]=N(it.big);const [p,q,r]=easy(a,c,d);const P=p*q,R=P*r;
  const how=P>12&&P%10?`: ${P-P%10} × ${r} = ${(P-P%10)*r} and ${P%10} × ${r} = ${P%10*r}, which make ${R}`:'';
  return[b(`${a} × ${c} × ${d}: multiply two numbers first, then multiply that answer by the third. You can choose any pair.`),
-  b(`${p} × ${q} is a good pair to start with${P%10===0?', because it makes a whole number of tens':''}. Work it out, then multiply that answer by ${r}.`),
+  b(`Start with ${p} × ${q}.${P%10===0?' It makes a whole number of tens.':''} Then multiply that answer by ${r}.`),
   b('Careful: every sign is ×, so do not add any of the numbers.'),
   rv(`${p} × ${q} = ${P}. Then ${P} × ${r} = ${R}${how}. So ${a} × ${c} × ${d} = ${R}.`)]};
 T.fix(KM3,{
@@ -508,7 +508,7 @@ const fpWalk=it=>{const n=N(it.big)[0];const ch=T.choices(it).map(String);
  return[b(`A factor pair for ${n} is two numbers that multiply to make exactly ${n}.`,V.big(String(n))),
   b(`Multiply the two numbers in each of the ${ch.length} choices. Which pair makes exactly ${n}?`),
   b(`Careful: close is not good enough. It must make ${n} exactly, with nothing left over.`),
-  rv(`${ch.map(c=>`${c} = ${prod(c)}`).join(', ')}. Only ${A(it)} makes ${n}, so it is a factor pair. All the factor pairs of ${n}: ${pairsOf(n).join(', ')}.`,V.chips(pairsOf(n)))]};
+  rv(`${ch.map(c=>`${c} = ${prod(c)}`).join(', ')}. Only ${A(it)} makes ${n}. So it is a factor pair.`,V.chips(pairsOf(n)))]};
 T.fix(KFP,{
  lesson:ex=>{ex=freshEx(KFP,ex);const en=ex?N(ex.big)[0]:0;const m=[20,18,30].find(x=>x!==en);const P=pairsOf(m);const yes=P[P.length-1];const [i,j]=yes.split(' × ').map(Number);const no=`${i-1} × ${j+1}`;
   const out=[b('A factor pair is two numbers that multiply to make a number. To test a pair, multiply it: it must make the number exactly. To find them all, try 1, 2, 3 and so on.'),
@@ -518,5 +518,5 @@ T.fix(KFP,{
  cue:it=>`Multiply each pair. Which makes exactly ${N(it.big)[0]}?`,
  why:T.mcs([['What is a factor of 12?','A number that divides 12 exactly',['A number that 12 divides into','Any number smaller than 12'],'Factors divide in with nothing left over: 1, 2, 3, 4, 6 and 12.'],
   ['Which is a factor pair of 18?','3 × 6',['4 × 5','3 × 5'],'3 × 6 = 18 exactly. 4 × 5 = 20 and 3 × 5 = 15, so they are not factor pairs of 18.'],
-  ['How do you know 5 is not a factor of 12?','12 does not divide by 5 exactly',['Because 5 is odd','Because 5 is smaller than 12'],'Counting in 5s goes 5, 10, 15: it jumps over 12, so 5 × something never makes 12. 3 is odd and smaller than 12 too, but 3 × 4 = 12.']])});
+  ['How do you know 5 is not a factor of 12?','12 does not divide by 5 exactly',['5 is odd','Because 5 is smaller than 12'],'Counting in 5s goes 5, 10, 15: it jumps over 12, so 5 × something never makes 12. 3 is odd and smaller than 12 too, but 3 × 4 = 12.']])});
 })();

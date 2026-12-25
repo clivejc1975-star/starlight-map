@@ -42,7 +42,7 @@ const lsay2=g=>g.length===2&&g[0]===g[1]?`two ${LN[g[0]]} letters`:lsay(g);
 const ds=x=>x.replace(/([^aeiou])\1+$/,'$1').replace(/^([^aeiou]+)uh$/,'$1');
 const multiBeat=(P,ms,warn)=>{const w1=warn?` Don't say ${ms.length>1?'their':'its'} letters one by one.`:'';
  return b(ms.map(p=>`${p.show}: ${NUM[p.show.length]} letters, one sound, ${ds(p.say)}.`).join(' ')+w1,row(P.map(p=>stone(p.show,ms.includes(p)))),{say:ms.map(p=>`${lsay2(p.show)} make one sound together: ${p.say}.`).join(' ')+w1})};
-const says=ms=>ms.map(p=>p.show===p.say?`${p.show} is one sound`:`${p.show} says ${ds(p.say)}`).join(', and ')+'.';
+const says=ms=>ms.map(p=>p.show===p.say?`${p.show} is one sound`:`${p.show} says ${ds(p.say)}`).join('. ')+'.';
 
 /* a word stage: cfg = {intro:[beats], demo:()=>[beats], demoWord, focus(P,it)->{hi,beats,mistake,short,shortSay,why,cue}, why:[mc rows]} */
 function wordUnit(id,cfg){const s=S(id);if(s<0)return;const key=`R:${s}`;if(!T.U[key])return;const items=RSTG[s].items;
@@ -54,7 +54,7 @@ function wordUnit(id,cfg){const s=S(id);if(s<0)return;const key=`R:${s}`;if(!T.U
   out.push(blendRv(P,it.w,f.why));return out};
  const lesson=ex=>{const out=cfg.intro.map(x=>typeof x==='string'?b(x):x).concat(cfg.demo());
   const pool=items.filter(x=>x!==ex&&(!ex||x.w!==ex.w)&&x.w!==cfg.demoWord);const B=pick(pool.length?pool:items);const P=parts(s,B),f=cfg.focus(P,B)||{};
-  out.push(b(`Your turn! Say each ${isPart(P)?'part':'sound'}${f.short?'. '+f.short:''}. Then push them together.`,row(P.map((p,i)=>stone(p.show,f.hi&&f.hi(p,i)))),{say:`Your turn. ${said(P).join(', ')}.${f.shortSay?' '+f.shortSay:''} Push them together.`}));
+  out.push(b(`Your turn! Say each ${isPart(P)?'part':'sound'}${f.short?'. '+f.short:''}. Push them together.`,row(P.map((p,i)=>stone(p.show,f.hi&&f.hi(p,i)))),{say:`Your turn. ${said(P).join(', ')}.${f.shortSay?' '+f.shortSay:''} Push them together.`}));
   out.push(picTap(B.w,B.d,said(P).join(' ')+'.'));return out};
  T.fix(key,{lesson,walk,why:T.mcs(cfg.why),ans:it=>it.w,cue:it=>{const f=cfg.focus(parts(s,it),it)||{};return f.cue||cfg.cue}})}
 
@@ -69,9 +69,9 @@ wordUnit('p3',{demoWord:'coin',
   return[b(`Look: c, oi, n. oi is two letters that make one sound: ${ph('oi')}.`,row(P.map(p=>stone(p.show,p.show==='oi'))),{say:`${lsay('oi')} make one sound together: ${ph('oi')}.`}),
    b('Say each sound: 3 sounds. Push them together: c-oi-n… coin!',big(`${emo('coin')} coin`),{say:`${said(P).join(', ')}. Faster! coin!`})]},
  focus:longFocus,cue:'Say each sound, then push them together.',
- why:[['In the word rain, which sound do you hear in the middle?','ay',['ee','oo'],'In rain, ai makes one long sound: ay. r, ay, n… rain.'],
+ why:[['Listen: rain. What sound is in the middle?','ay',['ee','oo'],'r, ay, n. The letters ai say ay.'],
   ['What do you do after you say each sound?','Push the sounds together',['Say them backwards','Stop and guess'],'Pushing the sounds together is called blending: c, oi, n… coin!'],
-  ['How do you read a new word?','Say each sound, then push them together',['Look at the picture only','Guess from the first letter'],'Every sound matters. Say each one, then push them together.']]});
+  ['r, ai, n. What word is it?','rain',['run','ring'],'Say each sound. Then push them together.']]});
 
 wordUnit('p5',{demoWord:'meat',
  intro:['More sounds with two letters: ou, ie, ea, oy, ir, aw, ue and more. Two letters, one sound!'],
@@ -79,9 +79,9 @@ wordUnit('p5',{demoWord:'meat',
   return[b(`Look: m, ea, t. ea is two letters that make one sound: ${ph('ea')}.`,row(P.map(p=>stone(p.show,p.show==='ea'))),{say:`${lsay('ea')} make one sound together: ${ph('ea')}.`}),
    b('Say each sound: 3 sounds. Push them together: m-ea-t… meat!',big(`${emo('meat')} meat`),{say:`${said(P).join(', ')}. Faster! meat!`})]},
  focus:longFocus,cue:'Say each sound, then push them together.',
- why:[['In the word cloud, which sound do you hear in the middle?','ow',['oo','oh'],'In cloud, ou makes one sound: ow. c, l, ow, d… cloud.'],
+ why:[['Listen: cloud. What sound is in the middle?','ow',['oo','oh'],'c, l, ow, d. The letters ou say ow.'],
   ['What do you do after you say each sound?','Push the sounds together',['Say them backwards','Stop and guess'],'Pushing the sounds together is called blending: m, ee, t… meat!'],
-  ['How do you read a new word?','Say each sound, then push them together',['Guess from the first letter','Look at the picture only'],'Every sound matters. Then push them together.']]});
+  ['c, l, ou, d. What word is it?','cloud',['clap','cold'],'Say each sound. Then push them together.']]});
 
 /* ---------- R:5 Big blends (Phase 4, Reception) ---------- */
 const cons=p=>p&&p.show.length===1&&!vowel(p.show);
@@ -91,58 +91,58 @@ const blendFocus=(P,it)=>{const pr=[];if(cons(P[0])&&cons(P[1]))pr.push([0,1]);c
  const beats=[];if(pr.length)beats.push(b(`${txt.join(', and ')} sit side by side. Say both sounds: don't miss one!`,row(P.map((p,i)=>stone(p.show,inP(i)))),{say:`${sy.join(', and ')} sit side by side. Say both sounds. Don't miss one!`}));
  if(ms.length)beats.push(multiBeat(P,ms));
  return{hi:(p,i)=>inP(i),beats,short:txt.length?`${txt.join(', ')}: say both`:'',shortSay:sy.length?`${sy.join(', ')}: say both.`:'',
-  why:pr.length?`${txt.join(' and ')}: two sounds side by side, and you say them both.`:'',
+  why:pr.length?`${txt.join(' and ')} are side by side. Say them both.`:'',
   cue:pr.length?`${txt.join(', and ')} sit side by side: say both sounds, then push them all together.`:'Say every sound, then push them together.'}};
 wordUnit('p4',{demoWord:'plug',
- intro:['Some words have two sounds side by side at the start or the end. Say them both!'],
+ intro:['Some words have two sounds side by side. Say them both!'],
  demo:()=>{const P=['p','l','u','g'].map(x=>({show:x,say:ph(x)}));
   return[b('Look: p, l, u, g. p and l sit side by side. Say them both.',row(P.map((p,i)=>stone(p.show,i<2))),{say:`${P.map(p=>p.say).join(', ')}. ${P[0].say} and ${P[1].say}: say them both.`}),
    b('Push them together: p-l-u-g… plug! If you miss the l, you get pug.',big(`${emo('plug')} plug`),{say:`${said(P).join(', ')}. Faster! plug! If you miss the ${P[1].say}, you get pug.`})]},
  focus:blendFocus,cue:'Say every sound, then push them together.',
- why:[['In frog, which two sounds at the very start do you say together?','f and r',['r and o','o and g'],'f and r sit side by side at the start. Say them both: f, r, o, g… frog.'],
+ why:[['Listen: frog. Which two sounds come first?','f and r',['r and o','o and g'],'f, r, o, g. The f and r are side by side.'],
   ['What do you do after you say each sound?','Push the sounds together',['Stop and guess','Say them backwards'],'Pushing the sounds together is called blending: p, l, u, g… plug!'],
-  ['How do you read a new word?','Say each sound, then push them together',['Look at the picture only','Guess from the first letter'],'Every sound matters. Then push them together.']]});
+  ['f, r, o, g. What word is it?','frog',['fog','from'],'Say each sound. Then push them together.']]});
 
 /* ---------- R:8 Magic e (split digraphs, Year 1) ---------- */
 const splitFocus=(P,it)=>{const v=P.find(p=>p.split),ms=P.filter(p=>p.show.length>1&&!p.split);const beats=[];
- if(v)beats.push(b(`The e at the end is quiet. It jumps back over one letter and makes the ${v.show} say its name: ${v.say}.`,row(P.map(p=>stone(p.show,p.split||p.silent))),{say:`The ee at the end makes no sound. It jumps back and makes the letter ${LN[v.show]} say its name: ${v.say}.`}));
+ if(v)beats.push(b(`The e at the end is quiet. It makes the ${v.show} say its name: ${v.say}.`,row(P.map(p=>stone(p.show,p.split||p.silent))),{say:`The ee at the end is quiet. It makes ${LN[v.show]} say its name: ${v.say}.`}));
  if(ms.length)beats.push(multiBeat(P,ms));
  const extra=ms.length?' '+ms.map(p=>`${p.show} says ${ds(p.say)}.`).join(' '):'';
  return{hi:p=>p.split||p.silent,beats,short:v?`The e is quiet. It makes the ${v.show} say ${v.say}`:'',shortSay:v?`The ee at the end is quiet. It makes the letter ${LN[v.show]} say ${v.say}.`:'',
-  mistake:v?[`Don't say the e at the end. The ${v.show} says its name here, not its short sound.`,`Don't say the ee at the end. The letter ${LN[v.show]} says its name here, not its short sound.`]:null,
-  why:v?`The e is quiet and makes the ${v.show} say ${v.say}.${extra}`:'',
+  mistake:v?[`Do not say the e at the end. The ${v.show} says its name.`,`Do not say the ee at the end. The letter ${LN[v.show]} says its name.`]:null,
+  why:v?`The e is quiet. It makes the ${v.show} say ${v.say}.${extra}`:'',
   cue:v?`The e at the end is quiet. It makes the ${v.show} say its name, ${v.say}.${extra}`:'Say each sound, then push them together.'}};
 wordUnit('split',{demoWord:'wave',
- intro:['Magic e! An e at the end of a word is quiet. It jumps back over one letter and makes the letter before it (a, e, i, o or u) say its name.'],
+ intro:['A magic e is quiet. It makes the letter before it say its name.'],
  demo:()=>{const P=[{show:'w',say:ph('w')},{show:'a',say:PHA.mk('ai'),split:true},{show:'v',say:ph('v')},{show:'e',say:'',silent:true}];
-  return[b('Look: w, a, v, e. There are 4 stones, but the e is quiet. It makes the a say its name: ay.',row(P.map(p=>stone(p.show,p.split||p.silent))),{say:'There are 4 stones, but the ee is quiet. It makes the letter ay say its name: ay.'}),
+  return[b('w, a, v, e. The e is quiet. It makes the a say its name: ay.',row(P.map(p=>stone(p.show,p.split||p.silent))),{say:'There are 4 stones, but the ee is quiet. It makes the letter ay say its name: ay.'}),
    b('Say each sound: 3 sounds. Push them together: w-a-v-e… wave!',big(`${emo('wave')} wave`),{say:`${said(P).join(', ')}. Faster! wave!`})]},
  focus:splitFocus,cue:'The e at the end is quiet. It makes the letter before it say its name.',
- why:[['What does the magic e do?','It makes the letter before it say its name',['It says e very loudly','Nothing at all'],'In wave, the e is quiet but makes the a say ay.'],
+ why:[['Look at the word wave. Which letter is quiet?','e',['w','a'],'The e is quiet. It makes the a say ay.'],
   ['What do you do after you say each sound?','Push the sounds together',['Say them backwards','Stop and guess'],'Pushing the sounds together is called blending: w, ay, v… wave!'],
-  ['How do you read a new word?','Say each sound, then push them together',['Look at the picture only','Guess from the first letter'],'Every sound matters. Then push them together.']]});
+  ['h, o, m, e. The e is quiet. What word is it?','home',['ham','hum'],'The magic e makes the o say its name.']]});
 
 /* ---------- R:12 Sneaky spellings (Year 2) ---------- */
 const SNK={bridge:['dge says j at the end.','dee, jee and ee say juh at the end.',['dge']],
- knife:['kn says n: the k is quiet. The e at the end is quiet too, and makes the i say eye.','kay and en say ⟦n⟧: the kay is quiet. The ee at the end is quiet too, and makes the letter eye say its name.',['kn','e']],
- write:['wr says r: the w is quiet. The e at the end is quiet too, and makes the i say eye.','double you and ar say ⟦r⟧: the double you is quiet. The ee at the end is quiet too, and makes the letter eye say its name.',['wr','e']],
+ knife:['kn says n. The k is quiet. The e is quiet too. The i says eye.','kay and en say ⟦n⟧. The kay is quiet. The ee is quiet too. The letter eye says its name.',['kn','e']],
+ write:['wr says r. The w is quiet. The e is quiet too. The i says eye.','double you and ar say ⟦r⟧. The double you is quiet. The ee is quiet too. The letter eye says its name.',['wr','e']],
  thumb:['mb says m: the b is quiet.','em and bee say ⟦m⟧: the bee is quiet.',['mb']],
  dolphin:['ph says f.','pee and aitch say ⟦f⟧.',['ph']],
- elephant:['ph says f, and the middle e says uh.','pee and aitch say ⟦f⟧, and the middle ee says uh.',['phant','e']],
- trophy:['ph says f, and the y at the end says ee.','pee and aitch say ⟦f⟧, and the why at the end says ee.',['phy']],
+ elephant:['ph says f. The middle e says uh.','pee and aitch say ⟦f⟧, and the middle ee says uh.',['phant','e']],
+ trophy:['ph says f. The y at the end says ee.','pee and aitch say ⟦f⟧. The why at the end says ee.',['phy']],
  pencil:['c before i says s.','see before eye says ⟦s⟧.',['cil']],
  circle:['The first c comes before i, so it says s. The second c says k.','The first see comes before eye, so it says ⟦s⟧. The second see says ⟦k⟧.',['cir','cle']],
- mice:['i says eye here, and ce at the end says s.','eye says its name here, and see, ee at the end says ⟦s⟧.',['i','ce']],
- baby:['The a says ay, and the y at the end says ee.','The letter ay says its name, and the why at the end says ee.',['ba','by']],
+ mice:['i says eye here. ce at the end says s.','eye says its name. see and ee at the end say ⟦s⟧.',['i','ce']],
+ baby:['The a says ay. The y at the end says ee.','The letter ay says its name. The why at the end says ee.',['ba','by']],
  lolly:['The y at the end says ee.','The why at the end says ee.',['ly']],
- monkey:['The o says u, and ey at the end says ee.','The oh says uh, and ee, why at the end says ee.',['mon','key']],
+ monkey:['The o says u. ey at the end says ee.','The oh says uh. The ee and why at the end say ee.',['mon','key']],
  key:['ey says ee.','ee and why say ee.',['ey']],
  watch:['tch says ch. After w, the a says o.','tee, see and aitch say ⟦ch⟧. After double you, the letter ay says o.',['a','tch']],
- house:['ou says ow, and se at the end says s.','oh and you say ow, and ess, ee at the end says ⟦s⟧.',['ou','se']]};
+ house:['ou says ow. se at the end says s.','oh and you say ow. ess and ee at the end say ⟦s⟧.',['ou','se']]};
 const sneakFocus=(P,it)=>{const n=SNK[it.w];const hiP=p=>!!n&&n[2].includes(p.show);
- return{hi:hiP,beats:n?[b(`Look for the sneaky spelling: ${n[0]}`,row(P.map(p=>stone(p.show,hiP(p)))),{say:`Look for the sneaky spelling. ${n[1]}`})]:[],short:n?n[0].replace(/\.$/,''):'',shortSay:n?n[1]:'',why:n?n[0]:'',cue:n?`Sneaky spelling: ${n[0]} Then push it all together.`:'Look for the sneaky spelling, then push the sounds together.'}};
+ return{hi:hiP,beats:n?[b(`Look for the sneaky spelling: ${n[0]}`,row(P.map(p=>stone(p.show,hiP(p)))),{say:`Look for the sneaky spelling. ${n[1]}`})]:[],short:n?n[0].replace(/\.$/,''):'',shortSay:n?n[1]:'',why:n?n[0]:'',cue:n?`Sneaky spelling: ${n[0]} Now push it all together.`:'Look for the sneaky spelling, then push the sounds together.'}};
 wordUnit('y2alt',{demoWord:'knot',
- intro:['Some sounds have sneaky spellings. kn and wr at the start say n and r. dge and tch at the end say j and ch. ph says f, mb says m, and y or ey at the end can say ee.'],
+ intro:['Some spellings are sneaky. kn says n. wr says r. ph says f. mb says m.'],
  demo:()=>{const P=[{show:'kn',say:ph('kn')},{show:'o',say:ph('o')},{show:'t',say:ph('t')}];
   return[b('Look: kn, o, t. kn says n: the k is quiet.',row(P.map(p=>stone(p.show,p.show==='kn'))),{say:'kay and en say ⟦n⟧. The kay is quiet.'}),
    b('Say each sound: 3 sounds. Push them together: kn-o-t… knot!',big(`${emo('knot')} knot`),{say:`${said(P).join(', ')}. Faster! knot!`})]},
@@ -168,9 +168,9 @@ function partUnit(id,cfg){const s=S(id);if(s<0)return;const key=`R:${s}`;if(!T.U
 /* R:11 Word endings (Year 2): -ing, -s, -es, -ies, and doubling */
 const endFocus=(P,it)=>{const end=P[P.length-1].show,dbl=P.find(p=>p.silent);const yi=end==='es'&&/i$/.test(P[0].show);
  const root=yi?P[0].show.replace(/i$/,'y'):P[0].show;const rules=[];let why,cue;
- if(dbl){rules.push([`The root word ends in one short vowel and one consonant, so we double the last letter before ing: ${P[0].show} + ${dbl.show} + ing.`,'The root word ends in one short vowel sound and one consonant, so we double the last letter before ing.']);
+ if(dbl){rules.push([`The vowel is short. So we write the last letter two times: ${P[0].show} + ${dbl.show} + ing.`,'The vowel is short. So we write the last letter two times. Then we add ing.']);
   why=`We double the ${dbl.show}, then add ing.`;cue='Find the root word, then the ending ing. The last letter of the root is doubled.'}
- else if(yi){rules.push([`The root word ends in y. The y changes to i, then we add es.`,'The root word ends in why. The why changes to eye, then we add ee, ess.']);why=`More than one ${root}: change y to i, then add es.`;cue='Find the root word. Its y changed to i before the ending es.'}
+ else if(yi){rules.push([`The y changes to i. Then we add es.`,'The root word ends in why. The why changes to eye, then we add ee, ess.']);why=`More than one ${root}: change y to i, then add es.`;cue='Find the root word. Its y changed to i before the ending es.'}
  else if(end==='es'){rules.push(['es on the end says iz. It means more than one.','ee, ess on the end says iz. It means more than one.']);why=`More than one ${root}: add es.`;cue='Find the root word, then the ending es. es means more than one.'}
  else if(end==='s'){rules.push(['s on the end means more than one.','ess on the end means more than one.']);why=`More than one ${root}: add s.`;cue='Find the root word, then the ending s. s means more than one.'}
  else{rules.push(['ing on the end means doing it now.']);why=`${root} + ing: doing it now.`;cue='Find the root word, then the ending ing.'}
@@ -185,7 +185,7 @@ partUnit('y2end',{
  focus:endFocus,
  why:[['How do you read running?','Read run, then ing',['Read it backwards','Guess it'],'Spot the root word run. The n is doubled, then comes the ending ing: running.'],
   ['What does es mean in boxes?','More than one',['Doing it now','Not'],'box + es: more than one box.'],
-  ['How do you read a long word with an ending?','Find the root word, then the ending',['Guess from the first letter','Look at the picture only'],'Read the root word first, then the ending, then push the parts together.']]});
+  ['jumping. What do you read first?','jump',['ing','ping'],'Read the first word: jump. Then the ending: ing. Push them together.']]});
 
 /* R:14 Word parts (Year 3): prefixes un- and re-, suffixes -y, -ful, -er */
 const PRE={un:['not, or undo','un at the start means not, or undo.'],re:['again, or back','re at the start means again, or back.','ree at the start means again, or back.']};
@@ -200,7 +200,7 @@ const partFocus=(P,it)=>{const pre=PRE[P[0].show]?P[0].show:null;const sf=P[P.le
  return{split:[`Split it into parts: ${lbl}.`],hi:(p,i)=>i===rootI,rules,sum:P.map(p=>p.show).join(' + '),why:GLOSS[it.w]?`It means ${GLOSS[it.w]}.`:'',
   cue:pre?`Find the beginning ${pre}: it means ${PRE[pre][0]}. Then read the root word.`:dbl?'Find the root word, then the ending y. The last letter of the root is doubled.':suf?`Find the root word, then the ending ${suf}. ${SUF[suf][0]}`:'Find the root word, then the ending.'}};
 partUnit('y3pre',{
- intro:['Long words can be split into parts: a beginning (a prefix), a root word, and an ending (a suffix). Each part changes the meaning.',
+ intro:['Long words have parts. Read the start, the middle and the end.',
   b('un + kind = unkind: not kind. re + build = rebuild: build again. help + ful = helpful: full of help.',row([stone('un',true),stone('re',true),stone('ful',true)]),{say:'un, kind: unkind, not kind. ree, build: rebuild, build again. help, ful: helpful, full of help.'})],
  demo:()=>[b('Look: cloud + y. The root word is cloud. y at the end makes a describing word.',row([stone('cloud',true),stone('y')]),{say:'The root word is cloud. why at the end makes a describing word.'}),
   b('Push the parts together: cloud-y… cloudy! Full of clouds.',big(`${emo('cloudy')} cloudy`),{say:'cloud, ee. cloudy! Full of clouds.'})],
@@ -208,13 +208,13 @@ partUnit('y3pre',{
  why:[['What does un mean in unhappy?','not',['very','again'],'unhappy means not happy.'],
   ['What does re mean in replay?','again',['not','full of'],'replay means play again.'],
   ['What does er mean in farmer?','a person who does it',['more than one','not'],'A farmer is a person who farms.'],
-  ['How do you read a long new word?','Find the beginning, the root word and the ending',['Guess from the first letter','Look at the picture only'],'Split it into parts, read each part, then push them together.']]});
+  ['unhelpful has 3 parts. What is the first part?','un',['help','ful'],'Read each part: un, help, ful. Then push them together.']]});
 
 /* ---------- tricky word stages ---------- */
 const TK=()=>T.trick||{};
 /* notes made true, and never naming the word itself (so a cue cannot give the word away) */
-const NOTE={have:'English words hardly ever end in v, so we add an e. The a stays short.',
- love:'The o says u, and English words hardly ever end in v, so we add an e.',
+const NOTE={have:'The e is quiet. The a stays short.',
+ love:'The o says u. The e is quiet.',
  today:'Two little words joined together: to and day.',
  their:'th, then eir says air. It means belonging to them.',
  whole:'The w is silent. It means all of it.',
@@ -223,7 +223,7 @@ const NOTE={have:'English words hardly ever end in v, so we add an e. The a stay
  separate:'There is a rat in the middle: sep-a-rat-e.',
  often:'The t is usually silent.',
  possess:'Double s, twice.',
- says:'The sound “eh” is spelt ay, and the s at the end sounds like z.',
+ says:'The ay says eh. The s at the end sounds like z.',
  heard:'The sound “er” is spelt ear. It comes from the word hear.',
  length:'It comes from long: ng, then th.',
  strength:'It comes from strong: ng, then th.',
@@ -234,14 +234,14 @@ const NOTE={have:'English words hardly ever end in v, so we add an e. The a stay
  women:'More than one: the o says i, and it ends in en.',
  address:'Two parts: ad and dress. So there is a double d, and dress ends in double s. Two letters the same make one sound.'};
 /* clues for words whose tricky bit is nearly the whole spelling: a sound clue, not the letters */
-const CLUE={oh:'It sounds just like the name of the letter o. Look for a short word with a quiet letter at the end.',
+const CLUE={oh:'It sounds just like the letter o. Look for a short word.',
  Mr:'It is the short way to write Mister. It starts with a capital letter.',
  Mrs:'It is the short way to write Missis. It starts with a capital letter. Check the last letter.',
- eye:'It sounds like the name of the letter i, but it has three letters.',
- eyes:'It sounds like eye with a z sound at the end. The eye sound has a tricky spelling.',
- one:'It starts with a w sound, but there is no w in it.',
- who:'It starts with an h sound and ends with an oo sound. The tricky bit is at the start.'};
-const CLUESAY={oh:'It sounds just like the name of the letter oh. Look for a short word with a quiet letter at the end.',eye:'It sounds like the name of the letter eye, but it has three letters.'};
+ eye:'It sounds like the letter i. But it has three letters.',
+ eyes:'It sounds like eye, then z. The eye sound is tricky.',
+ one:'It starts with a w sound. But there is no w.',
+ who:'It starts with h. It ends with oo. The start is tricky.'};
+const CLUESAY={oh:'It sounds just like the letter oh. Look for a short word.',eye:'It sounds like the letter eye. But it has three letters.'};
 const tidy=n=>n.replace(/\b([Tt])he (eh|ee|oo|or|er|ay|air|ear|eye|ar|i|sh|k|s|f|w|r|j) sound\b/g,(m,t,x)=>`${t}he sound “${x}”`);
 const note=w=>{const d=TK()[w]||TK()[w.toLowerCase()];return tidy(NOTE[w]||(d&&d.note)||'Say each part slowly. Find the part that is not spelt the way it sounds.')};
 const marks=w=>{const d=TK()[w]||TK()[w.toLowerCase()];return d&&d.m||[]};
@@ -270,14 +270,14 @@ const _sayFix=(t,keep)=>t.replace(/⟦[^⟧]*⟧/g,keep).replace(/“|”/g,'')
  .replace(/(\b(?:says|say|sound) )?\b([a-z]{2,4})\b/g,(m,pre,g)=>pre||REAL.includes(g)||!GR.includes(g)?m:lsay(g))
  .replace(/(?<!')\b([b-hj-z])\b(?!')/g,(m,x)=>LN[x]);
 const others=(s,w,n)=>{const pool=RSTG[s].items.map(x=>x.w).filter(x=>x!==w);return sh(pool.filter(x=>Math.abs(x.length-w.length)<=1)).concat(sh(pool)).filter((x,i,a)=>a.indexOf(x)===i).slice(0,n)};
-const findTap=(w,opts)=>({text:'Find the word you hear.',say:`Find the word: ${w}.`,html:'',tap:{opts:opts.map(esc),ans:opts.indexOf(w),no:'Say the word slowly, then check the whole word, not just the first letter.'}});
+const findTap=(w,opts)=>({text:'Find the word you hear.',say:`Find the word: ${w}.`,html:'',tap:{opts:opts.map(esc),ans:opts.indexOf(w),no:'Say the word slowly. Then look at all of the word.'}});
 function trickUnit(id,cfg){const s=S(id);if(s<0)return;const key=`R:${s}`;if(!T.U[key])return;const items=RSTG[s].items;
  const walk=it=>{const w=it.w;let opts=null;try{const bt=[...document.querySelectorAll('#choices .rword')].map(x=>x.dataset.v);if(bt.includes(w))opts=bt}catch(e){}
   if(!opts)opts=sh([w,...others(s,w,2)]);
-  return[b('Listen to the word and say it slowly. Then read each word on the buttons. Check the whole word, not just the first letter.','',{say:`Listen: ${w}. Say it slowly. Then read each word on the buttons, and check the whole word, not just the first letter.`}),
+  return[b('Say the word slowly. Read each word. Look at all of the word.','',{say:`Listen: ${w}. Say it slowly. Now read each word on the buttons.`}),
    b(clue(w),bits(w),{say:CLUESAY[w]||sayFix(clue(w))}),
    findTap(w,opts),
-   rv(`${w}! ${note(w)} Look at the whole word, and remember the tricky bit.`,tiles(w,marks(w)),{say:`${w}! ${sayFix(note(w))} Look at the whole word, and remember the tricky bit.`})]};
+   rv(`${w}! ${note(w)} Learn the tricky bit.`,tiles(w,marks(w)),{say:`${w}! ${sayFix(note(w))} Learn the tricky bit.`})]};
  const lesson=ex=>{const A=cfg.demo.find(x=>!ex||x!==ex.w)||cfg.demo[0];
   const pool=items.map(x=>x.w).filter(x=>x!==A&&(!ex||x!==ex.w));const B=pick(pool);
   return cfg.intro.map(x=>typeof x==='string'?b(x):x).concat([
@@ -287,22 +287,22 @@ function trickUnit(id,cfg){const s=S(id);if(s<0)return;const key=`R:${s}`;if(!T.
    b(`Your turn! Listen to the word. ${clue(B)}`,bits(B),{say:`Your turn. Listen: ${B}. ${CLUESAY[B]||sayFix(clue(B))}`}),
    findTap(B,sh([B,...others(s,B,2)]))])};
  T.fix(key,{lesson,walk,why:T.mcs(cfg.why),ans:it=>it.w,cue:it=>clue(it.w)})}
-const trickIntro=y=>[y>=3?'Some words have a part that is not spelt the way it sounds. Sound out what you can, then learn the tricky part by heart.':'Tricky words have a tricky bit. We sound out what we can, and learn the tricky bit by heart.'];
+const trickIntro=y=>[y>=3?'Some words have a part that is not spelt the way it sounds. Sound out what you can, then learn the tricky part by heart.':'Tricky words have a tricky bit. Sound out the rest. Learn the tricky bit.'];
 trickUnit('tw2',{demo:['said','like','were'],intro:trickIntro(0),
- why:[['What is a tricky word?','A word with a bit you cannot sound out the usual way',['A very long word','A word with no letters'],'In said, the ai says eh, not ay. That is the tricky bit.'],
-  ['How do we learn a tricky word?','Find the tricky bit and remember it',['Skip it','Read only the first letter'],'Sound out the easy parts, then learn the tricky bit by heart, like the ai in said.']]});
+ why:[['Which one is a tricky word?','said',['sad','sat'],'In said, the ai says eh. That is the tricky bit.'],
+  ['The word is said. Which bit is tricky?','ai',['s','d'],'Sound out s and d. Learn the ai.']]});
 trickUnit('tw3',{demo:['could','people','water'],intro:trickIntro(1),
- why:[['What is a tricky word?','A word with a bit you cannot sound out the usual way',['A very long word','A word with no letters'],'In could, oul says oo and the l is silent. That is the tricky bit.'],
-  ['How do we learn a tricky word?','Find the tricky bit and remember it',['Skip it','Read only the first letter'],'Sound out the easy parts, then learn the tricky bit by heart, like the oul in could.'],
-  ['In laughed, what do the letters gh say?','f',['g','nothing'],'In laughed, au says ar, gh says f, and ed says t.']]});
+ why:[['Which one is a tricky word?','could',['cot','cup'],'In could, oul says oo. The l is quiet. That is the tricky bit.'],
+  ['The word is could. Which letter is quiet?','l',['c','d'],'We do not say the l. Learn that tricky bit.'],
+  ['In laughed, what do the letters gh say?','f',['g','nothing'],'In laughed, au says ar. The gh says f. The ed says t.']]});
 trickUnit('tw4',{demo:['door','great','climb'],intro:trickIntro(2),
- why:[['What is a tricky word?','A word with a part that is not spelt the usual way',['A very long word','A word with no vowels'],'In door, the sound “or” is spelt oor. That is the tricky bit.'],
-  ['How do we learn a tricky word?','Find the tricky bit and remember it',['Skip it','Read only the first letter'],'Sound out the easy parts, then learn the tricky bit by heart, like the oor in door.'],
+ why:[['Which one is a tricky word?','door',['dog','dot'],'In door, the oor says or. That is the tricky bit.'],
+  ['The word is door. Which bit is tricky?','oor',['d'],'Sound out the d. Learn the oor.'],
   ['In cold, gold and told, what does the o say?','its name, oh',['o, as in hot','oo, as in moon'],'Before ld, the o says its name: oh. c-o-l-d, cold.']]});
 trickUnit('tw5',{demo:['island','accident','straight'],intro:trickIntro(3),
- why:[['What helps you read a long tricky word?','Split it into beats, then check the tricky part',['Guess from the first letter','Read only the end'],'Say it in beats, like is-land, and spot the tricky part: the s is silent.'],
+ why:[['The word is island. Which letter is quiet?','s',['l','n'],'Say it in beats: is-land. The s is quiet.'],
   ['In island, which letter is silent?','s',['l','d'],'is-land: the s is silent. It sounds like eye-land.'],
-  ['In accident, what does the second c say?','s',['k','ch'],'ac-ci-dent: the first c says k, and the second c says s because i comes after it.']]});
+  ['In accident, what does the second c say?','s',['k','ch'],'ac-ci-dent. The first c says k. The second c says s. It comes before i.']]});
 
 /* ---------- sentence stages ---------- */
 const scene=(a,bb,rel)=>`<div class="rscene ${rel}" style="margin:0 auto"><span class="rb">${emo(bb)}</span><span class="ra">${emo(a)}</span></div>`;
@@ -313,7 +313,7 @@ const chips=(ws,on)=>row(ws.map(x=>`<span class="tv-chip" style="font-size:30px;
 const sayWords=s=>words(s).map(clean).join(', ');
 const lastNoun=s=>clean(words(s).slice(-1)[0]);
 const subj=s=>clean(words(s)[1]||'');
-const ynTap=(text,say,html,yes)=>({text,say,html,tap:{opts:['yes','no'],ans:yes?0:1,no:'Read the words again, then look carefully at the picture.'}});
+const ynTap=(text,say,html,yes)=>({text,say,html,tap:{opts:['yes','no'],ans:yes?0:1,no:'Read the words again. Then look at the picture.'}});
 /* R:4 Silly sentences (Reception) */
 (function(){const s=S('sent');if(s<0||!T.U[`R:${s}`])return;
  const soundOut=k=>{const g=typeof gsplit==='function'?gsplit(k):[...k];return b(`Sound out ${k}: ${g.join('-')}… ${k}!`,row(g.map(x=>stone(x))),{say:`${PHA.from(k,g).filter(Boolean).join(', ')}. ${k}!`})};
@@ -321,37 +321,37 @@ const ynTap=(text,say,html,yes)=>({text,say,html,tap:{opts:['yes','no'],ans:yes?
   out.push(soundOut(sb));
   if(tk.length)out.push(b(`The words with pink edges are tricky words: ${[...new Set(tk)].join(', ')}. We know them by heart.`,chips(ws)));
   out.push(b('Now read it smoothly, like talking.',`<div class="tv-eq" style="font-size:30px">${esc(it.s)}</div>`,{say:it.s}));
-  out.push(b(`Check the picture. Find each thing the words name. Is there ${an(sb)} ${sb}? Is there ${an(noun)} ${noun}? Where are they?`));
+  out.push(b(`Look at the picture. Is there ${an(sb)} ${sb}? Is there ${an(noun)} ${noun}?`));
   out.push(ynTap('Does the picture match the words?','Does the picture match the words?',scene(it.a,it.b,it.rel),it.yes));
-  out.push(rv(it.yes?`yes: the picture matches. ${it.s}`:`no: the words say ${noun}, but the picture shows ${an(it.b)} ${it.b}.`,scene(it.a,it.b,it.rel)));return out};
- const lesson=ex=>[b('Read a sentence one word at a time. Then read it smoothly, and check the picture shows what the words say.'),
+  out.push(rv(it.yes?`yes: the picture matches. ${it.s}`:`no. The words say ${noun}. The picture shows ${an(it.b)} ${it.b}.`,scene(it.a,it.b,it.rel)));return out};
+ const lesson=ex=>[b('Read each word. Then look at the picture. Do they match?'),
    b('A dog is on a log.',chips(words('A dog is on a log.')),{say:'a, dog, is, on, a, log.'}),
    b('Sound out dog: d-o-g… dog! Sound out log: l-o-g… log!',row(['d','o','g'].map(x=>stone(x))),{say:`${['d','o','g'].map(ph).join(', ')}. dog! ${['l','o','g'].map(ph).join(', ')}. log!`}),
-   b('Check the picture: is there a dog? Yes. Is there a log? Yes. Is the dog on the log? Yes. So it matches!',scene('dog','log','on')),
-   b('If one thing is wrong, it does not match. A dog is in a box? There is no box here, so no!',scene('dog','log','on')),
+   b('Is there a dog? Yes. Is there a log? Yes. So it matches!',scene('dog','log','on')),
+   b('The words say box. But there is no box. So it does not match.',scene('dog','log','on')),
    ynTap('Your turn! A cat is on a bus. Does the picture match?','Your turn! a, cat, is, on, a, bus. Does the picture match?',`${chips(words('A cat is on a bus.'))}${scene('cat','bed','on')}`,false)];
- T.fix(`R:${s}`,{lesson,walk,ans:it=>it.yes?'yes':'no',cue:it=>`Read each word. Then find the ${subj(it.s)} and the ${lastNoun(it.s)} in the picture.`,
-  why:T.mcs([['How do you read a sentence?','One word at a time, then all together',['All at once, fast','Only the first word'],'Point to each word, then read it smoothly, like talking.'],
-   ['Why do we check the picture?','To check it shows what the words say',['To count the colours','To skip reading'],'Reading is about meaning. The picture must show what the words say.']])})})();
+ T.fix(`R:${s}`,{lesson,walk,ans:it=>it.yes?'yes':'no',cue:it=>`Read each word. Now find the ${subj(it.s)}. Find the ${lastNoun(it.s)}.`,
+  why:T.mcs([['The dog is on the log. Who is it about?','the dog',['the cat','the hen'],'Read each word. Dog is the first thing.'],
+   ['The words say cat. The picture shows a dog. Do they match?','No',['Yes'],'A cat is not a dog. So they do not match.']])})})();
 
 /* R:10 Super sentences (Year 2): every word matters, the little words most of all */
 (function(){const s=S('y2s');if(s<0||!T.U[`R:${s}`])return;
  const KEY=['in','on','onto','under','over','into',"didn't",'not','too'];
- const NO={"The bee didn't land on the flower.":"didn't means did not. The words say the bee did not land on the flower, but the picture shows the bee on the flower.",
-  'The kitten is hiding under the bed.':'the words say under the bed, but the picture shows the kitten on top of the bed.',
-  'The snail was too slow to reach the cake.':'too slow to reach means the snail never got to the cake. But the picture shows the snail on the cake.'};
+ const NO={"The bee didn't land on the flower.":"didn't means did not. The words say no bee on the flower. But the picture shows one.",
+  'The kitten is hiding under the bed.':'the words say under the bed. But the kitten is on the bed.',
+  'The snail was too slow to reach the cake.':'the words say the snail never got to the cake. But the snail is on the cake.'};
  const keys=s1=>[...new Set(words(s1).map(clean).filter(x=>KEY.includes(x)))];
  const walk=it=>{const ws=words(it.s),k=keys(it.s);const out=[b('Read the whole sentence, one word at a time.',chips(ws),{say:it.s})];
-  out.push(b(k.length?`Look hard at the little words: ${k.join(', ')}. They tell you where things are, or what did or did not happen.`:'Find who the sentence is about, and what they are doing.',chips(ws,x=>KEY.includes(clean(x)))));
-  out.push(b('Don\'t just look for the things in the picture. Check the picture shows what the words say about them.'));
+  out.push(b(k.length?`Look at the little words: ${k.join(', ')}. They change what it means.`:'Who is the sentence about? What do they do?',chips(ws,x=>KEY.includes(clean(x)))));
+  out.push(b('Look at the picture. Is that just what the words say?'));
   out.push(ynTap('Does the picture match the words?','Does the picture match the words?',scene(it.a,it.b,it.rel),it.yes));
   out.push(rv(it.yes?`yes: the picture matches. ${it.s}`:`no: ${NO[it.s]||`the words say ${it.s} The picture does not show that.`}`,scene(it.a,it.b,it.rel)));return out};
- const lesson=ex=>[b('Read the whole sentence, then check that the picture shows exactly what it says. Little words like under, over, not and didn\'t can change everything.'),
+ const lesson=ex=>[b('Read all of it. Little words like under and not can change it.'),
   b('The dog is sleeping under the bed.',chips(words('The dog is sleeping under the bed.'),x=>clean(x)==='under'),{say:'The dog is sleeping under the bed.'}),
-  b('Check: there is a dog and a bed. But the dog is on the bed, not under it. So the picture does not match.',scene('dog','bed','on')),
+  b('There is a dog. There is a bed. But the dog is on the bed, not under it. So no.',scene('dog','bed','on')),
   ynTap('Your turn! The bird is flying over the house. Does the picture match?','Your turn! The bird is flying over the house. Does the picture match?',`${chips(words('The bird is flying over the house.'),x=>clean(x)==='over')}${scene('bird','house','over')}`,true)];
  T.fix(`R:${s}`,{lesson,walk,ans:it=>it.yes?'yes':'no',cue:it=>{const k=keys(it.s);return k.length?`Read every word. Check the little word${k.length>1?'s':''} ${k.join(', ')} against the picture.`:'Read every word. Does the picture show what the words say?'},
-  why:T.mcs([['Why do we check the picture?','To check it shows what we read',['To count the colours','To skip reading'],'Reading is about meaning. The picture must show what the words say.'],
-   ['The dog did not jump in the pond. Which words tell you it did not happen?','did not',['the dog','the pond'],'did not tells you it did not happen. A picture of the dog in the pond would not match.'],
-   ['How do you read a sentence in Year 2?','Read it all, then check every word',['Read the first word only','Look at the picture, then guess'],'Every word matters: little words like under or not change the meaning.']])})})();
+  why:T.mcs([['The words say under the bed. The picture shows on the bed. Do they match?','No',['Yes'],'Under is not the same as on. So they do not match.'],
+   ['The dog did not jump in the pond. Is the dog wet?','No',['Yes'],'It did not jump in. So it is not wet.'],
+   ['The cat is not on the mat. Is the cat on the mat?','No',['Yes'],'Look for the little word not. It changes what it means.']])})})();
 })();

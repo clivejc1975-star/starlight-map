@@ -54,15 +54,15 @@ const smWalk=it=>{const [a,k]=N(it.big);const S=smSteps(a,k);const out=[b(`Write
  S.slice(0,-1).forEach(s=>out.push(b(s.t,s.pic)));const last=S[S.length-1];out.push(rv(`${last.t} So ${a} × ${k} = ${fmt(a*k)}.`,last.pic));return out};
 fix(KSM,{
  lesson:ex=>{ex=freshEx(KSM,ex,e=>/^(46 × 3|253 × 4)$/.test(strip(e.big)));const out=[
-  b('Short multiplication: write the number you are multiplying by under the ones. Multiply each digit of the top number by it, starting with the ones. If a column makes 10 or more, write the ones digit and carry the tens into the next column.'),
+  b('Short multiplication: write the small number under the ones. Multiply each digit of the top number by it. Start with the ones. If a column makes 10 or more, write the ones digit. Carry the tens into the next column.'),
   b('46 × 3: ones 6 × 3 = 18. Write 8 and carry 1. Tens 4 × 3 = 12, add the carried 1: 13. That is the last column, so write 13. So 46 × 3 = 138.',mulPic(46,3,2)),
   b('253 × 4: ones 3 × 4 = 12. Write 2, carry 1. Tens 5 × 4 = 20, add 1: 21. Write 1, carry 2. Hundreds 2 × 4 = 8, add 2: 10. Last column, so write 10. So 253 × 4 = 1,012.',mulPic(253,4,3))];
   if(ex){out.push(...smWalk(ex).filter(x=>!x.reveal));out.push(tapOn(ex,'Now do the last column yourself. Which is the answer?'))}return out},
  walk:smWalk,
  cue:it=>{const [a,k]=N(it.big);return `Start with the ones: ${a%10} × ${k}. Write the ones digit, carry the tens, and add the carry to the next column.`},
  why:[...mcs([
-  ['In short multiplication, why do we carry?','A column made 10 or more, so the tens move left',['To make it look neat','Because the answer is wrong'],'Only one digit fits in each place, so the tens go into the next column, where they are added on.'],
-  ['Why do we start short multiplication with the ones?','So a carry can be added to the next column',['Because the ones are the biggest','It does not matter where we start'],'A carry always moves left, into the next column, so the column on its right must be done first.'],
+  ['In short multiplication, why do we carry?','A column made 10 or more, so the tens move left',['To make it look neat','Because the answer is wrong'],'Only one digit fits in each place. So the tens go into the next column.'],
+  ['Why do we start short multiplication with the ones?','So a carry can be added to the next column',['Because the ones are the biggest','It does not matter where we start'],'A carry always moves left, into the next column. So we start on the right.'],
   ['In 46 × 3, the ones give 6 × 3 = 18. What do we write in the ones column?','8, and carry 1 ten',['18','1, and carry 8'],'18 is 1 ten and 8 ones. Only one digit fits in a column: the 8 stays, and the 1 ten is carried into the tens column.']]),
   mist(KSM,ex=>{const [a,k]=N(ex.big);const S=smSteps(a,k);return [...S.map(s=>s.t),`So ${a} × ${k} = ${fmt(a*k)}.`]})]});
 
@@ -74,7 +74,7 @@ fix(KSC,{
  lesson:ex=>{ex=freshEx(KSC,ex,e=>{const {x,y}=scP(e);return (x===2&&y===4)||(x===2&&y===3)});const out=[
   b('"3 times as heavy" means 3 lots of the weight, so we multiply. It does not mean add 3.'),
   b('A kitten weighs 2 kilograms. Its mum is 4 times as heavy: 4 lots of 2 kg is 4 × 2 = 8 kg. Adding 2 + 4 would give 6 kg, which is wrong.',V.bar(Array.from({length:4},()=>({v:1,label:'2 kg'})),'8 kg')),
-  b('Outfits: each top can go with every skirt. 2 tops and 3 skirts make a grid with 2 rows of 3, so 2 × 3 = 6 outfits.',grid(2,3,true))];
+  b('Each top can go with every skirt. 2 tops and 3 skirts make 2 rows of 3. So 2 × 3 = 6 outfits.',grid(2,3,true))];
   if(ex)out.push(tapOn(ex,'Your turn! Is it times as heavy, or outfits? Multiply. Which is the answer?'));return out},
  walk:it=>{const {x,y,out}=scP(it);
   if(out)return[b(`Each of the ${x} tops can go with each of the ${y} skirts. Picture a grid: one row for each top, one column for each skirt.`,grid(x,y,false)),
@@ -87,7 +87,7 @@ fix(KSC,{
  why:mcs([
   ['Why do we multiply to count outfits?','Each top goes with every skirt',['Because there are more skirts than tops','Because adding is too slow'],'3 tops and 4 skirts: top 1 makes 4 outfits, top 2 makes 4 and top 3 makes 4. That is 3 lots of 4: 3 × 4 = 12.'],
   ['A puppy weighs 5 kg. A dog is 4 times as heavy. Which works out the dog\'s weight?','4 × 5',['4 + 5','5 − 4'],'4 times as heavy means 4 lots of 5 kg: 4 × 5 = 20 kg.'],
-  ['A cat weighs 3 kg. A dog is 5 times as heavy. Why is the dog not 8 kg?','8 is 3 + 5, but "5 times" means 5 lots of 3',['Because dogs are always heavy','Because 8 kg is too small for any animal'],'5 times as heavy is 5 lots of 3 kg: 5 × 3 = 15 kg.']])});
+  ['A cat weighs 3 kg. A dog is 5 times as heavy. Why is it not 8 kg?','5 times means 5 lots of 3',['Because dogs are always heavy','Because 8 kg is too small for any animal'],'5 times as heavy is 5 lots of 3 kg: 5 × 3 = 15 kg.']])});
 
 /* ---------- Column methods with big numbers (Year 5) ---------- */
 function colLines(a,c,op){const r=op==='+'?a+c:a-c;const n=Math.max(String(a).length,String(c).length,String(r).length);
@@ -101,7 +101,7 @@ function colLines(a,c,op){const r=op==='+'?a+c:a-c;const n=Math.max(String(a).le
   for(let i=n-1;i>=0;i--){const p=n-1-i;if(da[i]===' ')break;let t='';
    if(x[i]<y[i]){let j=i-1;while(j>=0&&x[j]===0)j--;const was=x[i];
     if(j===i-1)t=`${Cap(PV[p])}: ${was} − ${y[i]}? Not enough. Exchange 1 ${PS[p+1]} for 10 ${PV[p]}: ${x[j]} becomes ${x[j]-1}, and ${was} becomes ${was+10}. `;
-    else t=`${Cap(PV[p])}: ${was} − ${y[i]}? Not enough, and next door is 0. Exchange from the ${PV[n-1-j]}: ${x[j]} becomes ${x[j]-1}, the zeros become 9s, and ${was} becomes ${was+10}. `;
+    else t=`${Cap(PV[p])}: ${was} − ${y[i]}? Too small. The next digit is 0. Exchange from the ${PV[n-1-j]}: ${x[j]} becomes ${x[j]-1}. The zeros become 9s. ${was} becomes ${was+10}. `;
     x[j]--;for(let k=j+1;k<i;k++)x[k]=9;x[i]+=10}
    const d=x[i]-y[i];const lead=i===0&&d===0&&n>1?' Nothing to write at the front.':'';
    out.push([`${t||Cap(PV[p])+': '}${x[i]} − ${y[i]} = ${d}.${lead}`,n-i])}}
@@ -117,15 +117,15 @@ fix(KCB,{
  lesson:ex=>{ex=freshEx(KCB,ex,e=>/^(34,567 \+ 12,845|50,540 − 4,174)$/.test(strip(e.big)));const out=[
   b('Big numbers use the same column method: line up the digits, start with the ones, and carry or exchange as you go left. Five or six columns? Just keep going, one column at a time.'),
   b('34,567 + 12,845: ones 7 + 5 = 12, write 2, carry 1. Tens 6 + 4 + 1 = 11, write 1, carry 1. Hundreds 5 + 8 + 1 = 14, write 4, carry 1. Thousands 4 + 2 + 1 = 7. Ten thousands 3 + 1 = 4. So 47,412.',V.col(34567,12845,'+')),
-  b('50,540 − 4,174: ones 0 − 4? Not enough: exchange 1 ten for 10 ones, 10 − 4 = 6. Tens 3 − 7? Exchange 1 hundred: 13 − 7 = 6. Hundreds 4 − 1 = 3. Thousands 0 − 4? Exchange 1 ten thousand: 10 − 4 = 6. Ten thousands: 4. So 46,366.',V.col(50540,4174,'-'))];
+  b('50,540 − 4,174. Ones: exchange, 10 − 4 = 6. Tens: exchange, 13 − 7 = 6. Hundreds: 4 − 1 = 3. Thousands: exchange, 10 − 4 = 6. Ten thousands: 4. So 46,366.',V.col(50540,4174,'-'))];
   if(ex){out.push(...cbWalk(ex).filter(x=>!x.reveal));out.push(tapOn(ex,'Now finish the last columns yourself. Which is the answer?'))}return out},
  walk:cbWalk,
  cue:it=>{const {a,c,op}=cbP(it);return op==='+'?`Start with the ones: ${a%10} + ${c%10}. Carry 1 when a column makes 10 or more.`:`Start with the ones: ${a%10} − ${c%10}. If the top digit is too small, exchange 1 from the next column.`},
  why:[...mcs([
-  ['Why do we start the column method with the ones?','So we can carry or exchange with the next column',['Because the ones are the biggest','It does not matter where we start'],'Carrying moves tens into the column on the left, and exchanging takes from it, so the ones must go first.'],
+  ['Why do we start the column method with the ones?','So we can carry or exchange with the next column',['Because the ones are the biggest','It does not matter where we start'],'Carrying and exchanging both use the next column on the left. So the ones must go first.'],
   ['In column adding the ones make 13. What do we write?','Write 3 and carry 1 ten',['Write 13 in the ones','Write 1 and carry 3'],'13 is 1 ten and 3 ones: the 3 stays, and the 1 ten moves to the tens column.'],
   ['In column taking away the top digit is too small. What do we do?','Exchange 1 from the next column for 10',['Take the top from the bottom instead','Write 0 in that column'],'Exchanging keeps the number the same but gives that column 10 more.'],
-  ['Does exchanging 1 ten for 10 ones change the number?','No: the number stays the same',['Yes: it gets 9 bigger','Yes: it gets 10 smaller'],'1 ten is worth 10 ones, so we just write the same amount a different way.']]),
+  ['Does exchanging 1 ten for 10 ones change the number?','No: the number stays the same',['Yes: it gets 9 bigger','Yes: it gets 10 smaller'],'1 ten is worth 10 ones. It is the same amount.']]),
   mist(KCB,ex=>{const {a,c,op}=cbP(ex);const r=op==='+'?a+c:a-c;return [...colLines(a,c,op).map(x=>x[0]),`So ${fmt(a)} ${op==='+'?'+':'−'} ${fmt(c)} = ${fmt(r)}.`]})]});
 
 /* ---------- Mental adding and taking away with big numbers (Year 5) ---------- */
@@ -145,7 +145,7 @@ fix(KMA,{
  cue:it=>{const {a,th,rest}=maP(it);return safe(it,`Split ${fmt(a)} into ${th} thousand and ${rest}. Only the thousands change.`,'Work on the thousands only. The hundreds, tens and ones stay the same.')},
  why:mcs([
   ['What stays the same when you add 3,000 to 45,217?','The 217: the hundreds, tens and ones',['Every digit','Only the ten thousands digit'],'Adding whole thousands changes only the number of thousands: 45 thousand becomes 48 thousand, and the 217 stays. So 48,217.'],
-  ['Why is 52,400 − 10,000 easy in your head?','52 thousand − 10 thousand is 42 thousand, and the 400 stays',['You have to exchange in every column','The answer is always 0'],'Taking away whole thousands leaves the hundreds, tens and ones alone: 42,400.'],
+  ['Why is 52,400 − 10,000 easy in your head?','Only the thousands change',['You have to exchange in every column','The answer is always 0'],'We take away whole thousands. So the hundreds, tens and ones stay the same: 42,400.'],
   ['68,117 + 3,000 = 71,117. Why did the 6 change too?','68 thousand + 3 thousand is 71 thousand',['Adding always changes every digit','It is a mistake: it should be 68,417'],'The thousands went past 70 thousand, so the ten thousands digit changed from 6 to 7. The 117 stayed the same.'],
   ['How many thousands is 3,000?','3 thousand',['30 thousand','3 hundred'],'3,000 = 3 × 1,000. Adding 3,000 adds 3 to the number of thousands, not 3 hundreds.']])});
 
@@ -172,7 +172,7 @@ fix(KRC,{
 /* ---------- Multi-step problems (Year 5) ---------- */
 const KMS='L:f-wm:Multi-step problems';
 const msP=it=>{const [p,c,g]=N(strip(it.big));return{p,c,g}};
-const split=(p,c)=>{const t=c-c%10,o=c%10;return o?`${p} × ${t} = ${p*t} and ${p} × ${o} = ${p*o}, and ${p*t} + ${p*o} = ${p*c}`:`${p} × ${t/10} tens = ${p*t/10} tens, which is ${p*c}`};
+const split=(p,c)=>{const t=c-c%10,o=c%10;return o?`${p} × ${t} = ${p*t}. ${p} × ${o} = ${p*o}. ${p*t} + ${p*o} = ${p*c}`:`${p} × ${t/10} tens = ${p*t/10} tens, which is ${p*c}`};
 fix(KMS,{
  lesson:ex=>{ex=freshEx(KMS,ex,e=>/^5 boxes of 18, 25 /.test(strip(e.big)));const out=[
   b('A multi-step problem needs more than one calculation. Work out what you need first, then use that answer in the next step.'),
@@ -222,8 +222,8 @@ fix(KCF,{
    b(`${x} and ${y}. Factors of ${x}: ${fx.join(', ')}. Factors of ${y}: ${fy.join(', ')}. In both lists: ${cm.join(', ')}. The highest is ${h}, so the highest common factor is ${h}.`,V.chips([`${x}: ${fx.map(v=>v===h?`<b>${v}</b>`:v).join(' ')}`,`${y}: ${fy.map(v=>v===h?`<b>${v}</b>`:v).join(' ')}`]))];
   if(ex)out.push(tapOn(ex,'Your turn! List both sets of factors. Which is the answer?'));return out},
  walk:it=>{const [x,y]=N(it.big);const fx=facts(x),fy=facts(y),cm=fx.filter(v=>fy.includes(v));const h=Math.max(...cm);const lo=Math.min(x,y),hi=Math.max(x,y);
-  return[b(`A common factor divides both ${x} and ${y} exactly. List the factors of ${x}: start with 1 × ${x}, then try each number up, and write down both numbers of every pair that makes ${x}.`),
-   b(`Do the same for ${y}. Then find the highest number that is in both lists, and check that it divides both ${x} and ${y}.`),
+  return[b(`A common factor divides both ${x} and ${y} exactly. List the factors of ${x}. Start with 1 × ${x}. Then try each number up. Write down every pair that makes ${x}.`),
+   b(`Do the same for ${y}. Then find the highest number that is in both lists.`),
    rv(`Factors of ${x}: ${fx.join(', ')}. Factors of ${y}: ${fy.join(', ')}. In both lists: ${cm.join(', ')}. The highest is ${h}, so the highest common factor is ${A(it)}.${hi%lo?` ${lo} is not common: it does not divide ${hi}.`:''}`,V.chips(cm.map(v=>v===h?`<b>${v}</b>`:String(v))))]},
  cue:it=>{const [x,y]=N(it.big);return `List the factors of ${x} and of ${y}. Find the highest number in both lists.`},
  why:mcs([
@@ -238,19 +238,19 @@ const pTest=x=>sf(x)?`${x} ÷ ${sf(x)} = ${x/sf(x)}, so ${x} = ${sf(x)} × ${x/s
 fix(KPN,{
  lesson:ex=>{ex=freshEx(KPN,ex,e=>T.choices(e).some(c=>['21','23','91'].includes(c)));const out=[
   b('A prime number has exactly two factors: 1 and itself. 1 is not prime: it has only one factor.'),
-  b('To test a number under 100, try dividing it by 2, 3, 5 and 7. If one of them divides it exactly, and it is not that number itself, the number is not prime.'),
+  b('To test a number under 100, try dividing it by 2, 3, 5 and 7. If one of them divides it exactly, it is not prime. But 2, 3, 5 and 7 are prime themselves.'),
   b('21 ÷ 3 = 7, so 21 = 3 × 7: not prime. 23: 2, 3, 5 and 7 do not divide it, so its only factors are 1 and 23: it is prime.',V.chips(['21 = 3 × 7 ✗','23 prime ✓'])),
   b('Watch out for 91: it looks prime, but 91 ÷ 7 = 13, so 91 = 7 × 13.')];
   if(ex)out.push(tapOn(ex,'Your turn! Test each number with 2, 3, 5 and 7. Which is prime?'));return out},
  walk:it=>{const ch=T.choices(it).map(Number),a=+A(it);const wr=ch.filter(x=>x!==a);const w=wr.find(x=>sf(x)!==a&&x/sf(x)!==a);
   return[b(`A prime number has exactly two factors: 1 and itself. To test a number under 100, try dividing it by ${a<=7?'the primes below 10':'2, 3, 5 and 7'}.`),
-   b(w?`For example, ${pTest(w)}. Now test the others.`:'If one of them divides the number exactly, and it is not the number itself, the number is not prime. Test each choice.'),
+   b(w?`For example, ${pTest(w)}. Now test the others.`:'Test each choice. If one of them divides it exactly, it is not prime.'),
    rv(`${ch.map(pTest).join('. ')}. So ${A(it)} is prime: its only factors are 1 and ${A(it)}.`)]},
  cue:it=>safe(it,'Try dividing each number by 2, 3, 5 and 7. A prime has no factors except 1 and itself.','Try dividing each number by the primes below 10. A prime has no factors except 1 and itself.'),
  why:mcs([
   ['Is 1 a prime number?','No: a prime has exactly two factors',['Yes: it only divides by itself','Yes: it is the smallest number'],'1 has only one factor, itself, so it is not prime. 2 is the smallest prime.'],
   ['Why is 9 not a prime number?','3 × 3 = 9, so it has a factor other than 1 and 9',['Because it is odd','Because it is less than 10'],'A prime has exactly two factors. 9 has three: 1, 3 and 9.'],
-  ['Why is 2 the only even prime number?','Every other even number divides by 2',['2 is the smallest number','Even numbers are never prime'],'Any even number bigger than 2 has 2 as a factor, as well as 1 and itself, so it is not prime.'],
+  ['Why is 2 the only even prime number?','Every other even number divides by 2',['2 is the smallest number','Even numbers are never prime'],'Any even number bigger than 2 has 2 as a factor. So it is not prime.'],
   ['Why is 91 not a prime number?','91 = 7 × 13',['It is odd','It is bigger than 90'],'91 ÷ 7 = 13 exactly, so 91 has the factors 1, 7, 13 and 91. A prime has only two.']])});
 
 /* ---------- Prime factors (Year 5) ---------- */
@@ -279,7 +279,7 @@ fix(KSQ,{
  lesson:ex=>{ex=freshEx(KSQ,ex,e=>/^(4²|2³)$/.test(strip(e.big))||T.choices(e).some(c=>['16','20','25'].includes(c)));const out=[
   b('Squared means a number times itself. 4² means 4 squared: 4 × 4 = 16. Not 4 × 2!',V.arr(4,4,{s:20}),{say:'Squared means a number times itself. 4 squared is 4 times 4, which is 16. Not 4 times 2!'}),
   b('Cubed means three of the number multiplied together. 2³ means 2 cubed: 2 × 2 × 2 = 8. Not 2 × 3!',undefined,{say:'Cubed means three of the number multiplied together. 2 cubed is 2 times 2 times 2, which is 8. Not 2 times 3!'}),
-  b('A square number is what you get when you multiply a whole number by itself: 1, 4, 9, 16, 25, 36 and so on. To test a number, try 1 × 1, 2 × 2, 3 × 3 and so on, until you reach it or go past it. 20 is not square: 4 × 4 = 16 and 5 × 5 = 25.')];
+  b('A square number is a whole number times itself: 1, 4, 9, 16, 25, 36. To test a number, try 1 × 1, 2 × 2, 3 × 3 and so on. 20 is not square: 4 × 4 = 16 and 5 × 5 = 25.')];
   if(ex)out.push(tapOn(ex,'Your turn! Which is the answer?'));return out},
  walk:it=>{const big=strip(it.big);const n=N(big)[0];
   if(/²/.test(big))return[b(`${n}² means ${n} squared: ${n} × ${n}${n>2?`, not ${n} × 2`:''}.`,n<=8?V.arr(n,n,{s:20}):'',{say:`${n} squared means ${n} times ${n}${n>2?`, not ${n} times 2`:''}.`}),
@@ -290,7 +290,7 @@ fix(KSQ,{
    rv(`${n*n} × ${n} = ${n**3}. So ${n}³ = ${A(it)}.`)];
   const a=+A(it),r=Math.sqrt(a);const wr=T.choices(it).map(Number).filter(x=>x!==a);
   return[b('A square number is what you get when you multiply a whole number by itself. Test each choice.'),
-   b('For each choice, multiply small whole numbers by themselves, one after another, until you reach the choice or go past it. If you land on it exactly, it is a square number.'),
+   b('Try 1 × 1, 2 × 2, 3 × 3 and so on. Stop when you reach the choice or go past it. If you land on it exactly, it is a square number.'),
    rv(`${a} = ${r} × ${r}, so ${A(it)} is a square number. ${wr.map(sqBetween).join('. ')}, so ${wr.length>1?'they are':'it is'} not square.`)]},
  cue:it=>{const big=strip(it.big);const n=N(big)[0];if(/²/.test(big))return `${n}² means ${n} × ${n}${n>2?`, not ${n} × 2`:''}.`;if(/³/.test(big))return `${n}³ means ${n} × ${n} × ${n}${n!==3?`, not ${n} × 3`:''}.`;
   return safe(it,'Is it a whole number times itself? Try 2 × 2, 3 × 3, 4 × 4 and so on.','Is it a whole number times itself? Multiply small numbers by themselves until you reach it.')},
@@ -343,7 +343,7 @@ const sdWalk=it=>{const [n,d]=N(it.big);const B=busLines(n,d);const out=[b(`Put 
  B.lines.slice(0,-1).forEach((t,i)=>out.push(b(t,busPic(n,d,i+1))));out.push(rv(`${B.lines[B.lines.length-1]} So ${n} ÷ ${d} = ${B.q} r ${B.r}.`,busPic(n,d,9)));return out};
 fix(KSD,{
  lesson:ex=>{ex=freshEx(KSD,ex);const out=[
-  b('Short division: divide each digit from the left. Carry any remainder to the next digit. What is left at the end is the remainder, and it is always smaller than the number you divide by.'),
+  b('Short division: divide each digit from the left. Carry any remainder to the next digit. What is left at the end is the remainder. It is always smaller than the number you divide by.'),
   b('97 ÷ 4: 4 into 9 goes 2 times (8), 1 left: write 2 and carry 1. With the carried 1, the 7 makes 17. 4 into 17 goes 4 times (16), remainder 1. So 24 r 1.',busPic(97,4,2))];
   if(ex){out.push(...sdWalk(ex).filter(x=>!x.reveal));out.push(tapOn(ex,'Now do the last digit yourself. Which is the answer?'))}return out},
  walk:sdWalk,
@@ -372,10 +372,10 @@ fix(KTD,{
    rv(`${st.map(fc).join(' → ')}. So ${fc(n)} ${mul?'×':'÷'} ${fmt(k)} = ${A(it)}.`,V.chips(st.map(fc)))]},
  cue:it=>{const {k,mul,z}=tdP(it);return safe(it,`${mul?'Multiplying':'Dividing'} by ${fmt(k)} moves every digit ${PL[z]} to the ${mul?'left':'right'}.`,`${mul?'Multiplying':'Dividing'} moves every digit ${PL[z]} to the ${mul?'left':'right'}.`)},
  why:mcs([
-  ['What happens to the digits when you multiply by 100?','Every digit moves two places to the left',['Every digit moves two places to the right','The digits stay where they are'],'Each place is worth 10 times the place on its right, so multiplying by 100 moves every digit two places left.'],
+  ['What happens to the digits when you multiply by 100?','Every digit moves two places to the left',['Every digit moves two places to the right','The digits stay where they are'],'Each place is worth 10 times the place on its right. So multiplying by 100 moves every digit two places left.'],
   ['What is 45 ÷ 10?','4.5',['450','0.45'],'Dividing by 10 moves every digit one place to the right: 4 tens become 4 ones, and 5 ones become 5 tenths.'],
   ['Why is 3.7 × 10 equal to 37, not 3.70?','Every digit moves one place to the left',['You just add a 0 to the end','Nothing changes when you multiply by 10'],'3 ones become 3 tens, and 7 tenths become 7 ones: 37. 3.70 is still 3.7.'],
-  ['In 37 × 10 = 370, what does the 0 do?','It holds the ones place, so the 3 and 7 stay in their new places',['Nothing: you can leave it out','It makes the number smaller'],'Without the 0, 370 would read 37. The 0 is a place holder.']])});
+  ['In 37 × 10 = 370, what does the 0 do?','It holds the ones place',['Nothing: you can leave it out','It makes the number smaller'],'Without the 0, 370 would read 37. The 0 is a place holder.']])});
 
 /* ---------- Long division (Year 6) ---------- */
 const KLD='L:f-wm:Long division';
@@ -507,7 +507,7 @@ const pcCue=p=>({10:['10% is a tenth: divide by 10.','Ten percent is a tenth: di
 fix(KPC,{
  lesson:ex=>{ex=freshEx(KPC,ex);const out=[
   b('Percent means out of 100. 50% is a half, so divide by 2. 25% is a quarter, so divide by 4. 75% is three quarters: a half and a quarter.'),
-  b('10% is a tenth, so divide by 10. Build other percentages from 10%: 5% is half of 10%, 20% is 2 lots of 10%, 30% is 3 lots, and 15% is 10% + 5%.'),
+  b('10% is a tenth. So divide by 10. Now build the others. 5% is half of 10%. 20% is 2 lots of 10%. 15% is 10% + 5%.'),
   b('30% of 90: 10% is 90 ÷ 10 = 9, so 30% is 3 × 9 = 27.',V.bar([{v:1,label:'10% = 9'},{v:1,label:'10% = 9'},{v:1,label:'10% = 9'},{v:7,label:'70%'}],'90')),
   b('25% of 36: a quarter of 36 is 36 ÷ 4 = 9.')];
   if(ex)out.push(tapOn(ex,'Your turn! Which is the answer?'));return out},

@@ -35,7 +35,7 @@ const SAFE={
  'Someone keeps sending you unkind messages. What should you do?':['Think it through. Would replying help, or make it worse? If you delete the messages, how could a grown-up see what happened?','Think: what would help a grown-up sort it out?'],
  'What is cyberbullying?':['Split the word. Cyber is a word for computers, phones and tablets. Now think: what does a bully do? Put the two ideas together.','Cyber means computers and phones. What does a bully do?'],
  'Which is the strongest password?':['A strong password is one nobody can guess. Could someone guess your name? Is a word like "password" one of the first things a guesser would try?','Which would be hardest for someone else to guess?'],
- 'A friend asks for your password. What do you say?':['A password is like the key to your house. If a friend had it, they could get into your account, or pass it on by mistake. Who should know it?','A password is like the key to your house.'],
+ 'A friend asks for your password. What do you say?':['A password is like the key to your house. A friend could get into your account. Or they could tell someone by mistake. Who should know it?','A password is like the key to your house.'],
  'How can you report something upsetting on an app or website?':['Would an angry comment make things better or worse? Would showing your class help, or spread it further? Look for the choice that gets you help.','Which choice gets you help without spreading it?'],
  'Is everything people say about themselves online true?':['Online you cannot see who is really typing. Could a grown-up type that they are 9 years old?','Can you see who is really typing?'],
  'Before you post a comment, what should you ask yourself?':['Online words can hurt just as much as words said out loud. Which question checks that your comment is kind?','Words online hurt just as much as spoken ones.'],
@@ -46,38 +46,38 @@ const SAFE={
  'A player in an online game asks to meet you. What do you do?':['You cannot be sure who someone online really is, however friendly they seem. What keeps you safe?','Do you really know who they are?'],
  'Which of these could you share online, with a grown-up\'s OK?':['Check each one: could it help a stranger find you, or get into your account?','Could it help a stranger find you or get into your account?']};
 reg('safe2',{intro:[
-  B('Keep your personal information private: your full name, address, school and phone number. It could help a stranger find you. A picture you drew is fine to share with a grown-up\'s OK, as long as it does not show those things.',chips(['🏠✖️','🏫✖️','📞✖️','🖍️✔️'])),
-  B('People online can pretend to be someone else. So never meet someone you only know online, and never keep secrets from your grown-ups. A safe person never asks you to.',chips(['🎭','🤝✖️','🤫✖️'])),
-  B('A password is like the key to your house: keep it secret, even from friends. Only you and your grown-ups should know it. A strong password is long and hard to guess, like three random words and a number. On a shared computer, log out when you finish.',chips(['🔑','🤫','🚪 log out'])),
+  B('Keep your full name, address, school and phone number private. They could help a stranger find you. You can share a drawing if a grown-up says yes.',chips(['🏠✖️','🏫✖️','📞✖️','🖍️✔️'])),
+  B('People online can pretend to be someone else. So never meet someone you only know online. Never keep secrets from your grown-ups. A safe person never asks you to.',chips(['🎭','🤝✖️','🤫✖️'])),
+  B('A password is like a key. Keep it secret, even from friends. Only you and your grown-ups should know it. A strong password is long and hard to guess. On a shared computer, always log out.',chips(['🔑','🤫','🚪 log out'])),
   B('Be kind online. Before you post, ask: would I say this to their face? Being unkind to someone again and again using phones, tablets or computers is cyberbullying. Never share things that laugh at someone.',chips(['💬❤️','🚫😂'])),
-  B('If anything online worries or upsets you: stop, do not reply, keep the messages as proof, use the report button and tell a trusted adult.',chips(['🛑','🚩 report','🧑‍🏫 tell']))],
+  B('Does something online upset you? Stop. Do not reply. Keep the messages. Use the report button. Tell a trusted adult.',chips(['🛑','🚩 report','🧑‍🏫 tell']))],
  walk:bankWalk(SAFE,'Check each choice: does it keep you and others safe and happy?'),no:'Not that one. Which choice keeps you safe?',
  cue:bankCue(SAFE,'Which choice keeps you safe and is kind?'),
  why:T.mcs([
-  ['Why should you keep your password secret, even from a good friend?','Anyone who knows it can get into your account as you',['Friends always forget passwords','A password stops working if you say it'],'A password is like a key: whoever has it can get in and pretend to be you.'],
-  ['Why should you keep unkind messages instead of deleting them?','They show a trusted adult what happened',['So you can reply to them later','They make your tablet faster'],'The messages are proof, so a grown-up can see what happened and help stop it.'],
+  ['Why should you keep your password secret, even from a good friend?','They could get into your account',['Friends always forget passwords','It stops working if you say it'],'A password is like a key. With it, someone can pretend to be you.'],
+  ['Why should you keep unkind messages instead of deleting them?','They show a trusted adult what happened',['So you can reply to them later','They make your tablet faster'],'The messages show what happened. Then a grown-up can help to stop it.'],
   ['Why is three random words and a number a strong password?','It is long and hard to guess',['It is easy for your friends to guess','It has your name in it'],'Long passwords made of random words take a guesser far too long to find.'],
-  ['Why should you never meet someone you only know online?','People online can pretend to be someone they are not',['Parks are closed to online friends','They might be late'],'You cannot see who is really typing, so a stranger could pretend to be a child.'],
-  ['Why should you not share a video of someone being laughed at?','Every share spreads the unkindness to more people',['Videos use up the battery','It might not be funny enough'],'The more it is shared, the more people laugh at them, and the more it hurts.'],
+  ['Why should you never meet someone you only know online?','They may be pretending',['Parks are closed','They might be late'],'You cannot see who is typing. A stranger could pretend to be a child.'],
+  ['Why should you not share a video of someone being laughed at?','Every share spreads the unkindness to more people',['Videos use up the battery','It might not be funny enough'],'If you share it, more people laugh at them. Then it hurts more.'],
   ['Why is your home address personal information?','It could help a stranger find you',['It is too long to type','Everyone already knows it'],'Personal information is anything that could help a stranger find you or contact you.']])});
 
 /* =================== ifgrid: If the way is blocked (Year 4) =================== */
 const igN=Q=>Q&&Q.ig?Q.ig.N:(+(/repeat (\d+) times/.exec(strip(Q&&Q.html||''))||[])[1]||0);
-const igTrace=g=>RV(`${g.trace.join('. ')}. That is all ${g.N} goes, so it stops on ${g.end}.`,steps(g.trace.map(T.esc)),{say:`${g.trace.join('. ')}. That is all ${g.N} goes, so it stops on ${g.end}.`});
+const igTrace=g=>RV(`${g.trace.join('. ')}. It stops on ${g.end}.`,steps(g.trace.map(T.esc)),{say:`${g.trace.join('. ')}. It stops on ${g.end}.`});
 const igWalk=Q=>{const g=Q.ig;const h=wrap(Q.html);
  if(!g)return[B('Put your finger on the robot. Each go, look at the square ahead: rock or edge means turn right and stay put; clear means move one square. Count every go, turns too.',h),RV(`${strip(Q.why||'')} So the answer is: ${A(Q)}.`,h)];
- return[B(`Put your finger on the robot and see which way its arrow points. Each go, look at the square ahead. Rock or edge: turn right and stay on the same square. Clear: move one square. The usual slip is to forget that a turn uses up one of the ${g.N} goes.`,h),
+ return[B(`Put your finger on the robot. Which way does its arrow point? Look at the square ahead. Rock or edge? Turn right and stay there. Clear? Move one square. Remember: a turn uses up one of the ${g.N} goes.`,h),
   B(`${g.trace[0]}. Now you carry on, one go at a time, until you have done all ${g.N} goes.`,h),igTrace(g)]};
 const igWork=W=>[B(`Finger on the robot. ${W.ig.N} goes. Each go: look ahead, then turn or move.`,wrap(W.html)),igTrace(W.ig)];
 reg('ifgrid',{intro:[
-  B('An "if" lets a program decide. Each time round the loop, the robot looks at the square just in front of it. If a rock or the edge is there, it turns right and stays on its square. Else it moves forward one square.',chips(['if 🪨 or edge → ↻ turn right','else → move forward']),{say:'An if lets a program decide. Each time round the loop, the robot looks at the square just in front of it. If a rock or the edge is there, it turns right and stays on its square. Else it moves forward one square.'}),
-  B('Each time round the loop is one go, and a go is a turn OR a move, never both. So a turn uses up a go. Count the goes on your fingers until you reach the repeat number, then stop.',chips(['go = turn or move','count every go']),{say:'Each time round the loop is one go, and a go is a turn or a move, never both. So a turn uses up a go. Count the goes on your fingers until you reach the repeat number, then stop.'})],
+  B('An "if" lets a program decide. Each go, the robot looks at the square in front. If there is a rock or the edge, it turns right. Else it moves forward one square.',chips(['if 🪨 or edge → ↻ turn right','else → move forward']),{say:'An if lets a program decide. Each go, the robot looks at the square in front. If there is a rock or the edge, it turns right. Else it moves forward one square.'}),
+  B('Each time round the loop is one go. A go is a turn OR a move, never both. So a turn uses up a go. Count the goes on your fingers.',chips(['go = turn or move','count every go']),{say:'Each time round the loop is one go. A go is a turn or a move, never both. So a turn uses up a go. Count the goes on your fingers.'})],
  walk:igWalk,work:igWork,workOk:w=>!!w.ig,no:'Not that one. Count every go again, turns too.',
  cue:Q=>{const n=igN(Q);return `Count ${n?'all '+n:'every'} goes, turns too. Rock or edge ahead: turn right and stay put. Clear: move one square.`},
  why:T.mcs([
   ['A rock is right in front of the robot. What does the if-else make it do on this go?','turn right and stay on the same square',['jump over the rock','move forward onto the rock'],'The test "rock or edge ahead?" is true, so only the then part runs: turn right. Turning does not move the robot.'],
   ['Repeat 4 times. On go 1 the robot turns. On goes 2, 3 and 4 the way is clear. How many squares does it move?','3',['4','5'],'The turn used up go 1, so only 3 goes were left for moving.'],
-  ['Why must you count a turn as one of the goes?','each go runs only one part: turn or move',['turning takes longer than moving','the robot moves while it turns'],'One go round the loop runs either the then part (turn) or the else part (move), never both.'],
+  ['Why must you count a turn as one of the goes?','each go runs only one part: turn or move',['turning takes longer than moving','the robot moves while it turns'],'One go runs the then part (turn) or the else part (move), never both.'],
   ['The square in front of the robot is clear. Which part of the if-else runs?','the else part: move forward',['the then part: turn right','both parts'],'The test "rock or edge ahead?" is false, so only the else part runs.']])});
 
 /* =================== cond: If, then, else (Year 4) =================== */
@@ -101,36 +101,36 @@ const OPW={'>':'more than','<':'less than','≥':'more than or equal to'};
 const condTest=c=>c.op==='even'?c.v%2===0:c.op==='six'?c.v===6:c.op==='zero'?c.v===0:c.op==='>'?c.v>c.lim:c.op==='<'?c.v<c.lim:c.v>=c.lim;
 const condAsk=c=>c.op==='even'?`Can ${c.v} be shared into two equal groups?`:c.op==='six'?`Does the dice show 6? It shows ${c.v}.`:c.op==='zero'?`Is lives exactly 0? Lives is ${c.v}.`:`Is ${c.v} ${OPW[c.op]} ${c.lim}?`;
 const condTip=c=>c.op==='even'?`Share ${c.v} counters into two piles in your head. Are any left over?`
- :c.op==='≥'?'≥ means "more than or equal to", so if the two numbers are the same, the test is true.'
+ :c.op==='≥'?'≥ means "more than or equal to". So if the two numbers are the same, the test is true.'
  :c.op==='>'?'> means "more than". Careful: if the two numbers are the same, "more than" is false.'
  :c.op==='<'?'< means "less than". Careful: if the two numbers are the same, "less than" is false.'
  :c.op==='six'?'Only a 6 makes this test true.':'Only exactly 0 makes this test true.';
-const condTipSay=c=>c.op==='≥'?'The sign with a line under it means more than or equal to, so if the two numbers are the same, the test is true.'
+const condTipSay=c=>c.op==='≥'?'The line under the sign means or equal to. So the same number passes too.'
  :c.op==='>'?'The sign means more than. Careful: if the two numbers are the same, more than is false.'
  :c.op==='<'?'The sign means less than. Careful: if the two numbers are the same, less than is false.':condTip(c);
 const condWalk=Q=>{const q=condQ(Q),c=q&&condParse(q);const h=wrap(Q.html);const a=A(Q);
  if(!c){const k=strip(Q.say);const d=CMC[k]||['Think back to the lesson: a test is true or false, and only one part of if-else runs.',''];
   return[B(d[0],chips(T.choices(Q).map(T.esc)),CMCsay[k]?{say:CMCsay[k]}:{}),RV(`${strip(Q.why||'')} So the answer is: ${fin(a)}`,'',{say:`${sayS(strip(Q.why||'')).replace(/7 > 3/g,'7, sign, 3')} So the answer is: ${fin(a)}`})]}
  const t=condTest(c);
- const res=c.op==='even'?`${c.v} ${t?'shares':'does not share'} into two equal groups with none left over, so it is ${t?'':'not '}even`
+ const res=c.op==='even'?`${c.v} ${t?'shares':'does not share'} into two equal groups. So it is ${t?'':'not '}even`
   :c.op==='six'?`It shows ${c.v}, which is ${t?'':'not '}6`:c.op==='zero'?`Lives is ${c.v}, which is ${t?'':'not '}exactly 0`
   :`${c.v} is ${t?'':'not '}${OPW[c.op]} ${c.lim}`;
- return[B(`Put the number into the test and ask it out loud: "${condAsk(c)}" ${condTip(c)}`,h,{say:`Put the number into the test and ask it out loud. ${condAsk(c)} ${condTipSay(c)}`}),
+ return[B(`Put the number into the test and ask it out loud: "${condAsk(c)}" ${condTip(c)}`,h,{say:`Put the number into the test. Ask it out loud. ${condAsk(c)} ${condTipSay(c)}`}),
   B('Now decide: true or false? True means only the then part runs. False means only the else part runs. Never both.',h),
-  RV(`${res}. So the test is ${t?'true':'false'} and only the ${t?'then':'else'} part runs: ${fin(a)}`,h)]};
+  RV(`${res}. So the test is ${t?'true':'false'}. Only the ${t?'then':'else'} part runs: ${fin(a)}`,h)]};
 reg('cond',{intro:[
   B('If, then, else: the program checks a test, called a condition, that is either true or false. True: only the "then" part runs. False: only the "else" part runs. Choosing which part runs is called selection.',chips(['if true → then','if false → else'])),
   B('Signs in tests: > means more than (7 > 3). < means less than (3 < 7). The open side faces the bigger number. ≥ means more than or equal to, so 10 ≥ 10 is true. = means exactly the same.',chips(['7 > 3','3 < 7','10 ≥ 10 ✔']),
-   {say:'Signs in tests. The more-than sign means more than: 7 is more than 3. The less-than sign means less than: 3 is less than 7. The open side faces the bigger number. The sign with a line under it means more than or equal to, so 10 is more than or equal to 10 is true. The equals sign means exactly the same.'}),
-  B('A program can only test things that are true or false, like "is the score more than 10?" or "is the number even?" (Even numbers share into two equal groups with none left over.) To run it in your head: put the number in, ask the test out loud, answer true or false, then follow only that part.')],
+   {say:'The more-than sign: 7 is more than 3. The less-than sign: 3 is less than 7. The open side faces the bigger number. A line under it means "or equal to".'}),
+  B('A program tests things that are true or false, like "is the score more than 10?" Put the number in. Ask it out loud. Is it true or false? Follow only that part.')],
  walk:condWalk,workOk:w=>!!condParse(condQ(w)),no:'Not that one. Put the number into the test again.',
  cue:Q=>{const c=condParse(condQ(Q));if(!c){const d=Q&&CMC[strip(Q.say)];return d?d[1]:'A test is true or false, and only one part of if-else runs.'}
   return c.op==='even'?'Share the number into two equal groups: any left over?':c.op==='≥'?'Put the number in: is it more than or equal to the limit? Equal counts as true.':c.op==='>'?'Put the number in: is it more than the limit? Equal is not more.':c.op==='<'?'Put the number in: is it less than the limit? Equal is not less.':'Put the number in: is the test true or false? Only that part runs.'},
  why:T.mcs([
-  ['A program says: if score is more than or equal to 10, say "You win!", else say "Try again". The score is exactly 10. What happens, and why?','it says "You win!" because 10 is equal to 10, and "or equal to" counts',['it says "Try again" because 10 is not more than 10','it says both, because it is a draw'],'More than or equal to is true when the numbers are the same, so the then part runs.'],
+  ['If the score is more than or equal to 10, say "You win!" Else say "Try again". The score is 10. What does it say?','You win!',['Try again','It says both'],'10 is equal to 10. So the test is true, and the then part runs.'],
   ['Why does only one part of an if-else ever run?','the test is either true or false, never both',['the computer gets tired after one part','the else part is always skipped'],'True runs the then part, false runs the else part, and a test cannot be both.'],
   ['A program says: if temperature is more than 20, say "Sun hat", else say "Coat". The temperature is 20. Why does it say "Coat"?','20 is not more than 20, it is equal',['20 is more than 20','the else part always runs'],'More than means bigger. 20 is the same as 20, so the test is false and the else part runs.'],
-  ['Why is "is the score more than 10?" a test a program can use?','it can only be true or false',['it is a long question','it is a polite question'],'A program needs a test with a true or false answer to choose which part to run.'],
+  ['Why is "is the score more than 10?" a test a program can use?','it can only be true or false',['it is a long question','it is a polite question'],'A program needs a true or false answer to choose which part to run.'],
   ['Why is choosing which part of a program runs called selection?','the program selects, or picks, one part to run',['it repeats the part again and again','it stores a value in a box'],'To select means to pick. Repeating is repetition; storing a value uses a variable.']])});
 
 /* =================== search: Searching well (Year 4) =================== */
@@ -150,20 +150,20 @@ const SRCH={
 reg('search',{intro:[
   B('Search with a few important keywords, not a whole sentence. "hedgehog food" works better than "what do hedgehogs like to eat please". One word, like "animals", is too vague.',chips(['hedgehog','food'])),
   B('If the results are wrong, add a keyword to make it more exact: "bat animal". Speech marks keep an exact phrase together: "Old King Cole".',chips(['bat → bat animal','"exact phrase"'])),
-  B('A search engine looks through its huge list of web pages for your keywords, then ranks them: the most useful first, judged by how well they match and how many other sites link to them. Where you are and what you searched before can change the results. Answer boxes, like the weather, come from other websites and services. A website\'s home page is its main front page.',chips(['🔎','1️⃣ 2️⃣ 3️⃣'])),
+  B('A search engine looks through a huge list of web pages for your keywords. It puts the most useful first. Where you are can change the results. A website\'s home page is its main page.',chips(['🔎','1️⃣ 2️⃣ 3️⃣'])),
   B('Results marked "Ad" or "Sponsored" are there because a company paid. Any page can be wrong, so check important facts on two or three good websites.',chips(['Ad = paid','✔ ✔ ✔ check']),{say:'Results marked Ad or Sponsored are there because a company paid. Any page can be wrong, so check important facts on two or three good websites.'})],
  walk:bankWalk(SRCH,'Think back to the lesson: few keywords, check facts, adverts are paid for.'),no:'Not that one. Think about what a search engine does.',
  cue:bankCue(SRCH,'Think about how a search engine finds and ranks pages.'),
  why:T.mcs([
-  ['Why does "hedgehog food" work better than "what do hedgehogs like to eat please"?','the search engine looks for important words, and extra words get in the way',['search engines can only read two words','short searches use less electricity'],'Keywords are what the search engine matches in web pages. Words like "please" and "what" do not help it.'],
-  ['Why should you check a fact on more than one website?','any website can be wrong, and good websites should agree',['the first website is always an advert','checking makes the internet faster'],'Anyone can make a web page. If two or three good sites say the same, the fact is more likely to be right.'],
+  ['Why does "hedgehog food" work better than "what do hedgehogs like to eat please"?','it has only the important words',['search engines can only read two words','short searches use less electricity'],'Keywords are the words a search engine looks for. Words like "please" and "what" do not help it.'],
+  ['Why should you check a fact on more than one website?','any website can be wrong, and good websites should agree',['the first website is always an advert','checking makes the internet faster'],'Anyone can make a web page. If two or three good sites say the same, it is more likely to be right.'],
   ['Why is a result marked "Ad" not always the best answer?','a company paid for it to be shown',['adverts are always wrong','adverts are made by children'],'It is at the top because someone paid, not because it fits your search best.'],
   ['Why do speech marks help when you search for "Old King Cole"?','they keep those words together, in that order',['they make the search louder','they hide the words'],'Speech marks tell many search engines to find the exact phrase.'],
-  ['Why might your results be different from a friend\'s?','search engines use things like where you are and what you searched before',['the internet gives older children better results','your friend typed more slowly'],'Search engines try to give each person useful results, so location and history change them.']])});
+  ['Why might your results be different from a friend\'s?','you may be in a different place',['older children get better results','your friend typed more slowly'],'Search engines look at where you are and what you searched for before.']])});
 
 /* =================== netsvc: Internet services (Year 4) =================== */
 const NET={
- 'Which uses the internet to let you see and talk to someone far away?':['Which one needs the internet, and lets you see a face and hear a voice at the same time?','Which one sends a face and a voice?'],
+ 'Which uses the internet to let you see and talk to someone far away?':['Which one needs the internet, and lets you see and hear someone at the same time?','Which one sends a face and a voice?'],
  'Watching a film online while the data keeps arriving, bit by bit, is called…':['Think of water flowing along a river: it keeps coming while you watch. Printing and scanning are about paper.','Think of water that keeps flowing.'],
  'Saving your work "in the cloud" means…':['"The cloud" is just a nickname. Can your work really float in the sky? Think about where the internet keeps things.','"The cloud" is a nickname. Where does the internet keep things?'],
  'What do you need to send someone an email?':['A letter needs something written on the envelope so it reaches the right home. What does an email need?','What tells an email where to go?'],
@@ -174,20 +174,20 @@ const NET={
  'What is downloading?':['Down means towards you. Where does the file start, and where does it end up?','Down: which way does the file travel?'],
  'What is uploading?':['Up means away from you. Where does the file start, and where does it end up?','Up: which way does the file travel?'],
  'Which of these is NOT an internet service?':['For each choice ask: does it need the internet to work?','Does it need the internet to work?'],
- 'Messages, videos and web pages all travel across the internet as…':['Big things are hard to send in one go, so the internet chops them into small pieces. What are those pieces called?','What are the small pieces of data called?'],
+ 'Messages, videos and web pages all travel across the internet as…':['Big things are hard to send in one go. So the internet chops them up. What are the small pieces called?','What are the small pieces of data called?'],
  'Online shopping, email and video calls are all…':['Shopping online, emailing, video calling: what do they all need to work?','What do they all need to work?'],
- 'Which device sends data to the right computer on a network?':['Which box joins your home devices to the internet and passes each piece of data to the right one?','Which box passes data along a network?']};
+ 'Which device sends data to the right computer on a network?':['Which box joins your home to the internet?','Which box passes data along a network?']};
 reg('netsvc',{intro:[
   B('The internet carries lots of services: email, video calls, online maps, online shopping and shared documents that people work on together. To send an email you need the person\'s email address. Every email address has @ in it, said "at".',chips(['✉️','📹','🗺️','🛒','@']),{say:'The internet carries lots of services: email, video calls, online maps, online shopping and shared documents that people work on together. To send an email you need the person\'s email address. Every email address has the at sign in it.'}),
-  B('Everything you send online is chopped into small packets of data. They travel separately and join up again at the end. A router sends each packet to the right computer. A network, like a school\'s, lets computers share files and printers.',chips(['🎬 → 📦📦📦 → 🎬','router'])),
+  B('Everything you send online is chopped into small packets. They travel separately and join up again at the end. A router sends each packet to the right computer. A network lets computers share files.',chips(['🎬 → 📦📦📦 → 🎬','router'])),
   B('Downloading copies a file down from the internet onto your device. Uploading sends a file up from your device. Streaming plays a film or music while the data keeps arriving, bit by bit.',chips(['⬇️ download','⬆️ upload','▶️ stream'])),
-  B('"The cloud" means computers called servers that you reach over the internet, so work saved there can be opened anywhere. Online maps spot traffic jams because phones share where they are and how fast they move. To check if something is an internet service, ask: does it need the internet to work?',chips(['☁️ = servers','📱🚗']))],
+  B('"The cloud" means computers called servers. You reach them over the internet. So you can open your work anywhere. To check for an internet service, ask: does it need the internet to work?',chips(['☁️ = servers','📱🚗']))],
  walk:bankWalk(NET,'Think back to the lesson: what does the internet carry, and how?'),no:'Not that one. Think about what travels over the internet.',
  cue:bankCue(NET,'Think about what travels over the internet, and how.'),
  why:T.mcs([
-  ['Why is a big video chopped into packets?','small pieces are easier to send, and they join up again at the end',['so it looks smaller on screen','packets make it louder'],'Small packets can each find their own way and are put back together when they arrive.'],
+  ['Why is a big video chopped into packets?','small pieces are easier to send',['so it looks smaller on screen','packets make it louder'],'Each small packet finds its own way. They join up again at the end.'],
   ['Why is it called downloading when a file comes onto your tablet?','it comes down from the internet to your device',['the file gets smaller','you hold the tablet down low'],'Down means from the internet to you; up means from you to the internet.'],
   ['Why can you open work saved in the cloud on a different computer?','it is kept on servers you can reach over the internet',['clouds follow you about','it is copied onto paper'],'The work is not on your device, so any device with the internet can reach it.'],
   ['Why is a torch not an internet service?','it works without any network',['it is too bright','it is too small'],'An internet service needs the internet to work. A torch only needs a battery.'],
-  ['Why does streaming a film need the internet all the way through?','the film keeps arriving bit by bit while you watch',['the whole film is saved first','films need Wi-Fi to be bright'],'When you stream, the next part of the film is still on its way as you watch.']])});
+  ['Why does streaming a film need the internet all the way through?','the film keeps arriving bit by bit while you watch',['the whole film is saved first','films need Wi-Fi to be bright'],'When you stream, the next part of the film is still on its way.']])});
 })();

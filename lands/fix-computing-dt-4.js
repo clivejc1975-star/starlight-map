@@ -27,7 +27,7 @@ const les=(key,intro,walk,o={})=>ex=>{const out=intro.slice();if(!ex||ex.__why)r
 const reg=(id,spec)=>{const key='K:code:'+id;if(!has(key))return;T.fix(key,{lesson:les(key,spec.intro,spec.walk,spec),walk:spec.walk,cue:spec.cue,why:spec.why})};
 /* a knowledge bank: each question has a think beat (no answer) and a cue (no answer); the reveal is the item's own reason */
 const bankWalk=(D,fallThink)=>Q=>{const d=D[strip(Q.say)]||[fallThink,''];const a=A(Q);const r=strip(Q.why||'');
- return[B(d[0],chips(T.choices(Q).map(T.esc))),RV(`${r}${r?' ':''}So the answer is: ${fin(a)}`)]};
+ return[B(d[0],chips(T.choices(Q).map(T.esc))),RV(`${r}${r?' ':''}So it is: ${fin(a)}`)]};
 const bankCue=(D,fall)=>Q=>{const d=Q&&D[strip(Q.say)];return d&&d[1]||fall};
 /* the program lines shown in a question (prog() in code-y36.js) */
 const lines=Q=>[...String(Q&&Q.html||'').matchAll(/<div style="padding-left:\d+px">([\s\S]*?)<\/div>/g)].map(m=>noE(strip(m[1].replace(/&nbsp;/g,' '))).replace(/^\d+\s+/,''));
@@ -43,10 +43,10 @@ const varP=Q=>{const L=lines(Q);let m;if(!L.length)return null;
   const sq=[a];for(let i=0;i<n;i++){const x=sq[i];sq.push(op==='+'?x+b:op==='−'?x-b:x*b)}return{t:op,v,a,n,b,sq}}
  return null};
 const varWalk=Q=>{const p=varP(Q);const h=wrap(Q.html);const a=A(Q);
- if(!p)return[B('Write each variable down, and change it after every line and every time round the loop.',h),RV(`${strip(Q.why||'')} So the answer is: ${a}.`,h)];
+ if(!p)return[B('Write each variable down, and change it after every line and every time round the loop.',h),RV(`${strip(Q.why||'')} So it is: ${a}.`,h)];
  if(p.t==='+'||p.t==='−'||p.t==='×'){const {v,a:s,n,b,sq}=p;const verb=p.t==='+'?`add ${b} to`:p.t==='−'?`take ${b} away from`:'double';const sym=p.t==='×'?'× 2':`${p.t} ${b}`;
   const rest=n>2?`turns 2 to ${n}`:'turn 2';
-  return[B(`Write ${v} down: it starts at ${s}. Each time round the loop, ${verb} the number in the box NOW, and write the new number down. The loop goes round ${n} times, so you change it ${n} times.${p.t==='×'?' Careful: doubling is not the same as adding 2.':' Careful: do it every time round, not just once.'}`,h),
+  return[B(`Write ${v} down. It starts at ${s}. Each time round the loop, ${verb} the number in the box NOW. Write the new number down. The loop goes round ${n} times.${p.t==='×'?' Careful: doubling is not the same as adding 2.':' Careful: do it every time round.'}`,h),
    B(`Turn 1: ${s} ${sym} = ${sq[1]}. Now do ${rest} yourself, starting from ${sq[1]}.`,h),
    RV(`${v} goes ${sq.join(', ')}. After ${n} turns, ${v} is ${sq[n]}. (Changing it only once would give ${sq[1]}.) So the answer is: ${a}.`,steps([`${v}: ${sq.join(' → ')}`]))]}
  if(p.t==='snap'){const {x,k,z}=p;
@@ -61,15 +61,15 @@ const varWalk=Q=>{const p=varP(Q);const h=wrap(Q.html);const a=A(Q);
   return[B('Write total and count down after every turn. Each turn: first add count to total, THEN add 1 to count.',h),
    B(`Turn 1: total = 0 + 1 = 1, and count becomes 2. Turn 2: total = 1 + 2 = 3, and count becomes 3. Carry on until you have done all ${n} turns.`,h),
    RV(`total goes ${run.join(', ')}. After ${n} turns, total is ${upTo(n)} = ${run[n]}. So the answer is: ${a}.`,h)]}
- return[RV(`${strip(Q.why||'')} So the answer is: ${a}.`,h)]};
+ return[RV(`${strip(Q.why||'')} So it is: ${a}.`,h)]};
 reg('var',{intro:[
   B('A variable is a labelled box that holds one value. "score = 6" puts 6 in the box called score. Putting a new value in pushes the old one out.',chips(['score','6']),{say:'A variable is a labelled box that holds one value. Score equals 6 puts 6 in the box called score. Putting a new value in pushes the old one out.'}),
-  B('To trace a loop, write the value down, then change it every time round, using the number in the box NOW. Taking away works the same way. Doubling (× 2) doubles the NEW number each time.',steps(['score = 6','repeat 3 times: score = score + 10','score: 6 → 16 → 26 → 36','coins = 5, doubled 3 times: 5 → 10 → 20 → 40']),
-   {say:'To trace a loop, write the value down, then change it every time round, using the number in the box now. For example, score starts at 6 and the loop adds 10, three times: 6, 16, 26, 36. Taking away works the same way. Doubling doubles the new number each time: 5, 10, 20, 40.'}),
+  B('To trace a loop, write the number down. Change it every time round. Always use the number in the box NOW. Taking away works the same way. Doubling (× 2) doubles the NEW number each time.',steps(['score = 6','repeat 3 times: score = score + 10','score: 6 → 16 → 26 → 36','coins = 5, doubled 3 times: 5 → 10 → 20 → 40']),
+   {say:'To trace a loop, write the number down. Change it every time round. Score starts at 6. The loop adds 10, three times: 6, 16, 26, 36. Doubling doubles the new number each time: 5, 10, 20, 40.'}),
   B('A line like "y = x + 7" works y out ONCE, using x at that moment. x = 1, y = x + 7, so y is 8. If x changes to 30 later, y is still 8.',steps(['x = 1','y = x + 7 → y is 8','x = 30 → y is still 8']),
    {say:'A line like y equals x plus 7 works y out once, using x at that moment. x is 1, so y is 8. If x changes to 30 later, y is still 8.'}),
-  B('With two boxes, use what is in them at that line. a = 2, b = 10, then a = a + b makes a 12, so b = a − b is 12 − 10 = 2. A running total adds each count: total = 0, count = 1; each turn total = total + count, then count goes up by 1: total 1, then 3.',steps(['a = 2, b = 10','a = a + b → a is 12','b = a − b → b is 2','total: 0 → 1 → 3']),
-   {say:'With two boxes, use what is in them at that line. Here a is 2 and b is 10. Then a becomes a plus b, which is 12. So b becomes a take away b, 12 take away 10, which is 2. A running total adds each count: total starts at 0 and count at 1. Each turn, total goes up by count, then count goes up by 1: total is 1, then 3.'})],
+  B('With two boxes, use what is in them at that line. a = 2 and b = 10. Then a = a + b makes a 12. So b = a − b is 12 − 10 = 2. A running total adds each count in turn.',steps(['a = 2, b = 10','a = a + b → a is 12','b = a − b → b is 2','total: 0 → 1 → 3']),
+   {say:'With two boxes, use what is in them at that line. Here a is 2 and b is 10. Then a becomes a plus b, which is 12. So b becomes 12 take away 10, which is 2. A running total adds each count in turn.'})],
  walk:varWalk,workOk:(w,ex)=>{const a=varP(w),b=varP(ex);return !!(a&&b&&a.t===b.t)},no:'Not that one. Trace it again, one turn at a time.',
  cue:Q=>{const p=varP(Q);if(!p)return 'Write the variable down and change it after every line.';
   if(p.t==='×')return `Double the NEW number each time round: ${p.n} turns.`;
@@ -78,7 +78,7 @@ reg('var',{intro:[
   if(p.t==='swap')return 'Write a and b down after every line. Line 4 uses the new a.';
   return 'Write total and count down after every turn: add count, then count goes up by 1.'},
  why:T.mcs([
-  ['First x is 3. Then y becomes x plus 4. Then x becomes 10. Why is y still 7 at the end?','y was worked out when x was 3, and nothing works it out again',['y always copies the newest x','the computer skips the last line'],'y was worked out as 3 plus 4, which is 7. Changing x afterwards does not change y.'],
+  ['First x is 3. Then y becomes x plus 4. Then x becomes 10. Why is y still 7?','y was worked out when x was 3',['y always copies the newest x','the computer skips the last line'],'y was worked out as 3 plus 4, which is 7. Changing x later does not change y.'],
   ['First score is 5. Repeat 3 times: score goes up by 2. Ben says score is 7 at the end. What did Ben forget?','the loop adds 2 three times, not once',['score starts at 0','the loop takes 2 away'],'Each time round adds 2: 5, 7, 9, 11. Ben stopped after one turn.'],
   ['First coins is 3. Repeat 2 times: coins is doubled. Why is coins 12 at the end, not 7?','each turn doubles the new number: 3, 6, 12',['each turn adds 2: 3, 5, 7','the loop runs only once'],'Doubling uses the number in the box now: 3 doubled is 6, and 6 doubled is 12. Adding 2 twice would give 7.'],
   ['First a is 4 and b is 3. Then a becomes a plus b. Then b becomes a take away b. Why does b end up as 4?','the last line uses the new a, which is 7',['b never changes','the last line runs first'],'After the third line, a is 7, so b becomes 7 take away 3, which is 4.'],
@@ -90,7 +90,7 @@ const IO={
  'Which is an input device?':['For each choice ask: does it take something IN from you, or give something OUT to you? Think about what you do with each one.','Does it take something in, or give something out?'],
  'Which is an output device?':['For each choice ask: does it give something OUT to you, like pictures or sound? Or does it take something in from you?','Which one gives something out to you?'],
  'A heating system measures how warm the room is with a…':['To measure how warm it is, the heating must take information IN from the room. For each choice ask: does it take information in, or give it out?','Does it take information in, or give it out?'],
- 'In a game, "when the space key is pressed, jump". What is the key press?':['Think about which way the information goes. When you press the key, does it go into the game from you, or come out of the game to you?','Which way does the key press go: in or out?'],
+ 'In a game, "when the space key is pressed, jump". What is the key press?':['Which way does the information go? When you press the key, does it go into the game, or come out to you?','Which way does the key press go: in or out?'],
  'What is a variable?':['Think of the score in a game. It is stored under a name, and it keeps changing as you play. Which choice describes that?','Think of the score in a game.'],
  'In a game, which is best kept in a variable?':['A variable stores a value that changes. Which of these is a value that keeps changing while you play?','Which one is a value that changes?'],
  'In a burglar alarm, which part is the output?':['An output gives something out to people. Which part notices a burglar? Which part takes in the code you type? Which part makes a noise?','Which part gives something out?'],
@@ -102,9 +102,9 @@ const IO={
  'A step counter in a watch uses which input?':['A step counter has to notice each step you take. What happens to your arm, and the watch, when you walk? Which choice can feel that?','What does the watch feel when you walk?']};
 reg('io',{intro:[
   B('Inputs put information INTO a computer: keyboards, mice, microphones and sensors. Outputs let information come OUT of a computer to you: screens, speakers, printers, sirens and motors that move or buzz.',chips(['⌨️ 🖱️ 🎤 🌡️ in','🖥️ 🔊 🖨️ 🚨 out'])),
-  B('To sort a device, ask: does it take something in from the world, or give something out to you? Some do both jobs: a headset has speakers that play sound to you (output) and a microphone that takes in your voice (input).',chips(['in?','out?','both?'])),
-  B('A sensor is an input that measures something. To pick one, ask what the program needs to know: how warm (temperature sensor), how wet the soil is (moisture sensor), whether something moved (motion sensor), how loud (sound sensor).',chips(['🌡️ warm','💧 wet','🏃 moving','🔊 loud'])),
-  B('A variable is a named store for a value that can change while the program runs, like lives or the time left. Give it a clear name, so you know what it stores.',chips(['lives 3','time 20']))],
+  B('Ask: does it take something in, or give something out to you? Some do both jobs. A headset has speakers that play sound (output). It has a microphone that takes in your voice (input).',chips(['in?','out?','both?'])),
+  B('A sensor is an input that measures something. What does the program need to know? How warm: temperature sensor. How wet the soil is: moisture sensor. Did something move: motion sensor. How loud: sound sensor.',chips(['🌡️ warm','💧 wet','🏃 moving','🔊 loud'])),
+  B('A variable is a named box for a value that can change, like lives or the time left. Give it a clear name. Then you know what it stores.',chips(['lives 3','time 20']))],
  walk:bankWalk(IO,'For each choice ask: does it take something in, or give something out?'),no:'Not that one. Does it take something in, or give something out?',
  cue:bankCue(IO,'Does it take something in, or give something out?'),
  why:T.mcs([
@@ -131,16 +131,16 @@ const RL={
  'A shocking story is on one unknown website, but no news websites have it. It is probably…':['If something big and shocking really happened, would lots of news websites report it? What does it mean that none of them have it?','Would real big news be on lots of news websites?']};
 reg('reliable',{intro:[
   B('Not everything online is true. Photos and videos can be edited. A deepfake is a fake video, picture or voice made with AI to look like a real person. Some sites can be changed by anyone.',chips(['📷✂️','🤖🎭','❓'])),
-  B('Fake news is a false story made to look like real news. Clickbait is a headline made to get you to click, like "You won\'t believe this!" A post marked #ad is an advert: a brand paid the person, or gave them something, to show it.',chips(['📰✖️','🖱️❗','#ad']),
-   {say:'Fake news is a false story made to look like real news. Clickbait is a headline made to get you to click, like, you won\'t believe this! A post marked hashtag ad is an advert: a brand paid the person, or gave them something, to show it.'}),
+  B('Fake news is a false story made to look like real news. Clickbait is a headline made to get you to click, like "You won\'t believe this!" A post marked #ad is an advert. A brand paid for it.',chips(['📰✖️','🖱️❗','#ad']),
+   {say:'Fake news is a false story made to look like real news. Clickbait is a headline made to get you to click, like, you won\'t believe this! A post marked hashtag ad is an advert. A brand paid for it.'}),
   B('Some websites want to persuade you or sell you something, so they only show one side. Ask: who made this, and what do they want? A fact can be checked and proved. An opinion is what someone thinks.',chips(['🤔 who made it?','✔ fact','💭 opinion'])),
   B('To check a page: who wrote it, and when was it updated? Are they experts, like the NHS for health? Do several trustworthy sites agree? Real big news is on lots of news websites.',chips(['👤 who','📅 when','✔ ✔ ✔ agree']))],
  walk:bankWalk(RL,'Ask: who made this, what do they want, and do trustworthy sites agree?'),no:'Not that one. Who made it, and can it be checked?',
  cue:bankCue(RL,'Who made it, what do they want, and can it be checked?'),
  why:T.mcs([
-  ['Why should you check a fact on more than one trustworthy website?','one site can be wrong, but several good sites agreeing makes it more likely to be true',['the first site is always an advert','checking makes the internet faster'],'Anyone can make a mistake. If several trustworthy sites say the same thing, the fact is more likely to be right.'],
+  ['Why should you check a fact on more than one good website?','one site can be wrong',['the first site is always an advert','checking makes the internet faster'],'Anyone can make a mistake. If several good sites say the same, the fact is more likely to be right.'],
   ['Why is the NHS website better than a blog with no name for facts about an illness?','it is written and checked by health experts',['it has more pictures','it has brighter colours'],'Experts who know about illnesses write and check it, and you know who they are.'],
-  ['Why might a website only tell one side of a story?','it wants you to think something or buy something, so it shows the side that helps it',['websites have room for only one side','the other side is always false'],'A site that wants to persuade or sell leaves out what does not help it.'],
+  ['Why might a website only tell one side of a story?','it wants you to buy or believe something',['websites have room for only one side','the other side is always false'],'A site that wants to sell leaves out what does not help it.'],
   ['Why is "the best toy in the world" an opinion, not a fact?','it is what someone thinks, and it cannot be checked or proved',['it is written in an advert, so it must be true','toys cannot be the best'],'A fact can be checked and proved. Nobody can prove a toy is the best in the world.'],
   ['Why is a shocking story that no news website reports probably not true?','real big news is reported by lots of news websites',['news websites never report shocking things','shocking stories are always true'],'If it really happened, many news websites would have it. When none do, it is probably made up.']])});
 
@@ -163,15 +163,15 @@ reg('respect',{intro:[
   B('Be kind online, and speak up when someone is left out or picked on. Ask before you share a photo of someone, because it shows them. Never use someone else\'s account, even as a joke: log them out and tell them.',chips(['💬❤️','🙋 ask first','🔒'])),
   B('Pictures, songs and stories belong to the person who made them: that is copyright. If you use one, say who made it, and never say you made it yourself.',chips(['🎨 = theirs','© copyright'])),
   B('What you post can stay online: other people may copy, share or screenshot it, even after you delete it. Everything about you online that others can find is your digital footprint. So think before you post.',chips(['📸 screenshot','👣 footprint'])),
-  B('Keep yourself safe: use privacy settings to choose who sees what, only connect with people you know in real life, keep your location private, and take breaks. Many apps say you must be 13 or older, because the law protects younger children\'s personal information. If anything worries you, tell a trusted adult, or call Childline free on 0800 1111.',chips(['⚙️ privacy','📍✖️','☎️ 0800 1111']),
-   {say:'Keep yourself safe: use privacy settings to choose who sees what, only connect with people you know in real life, keep your location private, and take breaks. Many apps say you must be 13 or older, because the law protects younger children\'s personal information. If anything worries you, tell a trusted adult, or call Childline free, on oh eight hundred, one one, one one.'})],
+  B('Use privacy settings to choose who sees what. Only connect with people you know in real life. Keep your location private. If anything worries you, tell a trusted adult. Or call Childline free on 0800 1111.',chips(['⚙️ privacy','📍✖️','☎️ 0800 1111']),
+   {say:'Use privacy settings to choose who sees what. Only connect with people you know in real life. Keep your location private. If anything worries you, tell a trusted adult. Or call Childline free, on oh eight hundred, one one, one one.'})],
  walk:bankWalk(RP,'Ask: is it kind, is it fair, and does it keep everyone safe?'),no:'Not that one. Is it kind, fair and safe?',
  cue:bankCue(RP,'Is it kind, is it fair, and does it keep everyone safe?'),
  why:T.mcs([
   ['Why is a deleted post not always gone for good?','someone may have copied, shared or screenshotted it first',['deleting takes a whole year','the app keeps reposting it'],'Other people can save a copy before you delete yours, and deleting yours does not delete theirs.'],
   ['Why should you ask before you share a photo of a friend?','it shows them, so they should choose who sees it',['photos cost money to share','friends never like photos'],'It is their face and their life, so it is their choice.'],
-  ['Why is it wrong to say you made a picture you copied from the internet?','it belongs to the person who made it, and saying you made it is not true',['pictures online are always ugly','it makes your tablet slow'],'The person who made it owns it. Pretending it is yours is not honest or fair.'],
-  ['Why do many apps say you must be 13 or older?','the law protects younger children\'s personal information',['younger children type too slowly','to sell more phones'],'In the UK the law sets 13 as the age a child can agree to an app using their personal information.'],
+  ['You copy a picture from the internet. Why is it wrong to say you made it?','it belongs to the person who made it',['pictures online are always ugly','it makes your tablet slow'],'The person who made it owns it. Pretending it is yours is not honest or fair.'],
+  ['Why do many apps say you must be 13 or older?','the law protects younger children\'s personal information',['younger children type too slowly','to sell more phones'],'Apps use your personal information. In the UK, the law says a child must be 13 to agree to that.'],
   ['Why should you only accept friend requests from people you know in real life?','people online can pretend to be someone they are not',['it is quicker','strangers cannot send messages'],'You cannot see who is really typing, so a stranger could pretend to be anyone.']])});
 
 /* =================== trace: Trace the program (Year 6) =================== */
@@ -183,7 +183,7 @@ const trP=Q=>{const L=lines(Q);let m;if(!L.length)return null;
  if(L[0]==='stars = 0')return{t:'nest',n:n0(L[1]),k:n0(L[2])};
  return null};
 const trWalk=Q=>{const p=trP(Q);const h=wrap(Q.html);const a=A(Q);
- if(!p)return[B('Run the program in your head, line by line, writing each variable down every time it changes.',h),RV(`${strip(Q.why||'')} So the answer is: ${a}.`,h)];
+ if(!p)return[B('Run the program in your head, line by line, writing each variable down every time it changes.',h),RV(`${strip(Q.why||'')} So it is: ${a}.`,h)];
  if(p.t==='eo'){const {x0,n,k,sq}=p;const e=x0%2===0;
   return[B(`Each time round, test the NEW x first. Even (it shares into 2 equal groups)? Halve it. Odd? Add ${k}. Write x down after every turn. The loop goes round ${n} times.`,h),
    B(`Turn 1: x is ${x0}, which is ${e?'even, so halve it':`odd, so add ${k}`}: x becomes ${sq[1]}. Now carry on yourself for turns 2 to ${n}, testing the new x each time.`,h),
@@ -204,16 +204,16 @@ const trWalk=Q=>{const p=trP(Q);const h=wrap(Q.html);const a=A(Q);
   return[B(`The inside loop adds 1 star, ${k} times. The outside loop runs the WHOLE inside loop, ${n} times.`,h),
    B(`Outside turn 1: the inside loop adds ${k} stars, so stars = ${k}. Outside turn 2: ${k} more, so stars = ${2*k}. Carry on for all ${n} outside turns.`,h),
    RV(`${k} stars, ${n} times: ${n} × ${k} = ${n*k}. Adding ${n} + ${k} = ${n+k} is the trap. So the answer is: ${a}.`,h)]}
- return[RV(`${strip(Q.why||'')} So the answer is: ${a}.`,h)]};
+ return[RV(`${strip(Q.why||'')} So it is: ${a}.`,h)]};
 reg('trace',{intro:[
   B('Tracing means running the program in your head, line by line, and writing each variable down every time it changes.',steps(['x = 1','repeat 3 times: x = x × 2','x: 1 → 2 → 4 → 8']),{say:'Tracing means running the program in your head, line by line, and writing each variable down every time it changes. x starts at 1 and is doubled 3 times: 2, 4, 8.'}),
   B('An "if" inside a loop: test the NEW value every time round. x = 6, repeat 3 times: if x is even, halve it, else add 5. 6 is even, so 3. 3 is odd, so 8. 8 is even, so 4.',steps(['x: 6 → 3 → 8 → 4']),
    {say:'An if inside a loop: test the new value every time round. x is 6. Repeat 3 times: if x is even, halve it, else add 5. 6 is even, so 3. 3 is odd, so 8. 8 is even, so 4.'}),
   B('"For each number from 1 to 4, if it is odd, add it to total": 1 is odd, total 1. 2 is even, skip. 3 is odd, total 4. 4 is even, skip. So total is 4.',steps(['1 ✔ total 1','2 skip','3 ✔ total 4','4 skip'])),
-  B('"Repeat until x > 10" checks before each turn and stops as soon as the test is true. x = 1, and each turn x = x × 3 and count goes up by 1: x is 3 (count 1), 9 (count 2), 27 (count 3). 27 is more than 10, so it stops with count 3.',steps(['x: 1 → 3 → 9 → 27','count: 0 → 1 → 2 → 3']),
-   {say:'Repeat until x is more than 10 checks before each turn and stops as soon as the test is true. x starts at 1, and each turn x is multiplied by 3 and count goes up by 1: x is 3, count 1. 9, count 2. 27, count 3. 27 is more than 10, so it stops with count 3.'}),
-  B('If, then, else: put the numbers into the test. a = 9, b = 4: is 9 more than 4? True, so only the then part runs. A loop inside a loop: the inside loop runs all the way through for every turn of the outside one. Repeat 2 times, with repeat 5 times inside: 5 stars, 2 times, is 2 × 5 = 10 stars.',steps(['repeat 2 times:','  repeat 5 times:','    stars = stars + 1','→ 2 × 5 = 10']),
-   {say:'If, then, else: put the numbers into the test. Here a is 9 and b is 4: is 9 more than 4? True, so only the then part runs. A loop inside a loop: the inside loop runs all the way through for every turn of the outside one. Repeat 2 times, with repeat 5 times inside: 5 stars, 2 times, is 10 stars.'})],
+  B('"Repeat until x > 10" checks before each turn. It stops when the test is true. x starts at 1. Each turn x = x × 3 and count goes up by 1. x is 3, then 9, then 27. 27 is more than 10. So it stops with count 3.',steps(['x: 1 → 3 → 9 → 27','count: 0 → 1 → 2 → 3']),
+   {say:'Repeat until x is more than 10. It checks before each turn. x starts at 1. Each turn, x is multiplied by 3 and count goes up by 1. x is 3, then 9, then 27. 27 is more than 10. So it stops with count 3.'}),
+  B('Say a = 9 and b = 4. Is 9 more than 4? True, so only the then part runs. Now a loop inside a loop. The inside loop runs all the way through for every turn of the outside one. 5 stars, 2 times, is 10 stars.',steps(['repeat 2 times:','  repeat 5 times:','    stars = stars + 1','→ 2 × 5 = 10']),
+   {say:'Here a is 9 and b is 4. Is 9 more than 4? True, so only the then part runs. Now a loop inside a loop. The inside loop runs all the way through for every turn of the outside one. 5 stars, 2 times, is 10 stars.'})],
  walk:trWalk,workOk:(w,ex)=>{const a=trP(w),b=trP(ex);return !!(a&&b&&a.t===b.t)},no:'Not that one. Trace it again, writing each value down.',
  cue:Q=>{const p=trP(Q);if(!p)return 'Write each variable down every time it changes.';
   return p.t==='eo'?'Test the new x every turn: if it is even, halve it; if it is odd, do the else part.'
@@ -222,11 +222,11 @@ reg('trace',{intro:[
    :p.t==='big'?'Put the numbers into the test: true or false? Then do the last line.'
    :'The inside loop runs all the way through for every turn of the outside loop.'},
  why:T.mcs([
-  ['First x is 1. Repeat until x is more than 10: x is multiplied by 3, and count goes up by 1. Why is count 3, not 2?','after 2 turns x is 9, which is not more than 10, so it goes round once more',['the loop always runs 3 times','count starts at 1'],'x goes 3, 9, 27. 9 is not more than 10, so a third turn runs. Then 27 is more than 10, so it stops with count 3.'],
+  ['First x is 1. Repeat until x is more than 10: x is multiplied by 3, and count goes up by 1. Why is count 3?','after 2 turns, x is only 9',['the loop always runs 3 times','count starts at 1'],'x goes 3, 9, 27. 9 is not more than 10, so a third turn runs. 27 is more than 10, so it stops with count 3.'],
   ['A loop of 3 turns has a loop of 4 turns inside it, adding 1 star each time. Why are there 12 stars, not 7?','the inside loop runs all 4 turns for each of the 3 outside turns',['you add the two numbers','the inside loop runs only once'],'4 stars, 3 times: 4 + 4 + 4 = 12.'],
-  ['First x is 5. Repeat 2 times: if x is even, halve it, else add 3. Why does x end at 4, not 11?','you test the new x each time: 5 is odd so it becomes 8, then 8 is even so it is halved',['you always add 3','you only test x once, at the start'],'5 is odd, so add 3: 8. 8 is even, so halve it: 4. Adding 3 both times would give 11.'],
+  ['First x is 5. Repeat 2 times: if x is even, halve it, else add 3. Why does x end at 4?','5 becomes 8, then 8 is halved',['you always add 3','you only test x once, at the start'],'5 is odd, so add 3: 8. 8 is even, so halve it: 4. Test the new x each time.'],
   ['For each number from 1 to 6, if it is odd, add it to total. Why is total 9, not 21?','only the odd numbers 1, 3 and 5 are added',['the even numbers are added twice','total starts at 9'],'1 + 3 + 5 = 9. Adding every number from 1 to 6 would give 21.'],
-  ['First a is 3 and b is 8. If a is more than b, biggest is a, else biggest is b. Then biggest is doubled. Why is the answer 16?','3 is not more than 8, so the else part runs: biggest is 8, and 8 doubled is 16',['the then part always runs','biggest is the two numbers added together'],'The test is false, so only the else part runs, and then the last line doubles it.'],
+  ['First a is 3 and b is 8. If a is more than b, biggest is a, else biggest is b. Then biggest is doubled. Why is the answer 16?','biggest is 8, and 8 doubled is 16',['the then part always runs','biggest is the two numbers added together'],'The test is false. So only the else part runs. Then the last line doubles it.'],
   ['Why do you write each variable down as you trace?','so you always use its newest value on the next line',['so the program runs faster','because the computer cannot count'],'Each line uses the values as they are at that moment, so you need to know the newest ones.']])});
 
 /* =================== debug2: Find the bug line (Year 6) =================== */
@@ -253,14 +253,14 @@ const dbCheck=p=>p.t==='count'?`Run it in your head and say the numbers it would
  :'Run it in your head, one line at a time. Which line first stops the goal happening?';
 const dbWalk=Q=>{const p=dbP(Q);const h=wrap(Q.html);const a=A(Q);const d=dbDoes(p);
  return[B(`The goal: ${p.goal}. Read the lines from the top and ask of each one: does this line do what the goal needs?`,h),B(dbCheck(p),h),
-  RV(`${p.why.replace(/\.$/,'')}. ${d?'As it is, '+d+'. ':''}So the answer is: ${a}.`,h)]};
+  RV(`${p.why.replace(/\.$/,'')}. ${d?'Now, '+d+'. ':''}So it is: ${a}.`,h)]};
 reg('debug2',{intro:[
   B('To find a bug, read the goal first. Then run the program in your head, line by line from the top, and check each line against the goal. The first line that does not do what the goal needs is the bug.',chips(['goal','line 1 ✔','line 2 ✔','line 3 ✖'])),
   B('Counting bugs: a counter that starts at the wrong number, adds the wrong amount, or repeats the wrong number of times. Goal: say 1 to 3. "count = count + 3" would say 1, 4, 7, so that line is the bug.',steps(['count = 1 ✔','repeat 3 times: ✔','  say count ✔','  count = count + 3 ✖ → 1, 4, 7']),
    {say:'Counting bugs: a counter that starts at the wrong number, adds the wrong amount, or repeats the wrong number of times. Goal: say 1 to 3. If count goes up by 3, it would say 1, 4, 7, so that line is the bug.'}),
   B('Drawing and order bugs: a square needs the pen down, 4 sides and turns of 90°. A UK traffic light goes red, red and amber, green, amber, so check the colours are in that order.',chips(['✏️ pen down','4 sides','90°','🔴 → 🔴🟠 → 🟢 → 🟠'])),
   B('Test bugs: ≥ means "more than or equal to", so "score ≥ 10" is true for 10 and more. > means just "more than", so "score > 10" is false for exactly 10. Check the number in the test, and that the then part gives the right message.',chips(['10 ≥ 10 ✔','10 > 10 ✖']),
-   {say:'Test bugs: the sign with a line under it means more than or equal to, so score more than or equal to 10 is true for 10 and more. The plain sign means just more than, so score more than 10 is false for exactly 10. Check the number in the test, and that the then part gives the right message.'})],
+   {say:'The sign with a line under it means more than or equal to. So 10 passes that test. The plain sign means just more than. So 10 does not pass. Check the number in the test. Then check the then part gives the right message.'})],
  walk:dbWalk,workOk:(w,ex)=>{const a=dbP(w),b=dbP(ex);return a.t!==b.t},no:'Not that one. Check each line against the goal again.',
  cue:Q=>{const p=dbP(Q);return p.t==='count'?'Check: does count start at 1, go up by 1, and repeat the right number of times?'
   :p.t==='square'?'A square: pen down, 4 sides, turns of 90°.'
@@ -268,10 +268,10 @@ reg('debug2',{intro:[
   :p.t==='score'?`Try a score of exactly ${p.P}: which message should it get?`
   :p.t==='traffic'?'Red, red and amber, green, amber: read the colours in order.':'Check each line against the goal, from the top.'},
  why:T.mcs([
-  ['Why do you read the goal before you check the lines?','you can only tell a line is wrong if you know what it should do',['the goal is where the bug always is','reading the goal makes the program faster'],'A bug is a line that does not do what the goal needs, so you need the goal to spot it.'],
+  ['Why do you read the goal before you check the lines?','you must know what it should do',['the goal is where the bug always is','reading the goal makes the program faster'],'A bug is a line that does not do what the goal needs. So you need the goal to spot it.'],
   ['The goal is to say 1 to 5. The program says 1, 3, 5, 7, 9. What kind of bug is it?','it adds the wrong amount each time',['it starts at the wrong number','it repeats the wrong number of times'],'It starts at 1 and says 5 numbers, but goes up by 2 instead of 1.'],
   ['A square program says: repeat 4 times, forward 5, turn right 60 degrees. Why is that a bug?','a square has right angles, so each turn must be 90 degrees',['a square has 3 sides','the sides must be 60 long'],'Each corner of a square is a right angle, 90 degrees, so the turn must be 90 degrees.'],
   ['The goal is to say "Well done!" for a score of 10 or more. The test is "if score is more than 10". Which score shows the bug?','10',['15','3'],'10 is not more than 10, so a score of exactly 10 wrongly gets "Keep trying". 15 and 3 get the right message.'],
-  ['Why check the lines from the top, one at a time?','each line changes what happens next, so you find the first thing that goes wrong',['the bug is always on line 1','the bottom lines never matter'],'Running it in order, like the computer does, shows where it first goes wrong.'],
+  ['Why check the lines from the top, one at a time?','you find the first thing that goes wrong',['the bug is always on line 1','the bottom lines never matter'],'Run it in order, like the computer does. You see where it first goes wrong.'],
   ['A traffic light program shows red, then green. What is missing in between?','red and amber together',['amber on its own','nothing, that is right'],'A UK traffic light goes red, red and amber, green, amber.']])});
 })();

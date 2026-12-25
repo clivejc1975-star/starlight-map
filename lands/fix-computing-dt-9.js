@@ -45,7 +45,7 @@ const cookLesson=[
  b('Cook meat right through. The middle of a chicken cooks last, so check the middle: it must be steaming hot, with no pink meat, and the juices must run clear. Brown on the outside does not prove the middle is cooked.',V.chips(['🍗 check the middle','🌡️ steaming hot'])),
  b('Knife skills. Bridge hold: make an arch with your hand over the food and cut underneath it. Claw grip: curl your fingertips under and slice in front of them, with the knife against your knuckles.',V.chips(['🌉 bridge','🐾 claw'])),
  b('Cooking words. Simmer: liquid bubbling gently, just below boiling. Grill: strong heat from above, so you turn the food over. Fry: cook in a little hot oil in a pan. Knead: stretch and fold bread dough so the bread is light and springy.',steps(['simmer: gentle bubbles','grill: heat from above','fry: hot oil in a pan','knead: stretch the dough'])),
- b('Healthy eating. The Eatwell Guide says fruit and vegetables and starchy foods (bread, rice, pasta, potatoes) should each be just over a third of what we eat. Use herbs and spices instead of lots of salt: too much salt is bad for your heart.',V.chips(['🥦 fruit and veg','🍞 starchy foods','🌿 herbs, not salt'])),
+ b('The Eatwell Guide shows how to eat well. Fruit and vegetables should be just over a third of what we eat. So should starchy foods, like bread, rice and pasta. Use herbs and spices instead of lots of salt. Too much salt is bad for your heart.',V.chips(['🥦 fruit and veg','🍞 starchy foods','🌿 herbs, not salt'])),
  b('Savoury dishes are not sweet, like soup or a pasta sauce. Vegetarians eat no meat or fish, so they get protein from foods like beans, lentils and eggs.',V.chips(['🥣 savoury','🫘 protein'])),
  b('Now use a rule on a new question. Can you eat a yoghurt the day after its use-by date? Use-by is the safety date, so no: throw it away, even if it looks and smells fine.',V.chips(['📅 use-by has passed','🚫 do not eat it'])),
  tap('Your turn. Where should raw meat go in the fridge? Remember: germs from raw meat must not drip onto food that will not be cooked.',V.big('🥩 Where in the fridge?'),['on the bottom shelf','on the top shelf, above the cake','next to the salad'],'Not that one. Could juice from the meat drip onto other food there?')];
@@ -60,7 +60,7 @@ T.fix('K:make:cook',{
   mcw('Why should salad never go on the board you used for raw chicken?','Salad is not cooked, so germs from the chicken would not be killed',['Salad makes the board blunt','Chicken juice makes salad taste sweet'],'Cooking kills germs. Salad is eaten raw, so any germs from the board would stay on it.'),
   mcw('Why do you turn food over halfway when grilling?','The heat comes from above, so only the top side faces it',['Grills only work on thin food','The bottom side is already cooked'],'A grill\'s heater is at the top. Turning the food lets the other side face the heat.'),
   mcw('Why are beans, lentils and eggs good protein foods for vegetarians?','They are full of protein and are not meat or fish',['They are full of sugar','They have no protein, so they are light'],'Vegetarians eat no meat or fish, so they need other foods rich in protein, like beans, lentils and eggs.'),
-  mcw('Why should fruit and vegetables and starchy foods make up most of what we eat?','They give us energy, vitamins and fibre',['They are the sweetest foods','They have the most salt'],'Starchy foods give us energy, and fruit and vegetables give us vitamins and fibre, so the Eatwell Guide makes them the biggest parts.'),
+  mcw('Why should fruit and vegetables and starchy foods make up most of what we eat?','They give us energy, vitamins and fibre',['They are the sweetest foods','They have the most salt'],'Starchy foods give us energy. Fruit and vegetables give us vitamins and fibre. So they are the biggest parts of the Eatwell Guide.'),
   mcw('Why do we use the bridge hold and the claw grip?','They keep your fingers away from the blade',['They make the knife sharper','They let you cut without looking'],'In both holds your fingertips are out of the knife\'s path, so you can cut safely.')]});
 }
 
@@ -86,7 +86,7 @@ const scaleLesson=[
  b('To scale a recipe, first find the amount for ONE person: divide by the number of people the recipe serves. Then multiply by the number of people you are cooking for.',steps(['1. divide: the amount for 1 person','2. multiply: the amount for everyone'])),
  b('Example: a recipe for 3 people needs 240 g of flour, and you are cooking for 5. For 1 person: 240 g ÷ 3 = 80 g.',steps(['240 g ÷ 3 = 80 g for 1 person'])),
  b('Then multiply by the 5 people you are cooking for: 80 g × 5 = 400 g. So 5 people need 400 g of flour.',steps(['240 g ÷ 3 = 80 g for 1 person','80 g × 5 = 400 g for 5 people'])),
- b('If the question asks for just 1 person, stop after dividing. For things you count, ask "how many": 2 eggs for 4 people is ½ an egg each, so 6 people need ½ × 6 = 3 eggs.',steps(['2 eggs ÷ 4 = ½ egg for 1 person','½ egg × 6 = 3 eggs for 6 people']),{say:'If the question asks for just 1 person, stop after dividing. For things you count, ask how many: 2 eggs for 4 people is half an egg each, so 6 people need a half times 6, which is 3 eggs.'}),
+ b('If the question asks for just 1 person, stop after dividing. For things you count, ask "how many": 2 eggs for 4 people is ½ an egg each, so 6 people need ½ × 6 = 3 eggs.',steps(['2 eggs ÷ 4 = ½ egg for 1 person','½ egg × 6 = 3 eggs for 6 people']),{say:'If the question asks for just 1 person, stop after dividing. For things you count, ask how many each. 2 eggs for 4 people is half an egg each. So 6 people need 6 halves, which is 3 eggs.'}),
  tap('Your turn. A recipe for 2 people needs 120 g of pasta. How much for 5 people? Divide first, then multiply.',V.big('120 g for 2 people → ? for 5 people'),['300 g','600 g','60 g'],'Not that one. First find 1 person: 120 g ÷ 2. Then multiply by 5.')];
 T.fix('K:make:scale',{
  lesson:play(scaleLesson),
@@ -96,8 +96,8 @@ T.fix('K:make:scale',{
  why:[()=>{/* the same numbers worked three ways: only divide-then-multiply is right */
    for(let k=0;k<40;k++){let it;try{it=T.genFor('K:make:scale')()}catch(e){break}const P=it&&!it.__why&&parse(it);if(!P||P.q===1)continue;
     const right=`${fq(P.base,P)} ÷ ${P.p} = ${fq(P.per,P)}, then ${fq(P.per,P)} × ${P.q} = ${fq(P.ans,P)}`;
-    const w1=`${fq(P.base,P)} × ${P.q} = ${fq(P.base*P.q,P)}, so ${P.q} people need ${fq(P.base*P.q,P)}`;
-    const w2=`${fq(P.base,P)} ÷ ${P.p} = ${fq(P.per,P)}, so ${P.q} people need ${fq(P.per,P)}`;
+    const w1=`${fq(P.base,P)} × ${P.q} = ${fq(P.base*P.q,P)}`;
+    const w2=`${fq(P.base,P)} ÷ ${P.p} = ${fq(P.per,P)}`;
     const o=shuf([right,w1,w2]);
     return{say:sayClean(`A recipe for ${P.p} people needs ${what(P)}. Which working gives the right amount for ${P.q} people?`),html:`<div style="font-size:22px">${esc(`${what(P)} for ${P.p} people → ? for ${P.q} people`)}</div>`,opts:o,hear:o.map(sayClean),ans:o.indexOf(right),
      why:`Find 1 person's share first, then multiply by ${P.q}. Multiplying ${sayClean(fq(P.base,P))} straight by ${P.q} makes enough for ${P.p*P.q} people, and stopping after dividing only gives 1 person\'s share.`}}

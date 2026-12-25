@@ -38,13 +38,13 @@ const loopPuzzle=()=>{for(;;){const n=5,s=[rnd(0,4),rnd(0,4)],g=[rnd(0,4),rnd(0,
  const hd=dc>0?'R':'L',vd=dr>0?'D':'U',a=Math.abs(dc),b=Math.abs(dr);const across=Math.random()<.5;return{n,s,g,first:across?[hd,a]:[vd,b],second:across?[vd,b]:[hd,a]}}};
 const loopTxt=(p)=>`🔁 ${p[1]} time${p[1]===1?'':'s'} ${ARW[p[0]]}`;const loopSay=p=>`repeat ${p[1]} time${p[1]===1?'':'s'} ${WD[p[0]]}`;
 const LOOPQ=[['A program says: repeat 4 times, move forward then turn right. What shape does the robot trace?','a square',['a triangle','a straight line'],'Four equal sides and four right turns make a square.'],
- ['Why use a loop instead of writing the same step again and again?','it is shorter and easier to change',['it makes the robot faster','computers cannot read long programs'],'You write the steps once instead of again and again, so the program is shorter, and a change only needs making in one place.'],
+ ['Why use a loop instead of writing the same step again and again?','it is shorter and easier to change',['it makes the robot faster','computers cannot read long programs'],'You write the steps once. So the program is shorter. To change it, you change one place.'],
  ['Repeat 3 times: clap, stamp. How many claps?','3',['2','6'],'Each time round the loop there is one clap. 3 times round gives 3 claps.'],
  ['Repeat 5 times: jump. How many jumps?','5',['1','10'],'The loop runs the jump 5 times.'],
  ['Repeat 2 times: hop, hop, spin. How many hops?','4',['2','3'],'2 hops each time, 2 times round: 4 hops.'],
  ['Which part of a program repeats some steps?','a loop',['a bug','a variable'],'A loop repeats the steps inside it.'],
  ['A robot draws a triangle with equal sides. How many times should its loop repeat?','3',['4','6'],'A triangle has 3 sides, so the loop repeats 3 times.'],
- ['A robot draws a hexagon with 6 equal sides. Each time round the loop it draws one side and turns. How many times should its loop repeat?','6',['5','8'],'Each time round draws one side, and a hexagon has 6 sides, so the loop repeats 6 times.'],
+ ['A robot draws a shape with 6 equal sides. Each loop draws one side. How many times should it repeat?','6',['5','8'],'The shape has 6 sides. Each time round draws one side. So the loop repeats 6 times.'],
  ['A loop that never stops is called…','a forever loop',['a bug fix','a short loop'],'A forever loop keeps going until the program is stopped.'],
  ['Repeat 4 times: forward 2. How far does the robot go?','8 squares',['6 squares','4 squares'],'2 squares each time, 4 times: 8 squares.'],
  ['The robot starts facing up. Repeat 3 times: forward 1, turn right. Which way is it facing at the end?','left',['up','right'],'It started facing up and turned right 3 times: right, down, left.'],
@@ -64,60 +64,60 @@ G.loopfix=()=>{const P=loopPuzzle();const bugFirst=Math.random()<.5;const bad=bu
   why:`Count the dotted squares going ${WD[(bugFirst?P.first:P.second)[0]]}: there are ${fixed}.`}};
 
 /* ----- Year 3: the internet, respect and reporting ----- */
-G.net=mc([['What is the internet?','a huge network of computers joined together around the world',['one very big computer','a website for games'],'The internet joins networks all over the world, so billions of computers, phones and tablets can share information.'],
+G.net=mc([['What is the internet?','a huge network of computers joined together around the world',['one very big computer','a website for games'],'The internet joins networks all over the world. So billions of computers can share information.'],
  ['What is a computer network?','computers joined together so they can share information',['one computer on its own','a kind of keyboard'],'Computers on a network can share files, printers and messages.'],
  ['What is the World Wide Web?','all the web pages you can visit using the internet',['another name for every computer','the cables under the sea'],'The web is one service that runs on the internet. Email and video calls are others.'],
  ['Which program do you use to look at web pages?','a web browser',['a calculator app','a drawing app'],'A browser fetches web pages and shows them.'],
  ['What does a router do at home?','connects your home devices to the internet',['prints your pages','charges your tablet'],'The router links your home network to the internet.'],
  ['Where are websites kept?','on computers called servers',['inside your keyboard','on the glass of your screen'],'Servers store websites and send them to you when you ask.'],
- ['How does a message travel across the internet?','in small packets that are put back together at the end',['in one big piece, by post','carried by a pigeon'],'Data is split into packets. Each packet finds its own way, then they are joined again.'],
+ ['How does a message travel across the internet?','in lots of small packets',['in one big piece, by post','carried by a pigeon'],'The message is split into packets. Each packet finds its own way. Then they are joined again.'],
  ['Which of these uses the internet?','sending an email',['reading a paper book','drawing with crayons'],'Email travels over the internet.'],
  ['A web address like https://www.bbc.co.uk is called…','a URL',['a password','a packet'],'A URL tells the browser where to find a page.'],
  ['How does most internet data cross the oceans?','through cables on the seabed',['carried by ships in boxes','through the clouds in the sky'],'Very long cables on the sea floor carry most of the data between countries.'],
  ['How does Wi-Fi connect a tablet to the router?','by radio waves',['by a long piece of string','by sound you can hear'],'Wi-Fi uses radio waves, which you cannot see or hear.'],
- ['What is a link on a web page?','words or a picture you tap to go to another page',['a broken page','a kind of virus'],'Links join web pages together into a web.'],
- ['Can two people work on the same online document at once?','yes, if it is shared with both of them',['no, never','only if they sit at one computer'],'A shared document is kept on a server, so everyone it is shared with can open it over the internet and see each change as it is made.'],
+ ['What is a link on a web page?','something you tap to open another page',['a broken page','a kind of virus'],'Links can be words or pictures. They join web pages together.'],
+ ['Can two people work on the same online document at once?','yes, if it is shared',['no, never','only on one computer'],'A shared document is kept on a server. Everyone can open it over the internet. They all see each change.'],
  ['What do you tap to go from one web page to another?','a link',['the volume button','the camera'],'A link joins one page to another, so tapping it opens the other page.'],
- ['Which box at home sends out Wi-Fi and joins your home to the internet?','a router',['a kettle','a printer'],'The router sends Wi-Fi radio waves round your home and links it to the internet.'],
- ['You open a web page. Where does the page come from?','a server, over the internet',['from inside the screen glass','from the printer'],'Your browser asks a server for the page, and the server sends it back in packets.']],'nt');
+ ['Which box at home sends out Wi-Fi and joins your home to the internet?','a router',['a kettle','a printer'],'The router sends Wi-Fi round your home. It joins your home to the internet.'],
+ ['You open a web page. Where does the page come from?','a server, over the internet',['from inside the screen glass','from the printer'],'Your browser asks a server for the page. The server sends it back in packets.']],'nt');
 G.safe2=mc([['Someone keeps sending you unkind messages. What should you do?','not reply, keep the messages, and tell a trusted adult',['send unkind messages back','delete everything and tell nobody'],'Replying can make it worse. Keeping the messages shows what happened, so a trusted adult can help stop it.'],
- ['What is cyberbullying?','being unkind to someone again and again using technology',['a robot that bullies people','fixing a broken computer'],'Cyberbullying is bullying online or by phone. Always tell a trusted adult.'],
+ ['What is cyberbullying?','being unkind online again and again',['a robot that bullies people','fixing a broken computer'],'Cyberbullying is bullying online or by phone. Always tell a trusted adult.'],
  ['Which is the strongest password?','three random words and a number, like PurpleTigerSpoon27',['your own first name','password123'],'Long passwords made of random words are hard to guess.'],
  ['A friend asks for your password. What do you say?','no, passwords stay private',['yes, they are your friend','tell them half of it'],'Only you and your grown-ups should know your passwords.'],
- ['How can you report something upsetting on an app or website?','use its report button and tell a trusted adult',['write an angry comment','share it with your class'],'The report button tells the people who run the app or website, so they can take it down. A trusted adult can help you too.'],
+ ['How can you report something upsetting on an app or website?','use its report button and tell a trusted adult',['write an angry comment','share it with your class'],'The report button tells the people who run the app. They can take it down. A trusted adult can help you too.'],
  ['Is everything people say about themselves online true?','no, people can pretend to be someone else',['yes, always','only if they use emoji'],'People online are not always who they say they are.'],
  ['Before you post a comment, what should you ask yourself?','would I say this to their face?',['will it get the most likes?','is it in capital letters?'],'Be as kind online as you are face to face.'],
- ['Someone online asks you to keep your chat secret from your parents. What do you do?','tell a trusted adult straight away',['keep the secret','send them a photo'],'A safe person never asks you to keep secrets from your grown-ups.'],
- ['Which of these is personal information?','your address, school and phone number',['your favourite food','your favourite colour'],'Personal information can help a stranger find you. Keep it private.'],
+ ['Someone online asks you to keep your chat secret from your parents. What do you do?','tell a trusted adult straight away',['keep the secret','send a photo'],'A safe person never asks you to keep secrets from your grown-ups.'],
+ ['Which of these is personal information?','your address, school and phone number',['your favourite food','your best colour'],'Personal information can help a stranger find you. Keep it private.'],
  ['A video is going round of someone being laughed at. What is the right thing to do?','not share it, and tell a trusted adult',['share it with friends','add a laughing face'],'Sharing it spreads the unkindness.'],
- ['Why log out of your account on a shared computer?','so nobody else can use your account',['to save electricity','to make it run faster'],'If you stay logged in, the next person on that computer can get into your account and pretend to be you.'],
+ ['Why log out of your account on a shared computer?','so nobody else can use your account',['to save electricity','to make it run faster'],'If you stay logged in, the next person can use your account. They can pretend to be you.'],
  ['A player in an online game asks to meet you. What do you do?','say no and tell a trusted adult',['meet them at the park','give them your address'],'Never meet someone you only know online. Tell a trusted adult.'],
- ['Which of these could you share online, with a grown-up\'s OK?','a picture you drew',['your home address','your password'],'A drawing is fine to share with a grown-up\'s OK, as long as it does not show your name, school or home. An address or password must stay private.']],'s2');
+ ['Which of these could you share online, with a grown-up\'s OK?','a picture you drew',['your home address','your password'],'You can share a drawing if a grown-up says yes. It must not show your name, school or home. Keep your address and passwords private.']],'s2');
 
 /* ----- Year 4: selection ----- */
 /* the robot runs "repeat N: if blocked, turn right, else forward". Answer worked out by running it. */
 function ifRun(n,s,h,rocks,N){let p=s.slice(),hd=h,turns=0;const seen=[];for(let i=0;i<N;i++){const d=DIR[HEAD[hd]],q=[p[0]+d[0],p[1]+d[1]];if(!inb(n,q)||rocks.has(q.join(','))){hd=(hd+1)%4;turns++}else p=q;seen.push(p.join(','))}return{p,hd,turns}}
 /* audit 7 Dec 2026: the same run, told go by go (for the explanation and the walk-through) */
-function ifTrace(n,s,h,rocks,N){let p=s.slice(),hd=h;const out=[];for(let i=0;i<N;i++){const d=DIR[HEAD[hd]],q=[p[0]+d[0],p[1]+d[1]];if(!inb(n,q)||rocks.has(q.join(','))){hd=(hd+1)%4;out.push(`Go ${i+1}: ${inb(n,q)?'a rock':'the edge'} is ahead, so turn right to face ${WD[HEAD[hd]]}`)}else{p=q;out.push(`Go ${i+1}: clear, so move ${WD[HEAD[hd]]}`)}}return out}
+function ifTrace(n,s,h,rocks,N){let p=s.slice(),hd=h;const out=[];for(let i=0;i<N;i++){const d=DIR[HEAD[hd]],q=[p[0]+d[0],p[1]+d[1]];if(!inb(n,q)||rocks.has(q.join(','))){hd=(hd+1)%4;out.push(`Go ${i+1}: ${inb(n,q)?'rock':'edge'}. Turn to face ${WD[HEAD[hd]]}`)}else{p=q;out.push(`Go ${i+1}: clear. Move ${WD[HEAD[hd]]}`)}}return out}
 G.ifgrid=()=>{for(let g=0;g<500;g++){const n=5,s=[rnd(0,4),rnd(0,4)],h=rnd(0,3),rocks=new Set();while(rocks.size<3){const k=rnd(0,4)+','+rnd(0,4);if(k!==s.join(','))rocks.add(k)}
   const N=rnd(4,7),r=ifRun(n,s,h,rocks,N);if(r.turns<1||r.turns>2||(r.p[0]===s[0]&&r.p[1]===s[1]))continue;const end=r.p;
   const near=[[end[0]+1,end[1]],[end[0]-1,end[1]],[end[0],end[1]+1],[end[0],end[1]-1]].filter(p=>inb(n,p)&&!rocks.has(p.join(','))&&!(p[0]===s[0]&&p[1]===s[1]));if(near.length<2)continue;
   const pts=[end,...shuffle(near).slice(0,2)],it=shuffle(ITEMS).slice(0,3),cells={};rocks.forEach(k=>cells[k]='🪨');pts.forEach((p,i)=>cells[p.join(',')]=it[i][0]);const o=shuffle([0,1,2]);
   return{key:'ig'+s+h+[...rocks]+N,say:'Run the program in your head. The yellow arrow shows which way the robot faces. Where does it stop?',
    html:`<div class="cwrap">${grid(n,cells,s,null,h)}${prog([`🔁 repeat ${N} times:`,' if 🪨 or the edge is ahead','  ↻ turn right',' else','  ⬆️ move forward'])}</div>`,
-   opts:o.map(i=>`<span style="font-size:52px">${it[i][0]}</span>`),hear:o.map(i=>it[i][1]),ans:o.indexOf(0),ig:{N,trace:ifTrace(n,s,h,rocks,N),end:it[0][1]},why:`${ifTrace(n,s,h,rocks,N).join('. ')}. That is all ${N} goes, so it stops on ${it[0][1]}.`}}};
+   opts:o.map(i=>`<span style="font-size:52px">${it[i][0]}</span>`),hear:o.map(i=>it[i][1]),ans:o.indexOf(0),ig:{N,trace:ifTrace(n,s,h,rocks,N),end:it[0][1]},why:`${ifTrace(n,s,h,rocks,N).join('. ')}. It stops on ${it[0][1]}.`}}};
 const COND=[
  ()=>{const t=rnd(12,28),lim=pick([18,20,22]);const y=t>lim;return{q:`if temperature > ${lim} then say "Sun hat" else say "Coat". The temperature is ${t}.`,a:y?'Sun hat':'Coat',b:[y?'Coat':'Sun hat','Sun hat and Coat'],w:`${t} is ${y?'':'not '}more than ${lim}, so the ${y?'then':'else'} part runs.`}},
  ()=>{const s=rnd(6,14),lim=10;const y=s>=lim;return{q:`if score ≥ ${lim} then say "You win!" else say "Try again". The score is ${s}.`,a:y?'You win!':'Try again',b:[y?'Try again':'You win!','nothing'],w:`${s} is ${y?'':'not '}more than or equal to ${lim}, so the ${y?'then':'else'} part runs.`}},
  ()=>{const l=rnd(5,60),lim=30;const y=l<lim;return{q:`if light level < ${lim} then turn the lamp on else turn the lamp off. The light level is ${l}.`,a:y?'lamp on':'lamp off',b:[y?'lamp off':'lamp on','the lamp flashes'],w:`${l} is ${y?'':'not '}less than ${lim}, so the ${y?'then':'else'} part runs.`}},
- ()=>{const k=rnd(3,30);const y=k%2===0;return{q:`if the number is even then say "even" else say "odd". The number is ${k}.`,a:y?'even':'odd',b:[y?'odd':'even','both'],w:`${k} ${y?'can':'cannot'} be shared into two equal groups with none left over, so it is ${y?'':'not '}even and the ${y?'then':'else'} part runs.`}},
+ ()=>{const k=rnd(3,30);const y=k%2===0;return{q:`if the number is even then say "even" else say "odd". The number is ${k}.`,a:y?'even':'odd',b:[y?'odd':'even','both'],w:`Can you share ${k} into two equal groups? ${y?'Yes':'No'}. So ${k} is ${y?'':'not '}even. The ${y?'then':'else'} part runs.`}},
  ()=>{const d=pick([1,2,3,4,5,6,6,6]);const y=d===6;return{q:`if the dice shows 6 then move the counter else wait. The dice shows ${d}.`,a:y?'move the counter':'wait',b:[y?'wait':'move the counter','roll forever'],w:y?'It is a 6, so the then part runs.':`Only a 6 makes the then part run. ${d} is not 6.`}},
- ()=>{const sp=rnd(20,40),lim=30;const y=sp>lim;return{q:`if speed > ${lim} then flash the "Slow down" sign else show a smiley face. A car goes past at ${sp}.`,a:y?'"Slow down"':'smiley face',b:[y?'smiley face':'"Slow down"','both signs'],w:`${sp} is ${y?'':'not '}more than ${lim}, so only the ${y?'then':'else'} part runs.`}},
+ ()=>{const sp=rnd(20,40),lim=30;const y=sp>lim;return{q:`if speed > ${lim} then flash the "Slow down" sign else show a smiley face. A car goes past at ${sp}.`,a:y?'"Slow down"':'smiley face',b:[y?'smiley face':'"Slow down"','both signs'],w:`${sp} is ${y?'':'not '}more than ${lim}. So only the ${y?'then':'else'} part runs.`}},
  ()=>{const m=rnd(0,4);const y=m===0;return{q:`if lives = 0 then show "Game over" else keep playing. Lives = ${m}.`,a:y?'"Game over"':'keep playing',b:[y?'keep playing':'"Game over"','both'],w:y?'Lives is exactly 0, so the then part runs.':`Lives is ${m}, not 0, so the else part runs.`}}];
 const CONDMC=[['An if-else instruction runs…','only one of its two parts',['both parts','neither part'],'If the test is true the then part runs, otherwise the else part.'],
  ['Choosing what to do depending on a test is called…','selection',['repetition','a variable'],'Selection means the program picks which instructions to run.'],
  ['Which is a question a program can test?','is the score more than 10?',['what is your favourite song?','how are you feeling today?'],'A program tests things that are true or false.'],
- ['What does the symbol > mean?','more than',['less than','equals'],'The open side faces the bigger number, so 7 > 3 says 7 is more than 3.']];
+ ['What does the symbol > mean?','more than',['less than','equals'],'The open side faces the bigger number: 7 > 3.']];
 G.cond=()=>{if(Math.random()<.2)return mc(CONDMC,'cm')();const f=pick(COND)();const o=shuffle([f.a,...f.b]);
  return{key:'cd'+f.q,say:'What does the program do?',html:prog(f.q.replace(/</g,'&lt;').replace(/>/g,'&gt;').split('. ').map((s,i,a)=>i<a.length-1?s:'▶ '+s)),opts:o.map(x=>`<small style="font-size:24px">${x}</small>`),hear:o.map(x=>x.replace(/"/g,'')),ans:o.indexOf(f.a),why:f.w}};
 
@@ -125,27 +125,27 @@ G.cond=()=>{if(Math.random()<.2)return mc(CONDMC,'cm')();const f=pick(COND)();co
 G.search=mc([['Which search is best to find out how tall giraffes grow?','giraffe height',['animals','tell me everything about the world'],'Use a few important keywords: the animal (giraffe) and what you want to know (height).'],
  ['What are keywords in a search?','the important words you type in',['secret passwords','the keys on a piano'],'Keywords are the words that matter most for what you want to find. The search engine looks for them in web pages.'],
  ['Some results say "Ad" or "Sponsored". Why are they there?','a company paid for them to be shown',['they are always the best answer','the search engine checked they are true'],'Adverts are paid for. They are not always the best answer.'],
- ['How does a search engine choose the order of results?','it ranks the pages it thinks are most useful for your words',['alphabetical order','by the colour of each page'],'A search engine ranks pages using things like how well they match and how many other sites link to them.'],
+ ['How does a search engine choose the order of results?','the most useful pages go first',['alphabetical order','by the colour of each page'],'A search engine looks at how well each page matches your words. It also looks at how many other sites link to it.'],
  ['Is the first search result always true?','no, check it on other good websites',['yes, always','only on Mondays'],'Anyone can make a web page, so the top result can be wrong. Check the fact on two or three other good websites.'],
  ['What does a search engine do?','finds web pages that match your words',['builds new websites','repairs computers'],'It searches its huge list of web pages.'],
  ['How can you search for an exact phrase?','put it in "speech marks"',['type it in capital letters','type it backwards'],'Speech marks tell many search engines to keep the words together.'],
  ['You search "bat" and get cricket bats, not the animal. What do you do?','add another keyword, like "bat animal"',['give up','type bat five times'],'More keywords make the search more exact.'],
- ['Why might two people get different results for the same search?','search engines use things like where you are and what you searched before',['the internet is broken','one of them pressed harder'],'Results can change with your location and history.'],
+ ['Why might two people get different results for the same search?','you may be in a different place',['the internet is broken','one of them pressed harder'],'Results can change with your location and history.'],
  ['What is the home page of a website?','its main front page',['a page about houses','your bedroom'],'The home page links to the rest of the site.'],
  ['Which is the best way to search for a recipe for pancakes?','pancake recipe',['food','I am hungry what can I do'],'Short, exact keywords work best: the thing (pancake) and what you want (a recipe).'],
  ['A search for "Brighton weather" shows a box with tomorrow\'s forecast. Where did the search engine get it?','from weather forecasters it trusts',['it made it up','from your tablet\'s camera'],'Search engines do not make answers up. They take them from other websites and services, here weather forecasters.']],'se');
-G.netsvc=mc([['Which uses the internet to let you see and talk to someone far away?','a video call',['a paper letter','a torch'],'A video call sends your picture and voice over the internet, so you can see and hear each other.'],
+G.netsvc=mc([['Which uses the internet to let you see and talk to someone far away?','a video call',['a paper letter','a torch'],'A video call sends your picture and voice over the internet. So you can see and hear each other.'],
  ['Watching a film online while the data keeps arriving, bit by bit, is called…','streaming',['printing','scanning'],'Streaming plays the film as the data arrives.'],
  ['Saving your work "in the cloud" means…','it is saved on servers you reach over the internet',['it floats up into the sky','it is printed on paper'],'The cloud is other people\'s computers, reached over the internet.'],
  ['What do you need to send someone an email?','their email address',['their house key','their phone screen'],'An email address tells the message where to go.'],
  ['Which symbol is in every email address?','@',['#','£'],'@ is said "at", as in name at example dot com.'],
- ['Several pupils edit the same shared document from home. What is this?','working together online',['copying','streaming'],'They are all changing the same document over the internet from different places, so they are working together online.'],
+ ['Several pupils edit the same shared document from home. What is this?','working together online',['copying','streaming'],'They are all changing the same document from different places. So they are working together online.'],
  ['How do online maps know where the traffic jams are?','phones and sat navs share their location over the internet',['map makers drive every road each minute','they guess'],'Lots of devices report how fast they are moving.'],
  ['A school network lets pupils…','share files and printers',['charge their tablets','switch off the internet'],'A network joins the school\'s computers, so they can share files and printers.'],
  ['What is downloading?','copying a file from the internet onto your device',['deleting a file','switching off the router'],'Down: from the internet to you.'],
  ['What is uploading?','sending a file from your device to the internet',['printing a photo','making a file smaller'],'Up: from you to the internet.'],
  ['Which of these is NOT an internet service?','switching on a torch',['email','web pages'],'A torch needs no network at all.'],
- ['Messages, videos and web pages all travel across the internet as…','packets of data',['paper letters','sounds you can hear'],'Everything sent online is chopped into small packets that travel separately and join up again at the end.'],
+ ['Messages, videos and web pages all travel across the internet as…','packets of data',['paper letters','sounds you can hear'],'Everything sent online is chopped into small packets. They travel separately and join up again at the end.'],
  ['Online shopping, email and video calls are all…','services that use the internet',['kinds of computer','parts of a keyboard'],'The internet carries many different services.'],
  ['Which device sends data to the right computer on a network?','a router',['a printer','a speaker'],'A router reads where each packet is going and sends it the right way.']],'ns');
 
@@ -161,9 +161,9 @@ G.var=()=>{const f=pick(VARQ)(),v=f.v||'score';const o=numOpts(f.ans,f.c);
  return{key:'vr'+f.l.join('|'),say:`Trace the program. What is the value of ${v} at the end?`,html:prog(f.l),opts:o.map(x=>`<span style="font-size:44px">${x}</span>`),hear:o.map(String),ans:o.indexOf(f.ans),why:f.w}};
 G.io=mc([['Which is an input device?','a keyboard',['a speaker','a printer'],'A keyboard sends the letters you press into the computer, so it is an input. Speakers and printers give things out.'],
  ['Which is an output device?','a screen',['a microphone','a mouse'],'A screen shows you pictures from the computer, so it is an output. Microphones and mice put information in.'],
- ['A heating system measures how warm the room is with a…','sensor',['speaker','printer'],'A temperature sensor measures how warm it is and sends that into the computer, so it is an input.'],
+ ['A heating system measures how warm the room is with a…','sensor',['speaker','printer'],'A temperature sensor measures how warm it is. It sends that into the computer. So it is an input.'],
  ['In a game, "when the space key is pressed, jump". What is the key press?','an input',['an output','a loop'],'The key press goes from you into the program, so it is an input.'],
- ['What is a variable?','a named store for a value that can change',['a button on the keyboard','a broken program'],'A variable is like a labelled box, such as score, lives or time, and the value in it can change.'],
+ ['What is a variable?','a named store for a value that can change',['a button on the keyboard','a broken program'],'A variable is like a box with a name, such as score. The value in it can change.'],
  ['In a game, which is best kept in a variable?','the score',['the screen','the keyboard'],'The score changes as you play, so it lives in a variable.'],
  ['In a burglar alarm, which part is the output?','the siren',['the motion sensor','the keypad'],'The sensor is an input. The siren is an output.'],
  ['A tablet\'s touch screen is…','both an input and an output',['only an input','only an output'],'It shows pictures and feels your touch.'],
@@ -176,17 +176,17 @@ G.io=mc([['Which is an input device?','a keyboard',['a speaker','a printer'],'A 
 /* ----- Year 5: reliable and responsible ----- */
 G.reliable=mc([['How can you check whether a fact online is true?','see if several trustworthy websites agree',['believe the first site you find','check whether it has lots of pictures'],'Good facts can be found on more than one trustworthy site.'],
  ['Which website is most likely to be reliable about an illness?','the NHS website',['a blog with no name on it','a comment under a video'],'Health facts are best from experts such as the NHS.'],
- ['A photo shows a shark swimming down a city street. What should you think?','it could be edited or fake, so check first',['it must be real','share it quickly'],'Photos can be edited on a computer, so check a trusted news website before you believe it or share it.'],
+ ['A photo shows a shark swimming down a city street. What should you think?','it could be edited or fake, so check first',['it must be real','share it quickly'],'Photos can be changed on a computer. So check a trusted news website before you share it.'],
  ['What is fake news?','false stories made to look like real news',['news from long ago','news about toys'],'Fake news is written to trick people.'],
  ['An advert says a toy is "the best in the world". This is…','an opinion meant to make you buy it',['a fact that has been proved','a science test'],'Nobody can check or prove "the best in the world", so it is an opinion. Adverts use words like that to make you want to buy.'],
  ['What helps you judge if a website is reliable?','who wrote it and when it was last updated',['the colour of the page','how big the writing is'],'Check the author, the date and whether they are experts.'],
  ['Some online encyclopedias can be edited by anyone. So you should…','check important facts with another source',['never use them','believe every word'],'Anyone can change those pages, so a mistake could slip in. They are a good place to start, but check important facts with another source.'],
  ['A headline says "You WON\'T BELIEVE this!!!" to make you click. This is called…','clickbait',['a cookie','a URL'],'Clickbait is written to get clicks, not to inform.'],
- ['What is a deepfake?','a fake video, picture or voice made with AI to look like a real person',['a very deep website','a broken video'],'Deepfakes can make people seem to say things they never said.'],
+ ['What is a deepfake?','a fake video, picture or voice made with AI',['a very deep website','a broken video'],'Deepfakes can make people seem to say things they never said.'],
  ['A video star puts "#ad" (hashtag ad) on a post about a product. What does it mean?','a brand paid them, or gave them something, to show it',['they bought it themselves','it is on sale today'],'Hashtag ad means the post is an advert: a brand paid the star, or gave them something, to show the product.'],
  ['Which is a fact, not an opinion?','Paris is the capital of France',['chocolate is the best food','football is boring'],'A fact can be checked and proved.'],
  ['Why might a website only tell one side of a story?','it wants to persuade you or sell something',['websites are only allowed one side','it ran out of space'],'It wants you to think something or buy something, so it only shows the side that helps it.'],
- ['A shocking story is on one unknown website, but no news websites have it. It is probably…','not true',['definitely true','a secret'],'Real big news is reported by many news websites, so a shocking story that none of them have is probably made up.']],'rl');
+ ['A shocking story is on one unknown website, but no news websites have it. It is probably…','not true',['definitely true','a secret'],'Big news is on many news websites. If a shocking story is on none of them, it is probably made up.']],'rl');
 G.respect=mc([['What is your digital footprint?','everything about you online that others can find',['a shoe print on a tablet','the size of your computer'],'Everything you post, like or share leaves a trail that others can find, like footprints.'],
  ['Why use privacy settings?','to choose who can see what you share',['to make the app faster','to get more followers'],'Privacy settings keep your things for the people you choose.'],
  ['Can you copy a picture from the internet and say you made it?','no, that is pretending someone else\'s work is yours',['yes, everything online is free','yes, if you change its colour'],'Say where it came from. The person who made it owns it.'],
@@ -197,9 +197,9 @@ G.respect=mc([['What is your digital footprint?','everything about you online th
  ['Why do many social apps say you must be 13 or older?','to protect younger children and their personal information',['to sell more phones','because younger children type too slowly'],'The law protects the personal information of children under 13, and age rules help keep younger children safe.'],
  ['Before you share a photo of a friend, you should…','ask their permission',['add a funny caption','share it straight away'],'The photo shows them, so they should say yes before anyone else sees it.'],
  ['A website asks to know your location. What is the safe choice?','say no unless a grown-up agrees it is needed',['always say yes','share it with everyone'],'Your location tells people exactly where you are, so it is private. A grown-up can decide if the website really needs it.'],
- ['Your friend left their account logged in. Should you post something as a joke?','no, log them out and tell them',['yes, it is funny','yes, if nobody sees'],'A post from their account looks as if they wrote it, so a joke could upset people or get them into trouble. Logging them out keeps their account safe.'],
+ ['Your friend left their account logged in. Should you post something as a joke?','no, log them out and tell them',['yes, it is funny','yes, if nobody sees'],'A post from their account looks as if they wrote it. A joke could upset people. Logging them out keeps their account safe.'],
  ['What helps if you have been online for hours?','take a break and move about',['keep going all night','turn the brightness up'],'Regular breaks are good for your eyes and body.'],
- ['What does copyright mean?','the person who made something decides who can copy it',['anyone can copy anything','you must write in pen'],'The person who made a picture, song or story owns it, so you need their permission to copy it.']],'rp');
+ ['What does copyright mean?','the person who made something decides who can copy it',['anyone can copy anything','you must write in pen'],'The person who made a picture, song or story owns it. So you must ask before you copy it.']],'rp');
 
 /* ----- Year 6: trace, debug, decompose ----- */
 const TRACE=[
@@ -230,7 +230,7 @@ G.decomp=mc([['In computing, what does decomposition mean?','breaking a big prob
  ['What is abstraction?','leaving out details you do not need',['adding extra details','deleting the program'],'The Tube map leaves out the streets so the lines are clear.'],
  ['Why might engineers test a traffic light program in a simulation first?','it is safe and cheap to test before the real lights',['simulations are always wrong','it is more fun to crash cars'],'Simulations let you find bugs safely.'],
  ['Breaking down "make a cup of tea": which is one smaller part?','boil the water',['be thirsty','own a kitchen'],'Each step is a small job.'],
- ['You spot the same three steps written five times. What should you do?','put them in a loop or a procedure',['copy them five more times','delete them'],'A loop or a procedure lets you write the three steps once and use them five times, so the program is shorter and a fix only needs making in one place.'],
+ ['You spot the same three steps written five times. What should you do?','put them in a loop or a procedure',['copy them five more times','delete them'],'A loop or a procedure lets you write the steps once and use them five times. The program is shorter. You only fix it in one place.'],
  ['Which tells you a program works as it should?','test it with different inputs',['look at it once','run it with your eyes shut'],'Try ordinary inputs, inputs right at the limits, and wrong inputs.']],'dc');
 
 /* ----- Year 6: data ----- */

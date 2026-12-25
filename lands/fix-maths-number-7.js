@@ -46,7 +46,7 @@ T.fix(KS,{
   b('A linear sequence goes up by the same jump every time. n stands for the position: the 1st term has n = 1, the 2nd term has n = 2, and so on.'),
   b(`${sq(s1).join(', ')}: the jump is ${d0}, so the rule starts ${d0}n. When n = 1, ${d0}n is ${d0}, but the 1st term is ${s1}: add 2. Rule: ${d0}n + 2.`,V.chips(sq(s1).map(String))),
   b(`${sq(s2).join(', ')}: the jump is ${d0} again, so ${d0}n. When n = 1, ${d0}n is ${d0}, but the 1st term is ${s2}: take away 1. Rule: ${d0}n − 1.`,V.chips(sq(s2).map(String))),
-  b(`To find a term far along, count the jumps. From the 1st term to the 2nd term is 1 jump, so from the 1st term to the 10th term is 9 jumps, one fewer than 10. In ${sq(s1).join(', ')}, the 10th term is ${s1} + 9 × ${d0} = ${s1} + ${9*d0} = ${s1+9*d0}. The rule agrees: ${d0} × 10 + 2 = ${s1+9*d0}.`)];
+  b(`To find a term far along, count the jumps. From the 1st term to the 10th term is 9 jumps, one fewer than 10. In ${sq(s1).join(', ')}, the 10th term is ${s1} + 9 × ${d0} = ${s1} + ${9*d0} = ${s1+9*d0}. The rule agrees: ${d0} × 10 + 2 = ${s1+9*d0}.`)];
   if(ex)out.push(tapOn(ex,'Your turn! Use the jump. Which is the answer?'));return out},
  walk:it=>{const {q,st,d,k,rule}=sParse(it);
   if(rule){const c=st-d;return[b(`The jump is ${d}, so the rule starts with ${d} × n.`,V.chips(q.map(mn))),
@@ -58,7 +58,7 @@ T.fix(KS,{
    rv(`${k-1} × ${d} = ${P}, and ${st<0?`${P} − ${-st}`:`${st} + ${P}`} = ${a}. The ${k}th term is ${A(it)}.`)]},
  cue:it=>{const {k,rule}=sParse(it);return rule?'The jump gives the number in front of n. Then make n = 1 give the 1st term.':`Find the jump. How many jumps from the 1st term to the ${k}th term?`},
  why:[...T.mcs([['In 2, 5, 8, 11, what does the rule start with?','3n, because the jump is 3',['2n, because it starts at 2','n + 3, because you add 3'],'The jump is 3, so the times-table part of the rule is 3n. Then adjust: when n = 1, 3n is 3 but the 1st term is 2, so take away 1. The full rule is 3n − 1.'],
-  ['How many jumps are there from the 1st term to the 10th term?','9',['10','11'],'From the 1st term to the 2nd term is 1 jump, so to the 10th term it is one fewer than 10: 9 jumps.'],
+  ['How many jumps are there from the 1st term to the 10th term?','9',['10','11'],'From the 1st term to the 2nd term is 1 jump. To the 10th term is 9 jumps. That is one fewer than 10.'],
   ['In a sequence rule, what does n stand for?','The position of the term: 1st, 2nd, 3rd and so on',['The jump between terms','The first term'],'n counts the places: n = 1 is the 1st term, n = 2 is the 2nd term. Put n into the rule to get that term.']]),T.mistake(KS)]});
 
 /* ---------- Missing numbers and two unknowns ---------- */
@@ -67,8 +67,8 @@ T.fix(KM,{
  lesson:ex=>{ex=freshEx(KM,ex);const out=[
   b('An equation is balanced, like scales. To find the missing number, undo each step in reverse, and do the same to both sides: undo the add first, then undo the times.'),
   b('4x + 35 = 63: take away 35 from both sides, so 4x = 28. 4x means 4 × x, so divide both sides by 4: x = 7.',V.steps(['4x + 35 = 63','4x = 28','x = 7'])),
-  b('Two unknowns: two numbers add to 24, and the first minus the second is 6. The first is 6 bigger, so take that extra 6 off the total: 24 − 6 = 18. Now the two numbers are the same size, so halve: 18 ÷ 2 = 9. The second is 9 and the first is 9 + 6 = 15.',V.bar([{v:9,label:'second: 9'},{v:9,label:'first: 9'},{v:6,label:'+ 6'}],'24')),
-  b('If the first minus the second is negative, the second is the bigger one. Two numbers add to 30, and the first minus the second is −4: 30 − 4 = 26, and half of 26 is 13. So the first is 13 and the second is 13 + 4 = 17.')];
+  b('Two numbers add to 24. The first minus the second is 6. So the first is 6 bigger. Take that extra 6 off: 24 − 6 = 18. Now halve: 18 ÷ 2 = 9. The second is 9. The first is 9 + 6 = 15.',V.bar([{v:9,label:'second: 9'},{v:9,label:'first: 9'},{v:6,label:'+ 6'}],'24')),
+  b('If the first minus the second is negative, the second is bigger. Two numbers add to 30. The first minus the second is −4. 30 − 4 = 26. Half of 26 is 13. So the first is 13. The second is 13 + 4 = 17.')];
   if(ex)out.push(tapOn(ex,'Your turn! Which is the answer?'));return out},
  walk:it=>{const e=strip(it.big);
   if(/x/.test(e)){const [a,c,t]=N(e);return[b(`Undo the + ${c} first: take away ${c} from both sides. ${a}x = ${t} − ${c} = ${t-c}.`),
@@ -109,7 +109,7 @@ function fact(m,t){const r=m*t;
 const swapped=(n,k)=>(!EASY.includes(k)&&EASY.includes(n))||(k===5&&[1,2,10].includes(n));
 const mulPicT=(n,k)=>n*k<=60?V.arr(n,k,{s:n*k>36?20:26}):V.big(`${n} groups of ${k}`);
 /* the method for n × k: [plan, working] */
-const mulPlan=(n,k)=>{if(swapped(n,k)){const f=fact(k,n);return[`Swap them round: ${n} × ${k} is the same as ${k} × ${n}. ${f[0]}`,f[1]]}return fact(n,k)};
+const mulPlan=(n,k)=>{if(swapped(n,k)){const f=fact(k,n);return[`${n} × ${k} is the same as ${k} × ${n}. ${f[0]}`,f[1]]}return fact(n,k)};
 function mulWalk(n,k){const f=mulPlan(n,k);const said=f[1]===`${n} × ${k} = ${n*k}.`;
  return[b(`${n} × ${k} means ${pl(n,'group')} of ${k}.`,mulPicT(n,k)),b(f[0]),rv(said?f[1]:`${f[1]} So ${n} × ${k} = ${n*k}.`)]}
 /* a tap at the end of a times-table lesson */
@@ -121,14 +121,14 @@ const exK=(ex,dk)=>ex&&+ex.k||dk;
 
 /* the times-table "why" questions: rows of dots, not the untaught word "array" */
 const TMW=T.mcs([
- ['Why is 4 × 3 the same as 3 × 4?','Rows of dots turned round still have the same number of dots',['Because 4 is bigger','They are not the same'],'4 rows of 3 dots, turned on their side, are 3 rows of 4 dots: still 12 dots.'],
- ['How can the 10s help you with the 9s?','Do times 10, then take away one lot',['Add 9 to the 10s answer','The 9s have no pattern'],'9 lots is one lot fewer than 10 lots: 6 × 9 = 60 − 6 = 54.'],
- ['How can the 2s help you with the 4s?','Double the 2s answer',['Add 2 to the 2s answer','Halve the 2s answer'],'4 is double 2, so 7 × 4 is double 7 × 2: double 14 is 28.'],
- ['How can the 10s help you with the 5s?','Halve the 10s answer',['Double the 10s answer','Take away 5 from the 10s answer'],'5 is half of 10, so 8 × 5 is half of 80: 40.']]);
+ ['4 × 3 = 12. What is 3 × 4?','12',['7','14'],'Swap the numbers. You get the same answer.'],
+ ['6 × 10 = 60. So what is 6 × 9?','54',['69','59'],'9 is one less than 10. So take away one 6: 60 − 6 = 54.'],
+ ['How can the 2s help you with the 4s?','Double the 2s answer',['Add 2 to the 2s answer','Halve the 2s answer'],'4 is double 2. So 7 × 4 is double 7 × 2. Double 14 is 28.'],
+ ['8 × 10 = 80. So what is 8 × 5?','40',['160','75'],'5 is half of 10. Half of 80 is 40.']]);
 const TDW=T.mcs([
- ['How can you check 24 ÷ 6 = 4?','Times it back: 4 × 6 = 24',['Add 24 and 6','Take 4 away from 24'],'Times undoes divide, so 4 × 6 should give 24 again.'],
- ['Which times fact helps with 35 ÷ 5?','7 × 5 = 35',['5 + 30 = 35','35 − 5 = 30'],'35 ÷ 5 asks how many 5s make 35. 7 × 5 = 35, so it is 7.'],
- ['What does 12 ÷ 3 mean?','How many 3s make 12, or 12 shared into 3 equal groups',['12 take away 3','3 lots of 12'],'Dividing is sharing equally, or grouping: 12 shared into 3 groups is 4 each, and four 3s make 12.']]);
+ ['24 ÷ 6 = 4. What is 4 × 6?','24',['10','30'],'Times undoes divide. So we get back to 24.'],
+ ['Which one helps with 35 ÷ 5?','7 × 5 = 35',['5 + 30 = 35','35 − 5 = 30'],'How many 5s make 35? 7 of them. So 35 ÷ 5 = 7.'],
+ ['12 ÷ 3. We share 12 into 3 groups. How many in each?','4',['9','3'],'3 groups of 4 make 12. So 12 ÷ 3 = 4.']]);
 
 /* ---------- Stables: count equal groups ---------- */
 T.fix('T:mul:groups',{
@@ -138,22 +138,22 @@ T.fix('T:mul:groups',{
    b(`So ${n} groups of ${k} make ${n*k}. We write ${n} × ${k} = ${n*k}.`),
    tapBeat(`${n2} × ${k} = ?`,`What is ${n2} times ${k}? That is ${pl(n2,'group')} of ${k}.`,n2*k,k,V.arr(n2,k))]},
  walk:it=>{const n=+it.n,k=+it.k;return[b(`There ${n===1?'is 1 group':`are ${n} groups`} with ${k} in each.`,V.arr(n,k)),
-  b(n===1?`There is only 1 group, so count what is in it.`:`Count in ${k}s, one number for each group. You will say ${n} numbers.`),
-  rv(`${n===1?'':upto(n,k).join(', ')+'. '}${pl(n,'group')} of ${k} ${n===1?'makes':'make'} ${n*k}. ${n} × ${k} = ${n*k}.`)]},
+  b(n===1?`There is only 1 group, so count what is in it.`:`Count in ${k}s. Say one number for each group.`),
+  rv(`${n===1?'':upto(n,k).join(', ')+'. '}So ${n} × ${k} = ${n*k}.`)]},
  ans:it=>String(it.n*it.k),
  cue:it=>+it.n===1?'There is just one stable. Count what is in it.':`Count in ${it.k}s: say one number for each stable.`,
  why:T.mcs([
   ['What does 3 × 5 mean?','3 groups of 5',['3 add 5','The number 35'],'× means groups of. 3 groups of 5: 5, 10, 15. So 3 × 5 = 15.'],
   ['You count 4 groups of 2 in 2s. What do you say?','2, 4, 6, 8',['1, 2, 3, 4','2, 3, 4, 5'],'Each group adds 2 more, so you count in 2s: 2, 4, 6, 8. 4 groups of 2 make 8.'],
-  ['Why must the groups be the same size to count in jumps?','So every jump adds the same number',['So they look tidy','So there are always 2 groups'],'Counting in 5s only works if every group has 5: each jump adds 5 more.'],
-  ['Why is 4 × 3 the same as 3 × 4?','Rows of dots turned round still have the same number of dots',['Because 4 is bigger','They are not the same'],'4 rows of 3 dots, turned on their side, are 3 rows of 4 dots: still 12 dots.']])});
+  ['3 plates with 5 on each. How do we count them?','5, 10, 15',['3, 4, 5','1, 2, 3'],'Each plate has 5. So count in 5s.'],
+  ['4 × 3 = 12. What is 3 × 4?','12',['7','14'],'Swap the numbers. You get the same answer.']])});
 
 /* ---------- Rainbow Bridge: each stone is k more than the one before. Item n = the stone she must fill (n × k). ---------- */
 T.fix('T:mul:bridge',{
  lesson:ex=>{const k=exK(ex,2);
   return[b(`On the rainbow bridge every jump is ${k}. Start at 0 and count in ${k}s: ${upto(4,k).join(', ')}.`,V.nl(0,k*4,[[0,k],[k,2*k],[2*k,3*k],[3*k,4*k]])),
-   b(`Each stone is ${k} more than the stone before. So 3 jumps of ${k} land on ${3*k}, and 3 × ${k} = ${3*k}.`),
-   b(`To find the next stone, take the number before it and jump ${k} more: ${3*k} + ${k} = ${4*k}.`),
+   b(`Each jump is ${k}. 3 jumps land on ${3*k}. So 3 × ${k} = ${3*k}.`),
+   b(`Jump ${k} more each time: ${3*k} + ${k} = ${4*k}.`),
    tapBeat(`${5*k} + ${k} = ?`,`The stone says ${5*k}. Jump ${k} more. What comes next?`,6*k,k,undefined,[...new Set([6*k,7*k,5*k+1,5*k])].slice(0,3))]},
  walk:it=>{const k=+it.k,n=Math.max(1,+it.n||1),p=(n-1)*k;
   return[b(`Every jump is ${k}. The stone before the ? says ${p}.`,V.nl(0,n*k,Array.from({length:n},(_,i)=>[i*k,(i+1)*k]))),
@@ -162,9 +162,9 @@ T.fix('T:mul:bridge',{
  ans:it=>String(Math.max(1,+it.n||1)*it.k),
  cue:it=>`Every jump is ${it.k}. Find the stone before the ? and add ${it.k}.`,
  why:T.mcs([
-  ['On the bridge every jump is 5. The stone says 20. What comes next?','25',['21','30'],'Each jump adds 5, not 1: 20 + 5 = 25.'],
-  ['Start at 0 and make 3 jumps of 4. Where do you land?','12',['7','4'],'4, 8, 12: 3 jumps of 4 land on 12, and 3 × 4 = 12.'],
-  ['Counting in 10s: 10, 20, 30. What is the pattern?','Each number is 10 more than the one before',['Each number is 1 more than the one before','Each number is double the one before'],'Every jump is 10, so each number is 10 more: 40 comes next.']])});
+  ['Each jump is 5. You are on 20. What comes next?','25',['21','30'],'Add 5 more: 20 + 5 = 25.'],
+  ['Start at 0. Make 3 jumps of 4. Where do you land?','12',['7','4'],'4, 8, 12. You land on 12. So 3 × 4 = 12.'],
+  ['10, 20, 30. How big is each jump?','10',['1','20'],'Each number is 10 more. 40 comes next.']])});
 
 /* ---------- Magic Stars: use a fact you know ---------- */
 T.fix('T:mul:mul',{
@@ -180,13 +180,13 @@ T.fix('T:div:share',{
   b(`Sharing fairly: give one each, round and round, until none are left.`,V.dots(tot,{gap:kd,s:26})),
   b(`${tot} cakes between ${fr(kd)}. Each round uses ${kd}: ${upto(n,1).map(i=>tot-i*kd).join(', ')} left.`),
   b(`${n} rounds, so each friend has ${n}. ${tot} ÷ ${kd} = ${n}.`)];
-  if(k===1)out.push(b('With only 1 friend, every round gives her one more, so she gets them all.'));
+  if(k===1)out.push(b('There is just 1 friend. So she gets them all.'));
   const n2=other([n,ex&&+ex.n],[4,5,2,6]);
   out.push(tapBeat(`${n2*k} ÷ ${k} = ?`,k===1?`Share ${n2} cakes with 1 friend. How many does she get?`:`Share ${n2*k} cakes between ${fr(k)}. How many does each friend get?`,n2,1));return out},
  walk:it=>{const n=+it.n,k=+it.k,tot=n*k;return[
   b(k===1?`Share ${tot} with 1 friend. Each round, give her one.`:`Share ${tot} between ${fr(k)}. Each round, give one each: that uses ${k}.`,V.dots(Math.min(tot,40),{gap:k,s:22})),
   b(`Keep going round until none are left, and count the rounds.`),
-  rv(`${upto(n,1).map(i=>`Round ${i}: ${tot-i*k} left`).join('. ')}. ${pl(n,'round')}, so ${k===1?`she gets ${n}`:`${n} each`}. ${tot} ÷ ${k} = ${n}.`)]},
+  rv(`${upto(n,1).map(i=>`Round ${i}: ${tot-i*k} left`).join('. ')}. ${pl(n,'round')}. ${k===1?`She gets ${n}`:`${n} each`}. ${tot} ÷ ${k} = ${n}.`)]},
  ans:it=>String(it.n),
  cue:()=>'Give one each, round and round, and count the rounds.',why:TDW});
 

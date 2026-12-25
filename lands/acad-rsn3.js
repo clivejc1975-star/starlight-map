@@ -69,7 +69,7 @@ const OO=[[['apple','pear','plum','banana'],'carrot','fruits','a carrot is a veg
  [['lamb','calf','foal','puppy'],'horse','baby animals','a horse is a grown-up animal'],[['milk','juice','water','lemonade'],'bread','drinks','bread is a food, not a drink']];
 const odd=()=>{const [g,o,grp,rsn]=pick(OO);const three=shuffle(g).slice(0,3);const opts=shuffle([...three,o]);const ans=o;const cap=s=>s[0].toUpperCase()+s.slice(1);
  return{key:'odd|'+g.join()+o,say:'Which one is the odd one out?',html:'',opts:opts.map(K.esc),hear:opts,ans:opts.indexOf(ans),wordy:true,grp,rsn,
-  why:`The odd one out is ${ans}. ${cap(three[0])}, ${three[1]} and ${three[2]} are all ${grp}, but ${rsn}.`}};
+  why:`The odd one out is ${ans}. ${cap(three[0])}, ${three[1]} and ${three[2]} are all ${grp}. But ${rsn}.`}};
 /* shape series (non-verbal): rotation of an arrow */
 const ARR=['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'];
 const rot=()=>{const st=rnd(0,7),d=pick([2,6]);/* audit 7 Dec 2026: Year 3 turns are quarter turns, clockwise (2 eighths) or anticlockwise (6 eighths) */const s=[0,1,2,3].map(i=>ARR[(st+d*i)%8]);const ans=ARR[(st+d*4)%8];

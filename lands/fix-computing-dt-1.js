@@ -25,30 +25,30 @@ const wrap=(...h)=>`<div class="cwrap">${h.join('')}</div>`;
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
 /* =========================== K:code:order (Reception) =========================== */
-const ordParse=it=>{const m=/^First (.*), next (.*), last (.*)\. Steps/.exec(it.why||'');const w=/comes next\?/.test(it.say||'')?'next':/comes last\?/.test(it.say||'')?'last':'first';
+const ordParse=it=>{const m=/^First (.*?)\. Next (.*?)\. Last (.*?)\./.exec(it.why||'');const w=/comes next\?/.test(it.say||'')?'next':/comes last\?/.test(it.say||'')?'last':'first';
  return{t:String(it.say||'').split('.')[0],w,ord:m?[m[1],m[2],m[3]]:[]}};
-const ordAsk={first:'Which step has to happen before the others can?',next:'The first step is done. Which step can you do now?',last:'Which step can only happen when the others are done?'};
+const ordAsk={first:'What do you do first?',next:'What do you do now?',last:'Which one is last?'};
 const orderWalk=it=>{const{t,w,ord:o}=ordParse(it);const ch=T.choices(it);const a=A(it);
- const pre=w==='first'?[b(`${t}: picture yourself doing it, right from the start. ${ordAsk.first}`,V.chips(ch.map(esc))),
-   b('Try each step at the very start. If something would be missing, it cannot be first.')]
-  :w==='next'?[b(`${t}: you have already done the first step: ${o[0]||'the first step'}. Picture yourself after that.`,V.chips(ch.map(esc))),
-   b('Which step can you do straight after that? The step that finishes the job has to wait until the very end.')]
-  :[b(`${t}: picture yourself doing it, all the way to the end.`,V.chips(ch.map(esc))),
-   b(`${ordAsk.last} That one is last. Do not pick a step that has to happen before the others.`)];
- const why=w==='first'?'the other steps need it done first':w==='next'?`it comes straight after the first step`:'it can only happen when the others are done';
- return[...pre,rv(`In order: ${o.map((x,i)=>`${i+1}. ${x}`).join(', ')}. So the ${w} step is: ${a}, because ${why}.`,o.length?steps(o.map((x,i)=>`${i+1}. ${esc(x)}`)):'',
-  {say:`In order: first ${o[0]||''}, next ${o[1]||''}, last ${o[2]||''}. So the ${w} step is: ${a}, because ${why}.`})]};
+ const pre=w==='first'?[b(`${t}: think how you do it. ${ordAsk.first}`,V.chips(ch.map(esc))),
+   b('Try each step at the start. Can you do it yet?')]
+  :w==='next'?[b(`${t}: you did the first step: ${o[0]||'the first step'}.`,V.chips(ch.map(esc))),
+   b('What do you do straight after that?')]
+  :[b(`${t}: think how you do it. Go right to the end.`,V.chips(ch.map(esc))),
+   b(`${ordAsk.last} That one is last.`)];
+ const why=w==='first'?'you start with it':w==='next'?'it comes after the first step':'it comes at the end';
+ return[...pre,rv(`${o.map((x,i)=>`${i+1}. ${x}`).join(', ')}. So the ${w} step is: ${a}.`,o.length?steps(o.map((x,i)=>`${i+1}. ${esc(x)}`)):'',
+  {say:`First ${o[0]||''}. Next ${o[1]||''}. Last ${o[2]||''}. So the ${w} step is: ${a}.`})]};
 T.fix('K:code:order',{
- lesson:ex=>{const out=[b('An algorithm is a list of steps in the right order. To put steps in order, picture yourself doing the job.'),
-  b('Having a bath: you cannot get in before the water is in, and you dry yourself when you get out. So the order is: run the water, get in and wash, dry with a towel.',steps(['1. 🚰 run the water','2. 🛁 get in and wash','3. 🧺 dry with a towel'])),
-  b('First is the step that has to happen before the others can. Next is the step that comes straight after it. Last is the step that can only happen when the others are done.',steps(['first: before the others','next: straight after the first','last: when everything else is done']))];
+ lesson:ex=>{const out=[b('An algorithm is a list of steps in order. Think how you do the job.'),
+  b('How do you have a bath? First run the water. Next get in and wash. Last, dry with a towel.',steps(['1. 🚰 run the water','2. 🛁 get in and wash','3. 🧺 dry with a towel'])),
+  b('First is the step you start with. Next comes after it. Last is at the end.',steps(['first: before the others','next: straight after the first','last: when everything else is done']))];
   if(!ex||!ex.opts)return out;out.push(...orderWalk(ex).filter(x=>!x.reveal));
   out.push({text:'So which is the answer? You choose!',say:'So which is the answer? You choose!',html:`<div class="tv-big">${esc(ex.say)}</div>`,tap:{opts:T.choices(ex).map(esc),ans:ex.ans,no:'Not that one. Picture yourself doing it again.'}});return out},
  walk:orderWalk,
  cue:it=>'Picture yourself doing it. '+ordAsk[ordParse(it||{}).w],
- why:[T.mc('Why does the order of steps matter?','Some steps only work after others',['It does not matter','Longer steps go first'],'You cannot put on shoes before socks: each step needs the ones before it.'),
-  T.mc('What do we call a set of steps in the right order?','an algorithm',['a bug','a battery'],'Steps in the right order to do a job make an algorithm.'),
-  T.mc('Sam put on his coat, then his jumper. What went wrong?','The steps were in the wrong order',['He used the wrong coat','Nothing went wrong'],'The jumper has to go on first, so the coat can go over it. The steps were right, but the order was wrong.')]});
+ why:[T.mc('You put on shoes and socks. Which is first?','socks',['shoes','a hat'],'Shoes go on top of socks. So the order matters.'),
+  T.mc('What do we call a list of steps in order?','an algorithm',['a bug','a battery'],'A list of steps in order is an algorithm.'),
+  T.mc('Sam put his coat on. Then he put his jumper on. What was wrong?','the order',['the coat','nothing'],'The jumper goes on first. Then the coat goes on top.')]});
 
 /* =========================== robot grids: one arrow (Reception) and predict (Year 1) =========================== */
 const predInfo=it=>{const m=/^pr(\d+),(\d+)([UDLR]+)$/.exec(it.key||'');if(!m)return null;const G=parseGrid(it.html);const start=[+m[1],+m[2]],prog=m[3].split('');
@@ -57,37 +57,37 @@ const predInfo=it=>{const m=/^pr(\d+),(\d+)([UDLR]+)$/.exec(it.key||'');if(!m)re
 const arrowWalk=it=>{const P=predInfo(it);if(!P)return[b('Put your finger on the robot. Look at the arrow and move one square that way.'),rv(`It lands on ${A(it)}.`)];
  const s=P.prog[0],d=SAYW[s],G=P.G;const emo=G.cells[P.end.join(',')]||'';
  return[b(`Look at the arrow: ${SYM[s]} points ${d}. Put your finger on the robot.`,wrap(grid(G.n,G.cells,P.start),progLine(P.prog)),{say:`Look at the arrow. It points ${d}. Put your finger on the robot.`}),
-  b(`Now move your finger ONE square ${d}, to the square ${WHERE[s]}. Not two squares: one arrow is one square. What is on that square?`,grid(G.n,G.cells,P.start)),
-  rv(`The ${d} arrow ${SYM[s]} takes the robot one square ${d}, to ${emo}: ${A(it)}.`,grid(G.n,G.cells,P.end,P.path.slice(1)),{say:`The ${d} arrow takes the robot one square ${d}, to ${A(it)}.`})]};
+  b(`Move your finger ONE square ${d}. What is there?`,grid(G.n,G.cells,P.start)),
+  rv(`The ${d} arrow ${SYM[s]} goes one square ${d}. It gets to ${emo}: ${A(it)}.`,grid(G.n,G.cells,P.end,P.path.slice(1)),{say:`The ${d} arrow goes one square ${d}. It gets to ${A(it)}.`})]};
 T.fix('K:code:arrow1',{
- lesson:ex=>{const out=[b('Each arrow moves the robot ONE square, the way the arrow points.',V.chips(['⬆️ up','⬇️ down','⬅️ left','➡️ right']),{say:'Each arrow moves the robot one square, the way the arrow points: up, down, left or right.'}),
-  b('Here the arrow points up. Put your finger on the robot and move it one square up.',wrap(grid(3,{'0,1':'⭐','1,2':'🍓'},[1,1]),progLine(['U']))),
+ lesson:ex=>{const out=[b('One arrow is ONE square. Look which way the arrow points.',V.chips(['⬆️ up','⬇️ down','⬅️ left','➡️ right']),{say:'One arrow is one square. It goes the way the arrow points.'}),
+  b('This arrow points up. Put your finger on the robot. Move it one square up.',wrap(grid(3,{'0,1':'⭐','1,2':'🍓'},[1,1]),progLine(['U']))),
   b('One square up from the robot is the star. So the robot lands on the star.',grid(3,{'0,1':'⭐','1,2':'🍓'},[0,1],[[0,1]]))];
   if(!ex||!ex.opts)return out;out.push(...arrowWalk(ex).filter(x=>!x.reveal));
   out.push({text:'So where will it be? You choose!',say:'So where will it be? You choose!',html:ex.html,tap:{opts:ex.opts,ans:ex.ans,no:'Not that one. Move your finger just one square.'}});return out},
  walk:arrowWalk,
- cue:it=>{const P=it&&predInfo(it);return P?`Finger on the robot. Move it one square ${SAYW[P.prog[0]]}, the way the arrow points.`:'Finger on the robot. Move it one square the way the arrow points.'},
- why:[T.mc('How far does the robot go for one arrow?','one square',['to the edge','two squares'],'Each arrow moves the robot just one square, however big the garden is.'),
-  T.mc('The robot is under a star. It moves one square up. Where is it now?','on the star',['under the star','next to the star'],'Up means towards the top. The star is in the square just above, so one square up takes the robot onto the star.')]});
+ cue:it=>{const P=it&&predInfo(it);return P?`Put your finger on the robot. Move it one square ${SAYW[P.prog[0]]}.`:'Finger on the robot. Move it one square the way the arrow points.'},
+ why:[T.mc('How far does the robot go for one arrow?','one square',['to the edge','two squares'],'One arrow is just one square.'),
+  T.mc('The robot is under a star. It goes one square up. Where is it?','on the star',['under the star','next to the star'],'The star is one square up. So the robot gets to the star.')]});
 
 /* predict: several arrows */
 const predWalk=it=>{const P=predInfo(it);if(!P)return[b('Put your finger on the robot. Move one square for each arrow, in order.'),rv(`It stops at ${A(it)}.`)];
  const{G,start,prog,path,end}=P;const n=prog.length;const emo=G.cells[end.join(',')]||'';
  const done=prog.slice(0,-1).map((s,i)=>`${i+1}. ${SYM[s]} one square ${SAYW[s]}`);
  const doneSay=prog.slice(0,-1).map((s,i)=>`${['First','Second','Third','Fourth'][i]} arrow: one square ${SAYW[s]}.`).join(' ');
- const out=[b(`Put your finger on the robot. The program has ${n} arrows. Read them from left to right, and move one square for each arrow. Do not skip any.`,wrap(grid(G.n,G.cells,start),progLine(prog)))];
- out.push(b(`Move your finger: ${done.join(', ')}. Now you do the last arrow, ${SYM[prog[n-1]]}.`,wrap(grid(G.n,G.cells,path[n-1],path.slice(1,-1)),steps(done)),{say:`Move your finger. ${doneSay} Now you do the last arrow: one square ${SAYW[prog[n-1]]}.`}));
+ const out=[b(`Put your finger on the robot. There are ${n} arrows. Move one square for each arrow. Go from left to right.`,wrap(grid(G.n,G.cells,start),progLine(prog)))];
+ out.push(b(`Move your finger: ${done.join(', ')}. Now do the last arrow, ${SYM[prog[n-1]]}.`,wrap(grid(G.n,G.cells,path[n-1],path.slice(1,-1)),steps(done)),{say:`Move your finger. ${doneSay} Now do the last arrow: one square ${SAYW[prog[n-1]]}.`}));
  out.push(rv(`The last arrow ${SYM[prog[n-1]]} takes it one square ${SAYW[prog[n-1]]}, to ${emo}: it stops at ${A(it)}.`,grid(G.n,G.cells,end,path.slice(1)),{say:`The last arrow takes it one square ${SAYW[prog[n-1]]}. It stops at ${A(it)}.`}));return out};
 T.fix('K:code:predict',{
- lesson:ex=>{const ws={'0,0':'🍎','1,2':'⭐','2,2':'🍌'};const out=[b('To predict where the robot stops, follow the program with your finger: one square for each arrow, in order, from left to right.'),
+ lesson:ex=>{const ws={'0,0':'🍎','1,2':'⭐','2,2':'🍌'};const out=[b('Where will the robot stop? Move your finger one square for each arrow. Go from left to right.'),
   b('Try this one: ⬆️ ➡️ ➡️. Say each arrow out loud as you move: up, right, right.',wrap(grid(3,ws,[2,0]),progLine(['U','R','R'])),{say:'Try this one. Say each arrow out loud as you move: up, right, right.'}),
-  b('Up: one square up. Right: one square right. Right again: one more square right. The robot stops on the star.',wrap(grid(3,ws,[1,2],[[1,0],[1,1],[1,2]]),steps(['1. ⬆️ one square up','2. ➡️ one square right','3. ➡️ one square right'])))];
+  b('Up. Then right. Then right again. The robot stops on the star.',wrap(grid(3,ws,[1,2],[[1,0],[1,1],[1,2]]),steps(['1. ⬆️ one square up','2. ➡️ one square right','3. ➡️ one square right'])))];
   if(!ex||!ex.opts)return out;out.push(...predWalk(ex).filter(x=>!x.reveal));
   out.push({text:'So where will it stop? You choose!',say:'So where will it stop? You choose!',html:ex.html,tap:{opts:ex.opts,ans:ex.ans,no:'Not that one. Follow every arrow again.'}});return out},
  walk:predWalk,
- cue:it=>{const P=it&&predInfo(it);return P?`Finger on the robot. Move one square for each of the ${P.prog.length} arrows, in order.`:'Finger on the robot. Move one square for each arrow, in order.'},
- why:[T.mc('Why predict before you press Go?','To spot bugs before the program runs',['To make the robot faster','Predicting changes the program'],'If you follow the arrows first, you can see a mistake before the robot moves, and fix it.'),
-  T.mc('How do you predict where the robot stops?','Follow the arrows one at a time with your finger',['Look at the last arrow only','Guess'],'Every arrow moves the robot, so you must follow them all, in order.')]});
+ cue:it=>{const P=it&&predInfo(it);return P?`Put your finger on the robot. There are ${P.prog.length} arrows. Move one square for each.`:'Finger on the robot. Move one square for each arrow, in order.'},
+ why:[T.mc('You check the arrows before you press Go. What can you find?','a bug',['a flower','a friend'],'Then you can fix it before the robot moves.'),
+  T.mc('Where will the robot stop? What do you do?','Follow each arrow',['Look at one arrow','Shut your eyes'],'Each arrow moves the robot. So follow them all.')]});
 
 /* =========================== K:code:debug (Year 1) =========================== */
 const dbgInfo=it=>{const m=/^dbg(\d),(\d)(\d),(\d)([UDLR]+)$/.exec(it.key||'');if(!m)return null;const G=parseGrid(it.html);
@@ -98,24 +98,24 @@ const dbgWalk=it=>{const D=dbgInfo(it);if(!D)return[b('Put your finger on the ro
  const{bug,good,bi}=D;
  const checks=bug.slice(0,bi).map((s,i)=>`Step ${i+1} ${SYM[s]} ${SAYW[s]} ✓`);
  const g=good[bi];const pre=checks.length?(checks.length===1?'Step 1 is right. ':`Steps 1 to ${checks.length} are right. `):'';
- const pre2=`Start with step 1. Where is the first dotted square: up, down, left or right of the robot? Does step 1 go that way? Keep going, step by step, until a step leaves the dotted squares. Check every step: do not just pick the last one.`;
- return[b('Debugging: put your finger on the robot. Check each step, one at a time: does it go onto the next dotted square?',it.html),
+ const pre2=`Start with step 1. Does it go to the next dotted square? Now check the next step. Stop when a step goes the wrong way.`;
+ return[b('Put your finger on the robot. Check each step. Does it go to the next dotted square?',it.html),
   b(pre2,progLine(bug)),
-  rv(`${pre}Step ${bi+1}, ${SAYW[bug[bi]]}: that is the bug! The ${SAYW[bug[bi]]} arrow ${SYM[bug[bi]]} goes ${SAYW[bug[bi]]}, but the next dotted square is ${g?NEXTW[g]:'another way'}.${g?` Change it to the ${SAYW[g]} arrow ${SYM[g]}.`:''}`,
+  rv(`${pre}The bug is step ${bi+1}, ${SAYW[bug[bi]]} ${SYM[bug[bi]]}. The next dotted square is ${g?NEXTW[g]:'another way'}.${g?` Change it to ${SAYW[g]} ${SYM[g]}.`:''}`,
    steps([...checks,`Step ${bi+1} ${SYM[bug[bi]]} ${SAYW[bug[bi]]} ✗ should be ${g?SYM[g]+' '+SAYW[g]:'?'}`]),
-   {say:`${pre}Step ${bi+1}, ${SAYW[bug[bi]]}: that is the bug! The ${SAYW[bug[bi]]} arrow goes ${SAYW[bug[bi]]}, but the next dotted square is ${g?NEXTW[g]:'another way'}.${g?` Change it to the ${SAYW[g]} arrow.`:''}`})]};
+   {say:`${pre}The bug is step ${bi+1}, ${SAYW[bug[bi]]}. The next dotted square is ${g?NEXTW[g]:'another way'}.${g?` Change it to ${SAYW[g]}.`:''}`})]};
 T.fix('K:code:debug',{
  lesson:ex=>{const wg=grid(3,{'0,2':'🌸'},[1,0],[[1,1],[1,2],[0,2]]);
   const out=[b('A bug is a mistake in a program. Debugging means finding it and fixing it.'),
-   b('The dotted squares show the way. This program is ➡️ ⬇️ ⬆️. Put your finger on the robot and check each step against the dotted squares.',wrap(wg,progLine(['R','D','U'])),{say:'The dotted squares show the way. This program is: right, down, up. Put your finger on the robot and check each step against the dotted squares.'}),
-   b('Step 1 ➡️ goes onto a dotted square ✓. Step 2 ⬇️ goes off the dotted squares ✗. The next dotted square is to the right, so step 2 is the bug. Change it to ➡️.',steps(['Step 1 ➡️ right ✓','Step 2 ⬇️ down ✗ should be ➡️ right']),{say:'Step 1, right, goes onto a dotted square. Step 2, down, goes off the dotted squares! The next dotted square is to the right, so step 2 is the bug. Change it to the right arrow.'})];
+   b('The dotted squares show the way. The steps are ➡️ ⬇️ ⬆️. Check each step with your finger.',wrap(wg,progLine(['R','D','U'])),{say:'The dotted squares show the way. The steps are: right, down, up. Check each step with your finger.'}),
+   b('Step 1 ➡️ is right ✓. Step 2 ⬇️ goes off the dots ✗. So step 2 is the bug. Change it to ➡️.',steps(['Step 1 ➡️ right ✓','Step 2 ⬇️ down ✗ should be ➡️ right']),{say:'Step 1, right. That is on the dots. Step 2, down. That goes off the dots! So step 2 is the bug. Change it to right.'})];
   if(!ex||!ex.opts)return out;out.push(...dbgWalk(ex).filter(x=>!x.reveal));
   out.push({text:'So which step is the bug? You choose!',say:'So which step is the bug? You choose!',html:ex.html,tap:{opts:ex.opts,ans:ex.ans,no:'Not that one. Check each step against the dotted squares.'}});return out},
  walk:dbgWalk,
  cue:'Finger on the robot. Check each step in order: does it go onto the next dotted square?',
- why:[T.mc('What is the best way to find a bug?','Check each step in order, one at a time',['Delete the whole program','Press Go again and hope'],'Tracing step by step shows exactly where it goes wrong.'),
-  T.mc('Why do you check the steps in order, starting with step 1?','Each step starts where the step before it stopped',['Step 1 is always the bug','It is quicker to guess'],'The robot does the steps one after another, so you only know where a step goes if you know where the steps before it stopped.'),
-  T.mc('You find the bug. What do you change?','Just the wrong step',['Every step','Nothing'],'The other steps already work, so you only fix the step with the mistake.')]});
+ why:[T.mc('You want to find a bug. What do you do?','Check each step',['Delete it all','Press Go again'],'Check each step in order. Then you see which one is wrong.'),
+  T.mc('Which step do you check first?','step 1',['the last step','any step'],'The robot starts with step 1. So you do too.'),
+  T.mc('You find the bug. What do you change?','just that step',['every step','nothing'],'The other steps work. So just fix the wrong one.')]});
 
 /* =========================== K:code:prog (Year 1) =========================== */
 const progInfo=it=>{const G=parseGrid(it.html);const gk=Object.keys(G.cells).find(k=>G.cells[k]==='🌸');const goal=gk?gk.split(',').map(Number):G.robot;
@@ -137,103 +137,103 @@ const progWalk=it=>{const P=progInfo(it);const g0=grid(P.n,P.cells,P.start);cons
    :t.bump>=0?`Arrow ${t.bump+1} is the mistake: it bumps into the edge. Keep the arrows before it, and fix it from there.`:t.ok?'This one works!':`Every arrow helped, but the program stops too soon: the robot needs ${plural(left,'more arrow')} to reach the flower.`;
   const bugSay=off>=0&&(t.bump<0||off<t.bump)?bug.replace(SYM[her[off]],SAYW[her[off]]):bug;
   out.push(b(bug,wrap(gh,steps(t.lines.map(esc))),{say:bugSay}))}
- else out.push(b('Put your finger on the robot. Each arrow moves it one square, one arrow at a time.',g0));
- out.push(b('Plan it: count the squares from the robot to the flower. How many squares up or down? How many squares left or right? You need one arrow for each square.',g0));
+ else out.push(b('Put your finger on the robot. One arrow is one square.',g0));
+ out.push(b('Count the squares to the flower. How many up or down? How many left or right? You need one arrow for each.',g0));
  const dr=P.goal[0]-P.start[0],dc=P.goal[1]-P.start[1];const parts=[];if(dr)parts.push(`${plural(Math.abs(dr),'square')} ${dr>0?'down':'up'}`);if(dc)parts.push(`${plural(Math.abs(dc),'square')} ${dc>0?'right':'left'}`);
  const ts=trace(P,P.sol);
- out.push(rv(`The flower is ${parts.join(' and ')}: that is ${plural(P.sol.length,'arrow')}. A program that works: ${P.sol.map(s=>SYM[s]).join(' ')}. Check it: the robot lands on the flower. Now press the arrows and Go!`,wrap(grid(P.n,P.cells,ts.end,ts.path.slice(1)),steps(ts.lines.map(esc))),
-  {say:`The flower is ${parts.join(' and ')}: that is ${plural(P.sol.length,'arrow')}. Here is a program that works: ${P.sol.map(s=>SAYW[s]).join(', ')}. Follow it with your finger: the robot lands on the flower. Now press the arrows and Go!`}));
+ out.push(rv(`The flower is ${parts.join(' and ')}. That is ${plural(P.sol.length,'arrow')}: ${P.sol.map(s=>SYM[s]).join(' ')}. Now press the arrows and Go!`,wrap(grid(P.n,P.cells,ts.end,ts.path.slice(1)),steps(ts.lines.map(esc))),
+  {say:`The flower is ${parts.join(' and ')}. That is ${plural(P.sol.length,'arrow')}: ${P.sol.map(s=>SAYW[s]).join(', ')}. Now press the arrows and Go!`}));
  return out};
 T.fix('K:code:prog',{
- lesson:ex=>{const out=[b('A program is a list of instructions. The robot does them in order, one at a time. Each arrow moves it one square.',V.chips(['⬆️ up','➡️ right','⬇️ down','⬅️ left']),{say:'A program is a list of instructions. The robot does them in order, one at a time. Each arrow moves it one square: up, right, down or left.'}),
-  tap('The flower is one square to the right of the robot. Which arrow?',grid(2,{'0,1':'🌸'},[0,0]),['⬆️','➡️','⬇️','⬅️'],1,'Not that one. Which way is the flower?'),
-  b('A longer one: the flower is 1 square up and 2 squares right. Count the squares: that is 3 arrows, ⬆️ ➡️ ➡️.',grid(3,{'0,2':'🌸'},[1,0]),{say:'A longer one: the flower is 1 square up and 2 squares right. Count the squares: that is 3 arrows: up, right, right.'})];
+ lesson:ex=>{const out=[b('A program is a list of steps. The robot does them in order. One arrow is one square.',V.chips(['⬆️ up','➡️ right','⬇️ down','⬅️ left']),{say:'A program is a list of steps. The robot does them in order. One arrow is one square.'}),
+  tap('The flower is one square right. Which arrow?',grid(2,{'0,1':'🌸'},[0,0]),['⬆️','➡️','⬇️','⬅️'],1,'Not that one. Which way is the flower?'),
+  b('The flower is 1 square up and 2 squares right. That is 3 arrows: ⬆️ ➡️ ➡️.',grid(3,{'0,2':'🌸'},[1,0]),{say:'The flower is 1 square up and 2 squares right. That is 3 arrows: up, right, right.'})];
   if(!ex||!ex.html)return out;out.push(...progWalk(ex).filter(x=>!x.reveal).slice(-1));
   const n=progInfo(ex).sol.length;const o=[...new Set([n-1,n,n+1].filter(x=>x>0))];
-  out.push(tap('What is the smallest number of arrows that gets the robot to this flower?',ex.html,o.map(String),o.indexOf(n),'Count again: one arrow for each square up or down, and each square left or right.'));return out},
+  out.push(tap('How few arrows get the robot to the flower?',ex.html,o.map(String),o.indexOf(n),'Count again. You need one arrow for each square.'));return out},
  walk:progWalk,
- cue:'Count the squares to the flower, up or down and left or right: one arrow for each square.',
+ cue:'Count the squares to the flower. You need one arrow for each square.',
  why:[T.mc('The robot stops one square before the flower. What is wrong with the program?','One arrow is missing',['The robot is broken','The flower moved'],'Each arrow moves the robot one square. One square short means one arrow is missing.'),
-  T.mc('Your program went wrong. What should you do?','Follow it one arrow at a time to find the mistake, then fix it',['Start again with random arrows','Give up'],'Following the program one arrow at a time finds the exact arrow to fix. Keep the arrows that worked.'),
-  T.mc('The flower is 3 squares to the right. Why do you need 3 arrows?','Each arrow moves the robot only one square',['Robots like the number 3','One arrow moves it to the edge'],'One arrow is one square, so 3 squares need 3 arrows.')]});
+  T.mc('Your program went wrong. What do you do?','Check each arrow',['Give up','Start again'],'Check each arrow. Fix the wrong one. Keep the rest.'),
+  T.mc('The flower is 3 squares right. How many arrows do you need?','3',['1','5'],'One arrow is one square. So 3 squares need 3 arrows.')]});
 
 /* =========================== K:code:algo (Year 1) =========================== */
 const AW={
- 'What is an algorithm?':'Think of a recipe, or the steps for getting dressed. What is it made of, and does the order matter?',
+ 'What is an algorithm?':'Think how you get dressed. Is there a first step? Is there a last step?',
  'A program is…':'A computer cannot think for itself. What does it need, so it knows what to do?',
- 'Which instruction is clearest for a robot?':'Imagine you are the robot. For each instruction, would you know which way to go and exactly when to stop?',
- 'Why must instructions for a computer be exact?':'Imagine telling a robot "go over there". Can it know where "there" is? Can a computer guess what you meant?',
- 'The robot went the wrong way. What do you do?':'Would shouting change the program? Would throwing it away keep the steps that worked? Which choice makes the program work?',
- 'What is a bug in a program?':'In computing, a bug is not an insect. The robot went the wrong way because of a bug. So what must the bug be?',
- 'What does debugging mean?':'Think about the word: de-bug, take the bugs out. What is a bug in a program, and what do you do with it?',
- 'You tell a robot "put on your shoes, then your socks". What goes wrong?':'Picture yourself doing those two steps in that order. Can socks go on over your shoes?',
- 'Which is a set of instructions?':'Which one tells you what to do, step by step, in order?',
- 'What does a robot need to follow?':'A robot cannot decide what to do by itself. What gives it its instructions, one step at a time?',
- 'Two programs both reach the flower. One has 4 steps, one has 9. Which is better?':'Both programs reach the flower, so both work. Which one does the job with less work, and has fewer places for a mistake?',
- 'Before you press Go, what is good to do?':'If you check a program first, you can spot a mistake before the robot moves. How can you check where it will stop?',
- 'The robot stopped one square too early. What do you do?':'It was nearly there. Were the steps it did wrong, or was something left out?',
- 'Which step is clearest for making a jam sandwich?':'Imagine a robot reading each step. Which one says exactly what to do, and what to do it to?'};
+ 'Which instruction is clearest for a robot?':'You are the robot. Do you know which way to go? Do you know when to stop?',
+ 'Can a computer guess what you mean?':'You tell a robot "go over there". Does it know where?',
+ 'The robot went the wrong way. What do you do?':'Will it help to shout? Which one makes the program work?',
+ 'What is a bug in a program?':'A robot has a bug. It is not an insect. The robot went the wrong way. So what is a bug?',
+ 'What does debugging mean?':'De-bug means take the bugs out. What do you do with a bug?',
+ 'A robot puts on its shoes. Then it puts on its socks. What is wrong?':'Picture yourself doing those two steps in that order. Can socks go on over your shoes?',
+ 'Which is a set of instructions?':'Which one tells you what to do, step by step?',
+ 'What does a robot need to follow?':'A robot cannot think. What tells it each step?',
+ 'Two programs get to the flower. One has 4 steps. One has 9. Which is better?':'They both get to the flower. Which one has fewer steps?',
+ 'You want to press Go. What do you do first?':'You want to know where it will stop. What can you do before you press Go?',
+ 'The robot stopped one square too soon. What do you do?':'It was nearly there. Was a step missing?',
+ 'You tell a robot to make a jam sandwich. Which is the clearest?':'You are the robot. Which one tells you just what to do?'};
 const ACUE={
  'What is an algorithm?':'Think of a recipe: what is it made of?','A program is…':'What does a computer need, to know what to do?',
- 'Which instruction is clearest for a robot?':'Which one says which way, and how far?','Why must instructions for a computer be exact?':'Can a computer guess what you meant?',
+ 'Which instruction is clearest for a robot?':'Which one says which way, and how far?','Can a computer guess what you mean?':'Can a computer guess what you meant?',
  'The robot went the wrong way. What do you do?':'Which choice makes the program work again?','What is a bug in a program?':'In computing, a bug is not an insect.',
- 'What does debugging mean?':'De-bug: take the bugs out.','You tell a robot "put on your shoes, then your socks". What goes wrong?':'Picture doing the steps in that order.',
+ 'What does debugging mean?':'De-bug: take the bugs out.','A robot puts on its shoes. Then it puts on its socks. What is wrong?':'Picture doing the steps in that order.',
  'Which is a set of instructions?':'Which one tells you what to do, step by step?','What does a robot need to follow?':'A robot cannot decide for itself. What tells it what to do?',
- 'Two programs both reach the flower. One has 4 steps, one has 9. Which is better?':'Both work. Which one does it with less work?','Before you press Go, what is good to do?':'How can you check where the robot will stop?',
- 'The robot stopped one square too early. What do you do?':'Was something left out?','Which step is clearest for making a jam sandwich?':'Which step says exactly what to do?'};
+ 'Two programs get to the flower. One has 4 steps. One has 9. Which is better?':'Both work. Which one does it with less work?','You want to press Go. What do you do first?':'How can you check where the robot will stop?',
+ 'The robot stopped one square too soon. What do you do?':'Was something left out?','You tell a robot to make a jam sandwich. Which is the clearest?':'Which step says exactly what to do?'};
 const algoWalk=it=>{const q=it.say;const ch=T.choices(it);
  return[b(AW[q]||'Think about what an algorithm or a program must do. Read each choice slowly.'),
-  b(`${q} Read each choice. Which one really fits?`,V.chips(ch.map(esc))),
-  rv(`${it.why?it.why+' ':''}So the answer is: ${A(it)}.`)]};
+  b(`${q} Read each one. Which one fits?`,V.chips(ch.map(esc))),
+  rv(`${it.why?it.why+' ':''}So it is: ${A(it)}.`)]};
 T.fix('K:code:algo',{
- lesson:()=>[b('An algorithm is a list of steps in the right order to do a job, like a recipe. A program is an algorithm written for a computer or a robot.',steps(['1. 🍞 take two slices of bread','2. 🍓 spread jam on one','3. 🥪 put the other slice on top'])),
-  b('Computers and robots do EXACTLY what they are told. They cannot guess. "Go a bit that way" is not clear: how far is a bit? "Move 2 squares right" is exact.'),
-  b('A bug is a mistake in a program. To debug, follow the program one step at a time, find the step that goes wrong, and fix just that step.'),
-  b('Before you press Go, follow the arrows with your finger to see where the robot will stop. That is called predicting.'),
-  b('If two programs both work, the one with fewer steps is better: it is quicker, and there are fewer places for a mistake. A program with 5 steps beats one with 8 steps that does the same job.'),
-  tap('Two programs both get the robot to the flower. One has 3 steps, one has 7 steps. Which is better?','',['the 3-step one','the 7-step one','they are both bad'],0,'Not that one. Both work, so which one has fewer steps?')],
+ lesson:()=>[b('An algorithm is a list of steps. A program tells a robot.',steps(['1. 🍞 get some bread','2. 🍓 spread jam on one','3. 🥪 put bread on top'])),
+  b('A robot does EXACTLY what you say. It cannot guess. "Go a bit" is not clear. "Move 2 squares right" is clear.'),
+  b('A bug is a mistake. To debug, check each step. Find the wrong one. Fix it.'),
+  b('Before you press Go, follow the arrows with your finger. Where will the robot stop? That is called predicting.'),
+  b('Do two programs both work? The one with fewer steps is better. It is quick.'),
+  tap('Two programs get to the flower. One has 3 steps. One has 7 steps. Which is better?','',['the 3-step one','the 7-step one','they are both bad'],0,'Not that one. Both work, so which one has fewer steps?')],
  walk:algoWalk,
  cue:it=>ACUE[it&&it.say]||'Think: what does a computer need to follow?',
- why:[T.mc('Why fix the wrong step instead of throwing the whole program away?','The other steps already work',['Robots like new programs','Throwing it away is always quicker'],'Only one step is wrong. Fix that one, and the steps that already work can stay.'),
-  T.mc('A robot is told "go to the tree". Why might it not get there?','It does not know which way or how far to go',['Robots do not like trees','It is too tired'],'A robot cannot guess. It needs exact steps: which way to go, and how many squares.'),
-  T.mc('Why is a recipe an algorithm?','It gives steps in order to do a job',['It is about food','It is written on paper'],'An algorithm is any list of steps in the right order to do a job. A recipe is one.')]});
+ why:[T.mc('Two steps are right. One is wrong. What do you do?','Fix one step',['Start again','Fix all three'],'Keep the steps that work. Just fix the wrong one.'),
+  T.mc('You want a robot to go to the tree. What do you say?','3 squares up',['Go over there','Please go'],'A robot cannot guess. Tell it which way and how many squares.'),
+  T.mc('Which one is an algorithm?','a recipe',['an egg','a spoon'],'A recipe is a list of steps in order.')]});
 
 /* =========================== K:code:tech (Year 1) =========================== */
 const TW={
- 'Which one is technology?':'Ask about each one: did people make it to help us do a job? Or did it grow or live in nature?',
- 'What reads the prices of your shopping at the supermarket till?':'Think about the till at the shops. What beeps as each thing goes past, so the computer knows the price?',
+ 'Which one is technology?':'Did people make it to help us? Or did it grow?',
+ 'You are at the shop. What reads the price?':'You are at the shops. The till goes beep. What does it beep at?',
  'What gives people money from the bank, using a card?':'Which one could read a bank card? Only something with a computer inside can do that.',
- 'What changes colour to stop and start the cars?':'Think about crossing the road. Which one has a computer inside that switches its colours on time?',
- 'How might a doctor see inside your body without cutting?':'Which one could see through your skin, all the way to your bones?',
- 'What helps a car driver find the way?':'Which one can show a map and tell the driver where to turn?',
- 'Which one has a computer inside?':'Which one can run games and apps, and make calls? Things that can do that have a computer inside.',
+ 'What changes colour to stop and start the cars?':'You cross the road. What has lights that change colour?',
+ 'How might a doctor see inside your body without cutting?':'Which one can see your bones?',
+ 'What helps a car driver find the way?':'Which one can show the driver where to go?',
+ 'Which one has a computer inside?':'Which one can run games and make calls?',
  'What do you use to type letters into a computer?':'Letters go IN to the computer. Which part do your fingers press to put letters in?',
  'What makes a paper copy of something on the computer?':'A paper copy comes OUT of the computer. Which part sends things out onto paper?',
  'What lets you hear sounds from a computer?':'Sound comes OUT of the computer, for your ears. Which part sends sound out?',
  'Which of these is NOT technology?':'Ask about each one: did people make it? Which one grew in nature by itself?',
- 'How does a microwave oven know when to stop?':'A microwave has a tiny computer inside. What could it use to count the minutes while it cooks?',
- 'What do you move with your hand to move the pointer on a computer screen?':'Which part sits under your hand on the desk, and puts your moves IN to the computer?',
+ 'How does a microwave oven know when to stop?':'A microwave has a tiny computer in it. How does it know when to stop?',
+ 'What do you move with your hand to move the pointer?':'Which one is under your hand on the desk? You move it.',
  'What shows you the pictures and words from a computer?':'Pictures come OUT of the computer, for your eyes. Which part shows them?'};
 const TCUE={
- 'Which one is technology?':'Did people make it to help do a job?','What reads the prices of your shopping at the supermarket till?':'What beeps at the till?',
+ 'Which one is technology?':'Did people make it to help do a job?','You are at the shop. What reads the price?':'What beeps at the till?',
  'What gives people money from the bank, using a card?':'Which one could read a bank card?','What changes colour to stop and start the cars?':'Which one has a computer that switches its colours?',
  'How might a doctor see inside your body without cutting?':'Which one could see through your skin?','What helps a car driver find the way?':'Which one shows a map?',
  'Which one has a computer inside?':'Which one can run games and apps?','What do you use to type letters into a computer?':'Letters go IN. What do your fingers press?',
  'What makes a paper copy of something on the computer?':'Paper comes OUT. Which part does that?','What lets you hear sounds from a computer?':'Sound comes OUT. Which part does that?',
  'Which of these is NOT technology?':'Did people make it, or did it grow in nature?','How does a microwave oven know when to stop?':'What could count the minutes?',
- 'What do you move with your hand to move the pointer on a computer screen?':'What sits under your hand?','What shows you the pictures and words from a computer?':'Pictures come OUT. Which part shows them?'};
+ 'What do you move with your hand to move the pointer?':'What sits under your hand?','What shows you the pictures and words from a computer?':'Pictures come OUT. Which part shows them?'};
 const techWalk=it=>{const q=it.say;
  return[b(TW[q]||'Ask: did people make it to help us do a job? What job does each one do?',it.opts?V.chips(it.opts):''),
-  rv(`${it.why?it.why+' ':''}So the answer is: ${A(it)}.`)]};
+  rv(`${it.why?it.why+' ':''}So it is: ${A(it)}.`)]};
 T.fix('K:code:tech',{
- lesson:()=>[b('Technology is something people made to help us do a job. Many kinds have a tiny computer inside.',V.chips(['💻 laptop','📱 phone','🚦 traffic lights'])),
-  b('To decide, ask two questions. Did people make it? Does it help us do a job? A tree grows in nature, so it is not technology.',V.chips(['💻 made by people','🌳 grows in nature'])),
-  b('Some parts put things IN to a computer: a keyboard for letters, a mouse to move the pointer. Some parts send things OUT: a screen to see, speakers to hear, a printer for paper.',V.chips(['⌨️ in','🖱️ in','🖥️ out','🔈 out','🖨️ out'])),
-  b('Computers are all around us: at the shops, the bank, on the roads and at the doctor\'s. Ask: what job does it do?'),
-  tap('Which of these did people make to help us do a job?','',['⌚ a watch','🌻 a sunflower','🐌 a snail'],0,'Not that one. Did people make it, or did it grow?')],
+ lesson:()=>[b('Technology is a thing people made to help us. A lot of it has a tiny computer in it.',V.chips(['💻 laptop','📱 phone','🚦 traffic lights'])),
+  b('Did people make it? Does it help us? A tree just grows. So a tree is not technology.',V.chips(['💻 made by people','🌳 grows in nature'])),
+  b('A keyboard and a mouse put things IN to a computer. A screen, a printer and speakers send things OUT.',V.chips(['⌨️ in','🖱️ in','🖥️ out','🔈 out','🖨️ out'])),
+  b('There are computers in shops and on the roads. What do they do?'),
+  tap('Which one did people make to help us?','',['⌚ a watch','🌻 a sunflower','🐌 a snail'],0,'Not that one. Did people make it, or did it grow?')],
  walk:techWalk,
  cue:it=>TCUE[it&&it.say]||'Did people make it to help do a job?',
- why:[T.mc('Why is a laptop technology, but a tree is not?','People made the laptop to do a job',['A laptop is heavier','A tree is green'],'Technology is made by people to help us. A tree grows by itself in nature.'),
-  T.mc('How are a keyboard and a printer different?','A keyboard puts things in, a printer sends things out',['A keyboard is newer','A printer has keys'],'You type letters IN with a keyboard. A printer sends things OUT of the computer onto paper.'),
-  T.mc('Why are speakers and a screen both called OUT parts of a computer?','They send things out of the computer to you',['They are both black','You type letters on them'],'Speakers send sound out to your ears, and a screen sends pictures out to your eyes.')]});
+ why:[T.mc('Which one is technology?','a laptop',['a tree','a rock'],'People made the laptop to help us. A tree just grows.'),
+  T.mc('How are a keyboard and a printer different?','a printer',['A keyboard is newer','A printer has keys'],'You type letters IN with a keyboard. A printer sends things OUT of the computer onto paper.'),
+  T.mc('What do speakers send out?','sound',['paper','letters'],'Speakers send sound OUT to your ears. A screen sends pictures OUT.')]});
 })();

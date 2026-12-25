@@ -67,13 +67,13 @@ recognise|rec-og-nise|reck, ug, nize|reco[g]ni[s]e|Don't forget the g you hardly
 recommend|rec-om-mend|reck, ⟦er⟧, mend|re[c]o[mm]end|Only one c, but a double m.|reccomend,recomend
 relevant|rel-e-vant|rell, ⟦er⟧, vunt|rel[e]v[ant]|The middle letter is e, and it ends in ant.|relevent,revelant
 restaurant|res-tau-rant|ress, ⟦t+er⟧, ront|rest[au]r[ant]|There is an au in the middle that you hardly hear, and it ends in ant.|resturant,restaurent
-rhyme|rhyme|rime|r[h][y]me|A silent h after the r, the eye sound is spelt y, and there is an e at the end.|ryhme,rhime
+rhyme|rhyme|rime|r[h][y]me|There is a silent h after the r. The eye sound is spelt y.|ryhme,rhime
 rhythm|rhy-thm|rith, um|r[h][y]thm|No a, e, i, o or u at all: a silent h after the r, and the i sound is spelt y.|rythm,rhythum
 sacrifice|sac-ri-fice|sack, rih, fice|sacr[i]f[ice]|The middle vowel is i, not ‘a’ or ‘e’, and it ends in ice.|sacrafice,sacrifise
 secretary|sec-re-tar-y|seck, ⟦r+er⟧, ⟦t+er⟧, ree|secr[e]tary|Think of secret: keep its e, then add ary.|secratary,secetary
 shoulder|shoul-der|shole, ⟦d+er⟧|sh[oul]der|The oh sound is spelt oul, with a quiet l.|sholder,showlder
 signature|sig-na-ture|sig, ⟦n+er⟧, ⟦ch+er⟧|si[g]na[ture]|Think of sign: here you can hear the g. The end is spelt ture.|signiture,sygnature
-sincere|sin-cere|sin, seer|sin[c][ere]|The s sound in the middle is spelt c, and the end sounds like ear but is spelt ere.|sinsere,sincear
+sincere|sin-cere|sin, seer|sin[c][ere]|The s sound in the middle is spelt c. The end is spelt ere.|sinsere,sincear
 soldier|sol-dier|sole, ⟦j+er⟧|sol[di]er|The j sound is spelt di.|soljer,soldjer
 stomach|stom-ach|stum, uck|st[o]m[ach]|The o says u, and the uck sound at the end is spelt ach.|stomack,stumach
 sufficient|suf-fi-cient|⟦s+er⟧, fish, unt|su[ff]i[ci]ent|A double f, and the sh sound is spelt ci.|suficient,sufficent
@@ -244,7 +244,7 @@ T.fix('L:f-sp:Word roots from Greek and Latin',{
  cue:it=>{const {r}=rootOf(it),d=RT[r];return d?`Think of other words with ${r}: ${d.ws}. What do they share?`:'Think of other words with this root. What do they share?'},
  why:T.mcs([
   ['What does aqua mean in aquarium?','water',['glass','fish'],'Aqua is Latin for water: an aquarium is a tank of water, and aquatic animals live in water.'],
-  ['How can knowing a root help your spelling?','The root is usually spelt the same in each word, so you already know that part',['Roots make words shorter','Roots do not help with spelling'],'The root tele is spelt t-e-l-e in telescope, television and telephone. Learn it once and you can spell that part of each word.'],
+  ['How can knowing a root help your spelling?','The root is usually spelt the same',['Roots make words shorter','Roots do not help with spelling'],'Tele is spelt the same in telescope, television and telephone. Learn it once. Then you can spell that part of each word.'],
   ['Which word shares a root with audience?','audio',['autumn','attic'],'The root aud means hear: an audience hears a show, and audio is sound you hear.']])});
 
 /* ================= hyphens after co- and re- ================= */
@@ -276,7 +276,7 @@ T.fix('L:f-sp:Hyphens after co- and re-',{
  walk:hyWalk,
  cue:it=>{const a=A(it);if(VOW[a])return 'Join the two parts: would two of the same vowel bump together?';const d=HY[hyForm(a)];return d?`Does it mean ${d[0]}, or ${d[2]}? Here the hyphen form means again.`:'Which meaning fits the sentence?'},
  why:T.mcs([
-  ['Why is re-enter spelt with a hyphen?','It stops two e\'s bumping together',['All re words have one','It means enter badly'],'Joining re and enter would put e next to e, which is hard to read, so a hyphen goes between them: re-enter.'],
+  ['Why is re-enter spelt with a hyphen?','It stops two e\'s bumping together',['All re words have one','It means enter badly'],'Re and enter would put e next to e. That is hard to read. So a hyphen goes between them: re-enter.'],
   ['Why does re-sign (sign again) need a hyphen?','Without it, it is resign, which means leave a job',['Every word starting with re has a hyphen','The hyphen makes it louder'],'With the hyphen, re-sign means sign again. The hyphen shows it is re + sign, not the word resign, which means leave a job.'],
   ['Why is co-own spelt with a hyphen?','It stops two o\'s bumping together',['Every co word has a hyphen','It means own badly'],'Joining co and own would put o next to o, so a hyphen goes between them: co-own.']])});
 })();

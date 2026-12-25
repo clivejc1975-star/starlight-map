@@ -66,7 +66,7 @@ const IN={
  tricky:['Tricky words have a tricky bit. We sound out what we can, and learn the tricky bit by heart.',b('the: th, then the e says uh.',row(['th','e'].map(x=>stone(x,x==='e'))),{say:'the. ⟦dh⟧, then the e says ⟦er⟧. That is the tricky bit.'})],
  sent:['Read a sentence one word at a time. Then read it smoothly and check the picture.',b('A cat is on a bed. 🐱🛏️',`<div class="tv-eq" style="font-size:30px">A cat is on a bed.</div>`)]};
 const WHY={
- word:[['What do you do after you say each sound?','Push the sounds together',['Say them backwards','Stop and guess'],'Blending: c, a, t… cat!'],['How do you read a new word?','Say each sound, then blend',['Look at the picture only','Guess from the first letter'],'Every sound matters. Then push them together.']],
+ word:[['You say each sound. What do you do next?','Push them together',['Say them backwards','Stop'],'Push them together: c, a, t… cat!'],['You see a new word. What do you do?','Sound it out',['Look at the wall','Skip it'],'Say each sound. Then push them together.']],
  p2b:[['How many sounds do s and h make together?','one: sh',['two','none'],'Two letters, one sound: sh.']],
  p3:[['In rain, what do a and i say together?','ay',['a','i'],'ai is one long sound: ay.']],
  p4:[['In frog, which two sounds sit side by side?','f and r',['o and g','r and o'],'f, r: say them both. f-r-o-g.']],
@@ -75,7 +75,7 @@ const WHY={
  y2end:[['How do you read running?','Read run, then ning',['Read it backwards','Guess it'],'Spot the root word first: run + ning.']],
  y2alt:[['In knife, which letter is quiet?','k',['n','f'],'kn says n. The k is silent.']],
  y3pre:[['What does un mean in unhappy?','not',['very','again'],'unhappy means not happy.']],
- tricky:[['What is a tricky word?','A word with a bit you cannot sound out',['A very long word','A word with no letters'],'In the, the e says uh: that is the tricky bit.'],['How do we learn a tricky word?','Find the tricky bit and remember it',['Skip it','Read only the first letter'],'Look at the whole word and spot the tricky bit.']],
+ tricky:[['Which bit of said is tricky?','ai',['s','d'],'You say eh, but you see ai. That is the tricky bit.'],['You see a tricky word. What do you do?','Learn the tricky bit',['Skip it','Shut your eyes'],'Look at all of the word. Find the tricky bit.']],
  sent:[['How do you read a sentence?','One word at a time, then all together',['All at once, fast','Only the first word'],'Point to each word, then read it smoothly.'],['Why do we check the picture?','To make sure the words make sense',['To count the colours','To skip reading'],'Reading is about meaning. Does the picture match the words?']]};
 
 RSTG.forEach((g,s)=>{const key=`R:${s}`;const kind=g.kind,tid=kind==='tricky'?'tricky':kind==='sent'?'sent':g.id;

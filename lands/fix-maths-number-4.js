@@ -33,13 +33,13 @@ const fix=(name,spec)=>T.fix('L:f-fr:'+name,spec);
  const P=it=>{const nn=N(strip(it.big));const n=nn[0],d=nn[1];const D=nn[2]||+String(it.ans).split('/')[1];return{n,d,D,k:D/d,ask:!nn[2]}};
  fix('Equivalent fractions',{
  lesson:LES(K,()=>[
-  b('Equal fractions cover the same amount. If you cut every part into smaller equal pieces, the amount that is coloured does not change.'),
+  b('Equal fractions cover the same amount. Cut every part into smaller pieces. The amount that is coloured does not change.'),
   b('1/3: 1 out of 3 equal parts is coloured.',V.frac(1,3)),
   b('Cut every part into 3. Now there are 3 × 3 = 9 parts. The coloured part is cut into 3 as well: 1 × 3 = 3 coloured parts.',V.frac(3,9)),
   b('So 1/3 = 3/9: one third is the same as three ninths. Cut every part, then count the coloured pieces.')]),
  walk:it=>{const {n,d,D,k,ask}=P(it);return[
   b(`${n}/${d}: ${n} out of ${d} equal parts ${n===1?'is':'are'} coloured.`,V.frac(n,d)),
-  b(`To make ${pln(D)}, cut every part into the same number of equal pieces, so that there are ${D} parts in all. How many pieces must each part be cut into? Every coloured part is cut the same way: count the coloured pieces. Careful: cut and count, do not just add.`),
+  b(`We want ${D} parts in all. Cut every part into the same number of pieces. How many pieces is that? Now count the coloured pieces.`),
   rv(`Cut every part into ${k}: ${d} × ${k} = ${D} parts. The coloured parts: ${n} × ${k} = ${n*k}. So ${n}/${d} = ${n*k}/${D}.${ask?` That is ${A(it)}.`:''}`,V.frac(n*k,D))]},
  cue:it=>{const {d,D}=P(it);return `How many ${pln(D)} fit in one ${sng(d)}? Cut every coloured part into that many and count them.`},
  why:WHYS(K,[['Why is two quarters the same as one half?','They cover the same amount of the whole',['Because 2 + 2 = 4','They are not the same'],'Cut each half into 2 equal pieces: one half becomes two quarters. The amount coloured has not changed.'],
@@ -69,16 +69,16 @@ const fix=(name,spec)=>T.fix('L:f-fr:'+name,spec);
  const P=it=>{const s=N(it.big);const L=s[s.length-1];const Ls=L.toFixed(2);return{s,L,Ls,h:+Ls.slice(-1)}};
  fix('Count in hundredths',{
  lesson:LES(K,()=>[
-  b('A hundredth is 0.01. When you count in hundredths, each number is 0.01 more than the one before, so the hundredths digit goes up by 1.'),
+  b('A hundredth is 0.01. Count in hundredths, and each number is 0.01 more. So the hundredths digit goes up by 1.'),
   b('2.24, 2.25, 2.26: each jump is one hundredth.',V.chips(['2.24','2.25','2.26'])),
-  b('When the hundredths digit is 9, one more hundredth makes 10 hundredths. 10 hundredths make 1 tenth, so the hundredths digit goes back to 0 and the tenths digit goes up 1.'),
+  b('If the hundredths digit is 9, one more makes 10 hundredths. That is 1 tenth. So the hundredths digit goes back to 0. The tenths digit goes up 1.'),
   b('1.38, 1.39, then 1.40: 9 hundredths and 1 more is 10 hundredths, which is 1 more tenth.',V.chips(['1.38','1.39','1.40']))]),
  walk:it=>{const {s,Ls,h}=P(it);const a=A(it);return[
   b('Careful: a hundredth is much smaller than a tenth. Each jump is one hundredth, so the next number is 0.01 more than the last one.',V.chips(s.map(x=>x.toFixed(2)))),
-  b(`Look at the hundredths digit of ${Ls}, the last digit, and add 1 to it. If it is 9, it becomes 10 hundredths, which is 1 more tenth: the hundredths digit goes back to 0 and the tenths digit goes up 1.`),
+  b(`Look at the last digit of ${Ls}. It is the hundredths digit. Add 1 to it. If it is 9, it goes back to 0 and the tenths digit goes up 1.`),
   rv(`${Ls} + 0.01 = ${a}.${h===9?' 10 hundredths make 1 tenth.':''} So ${a} comes next.`,V.chips([...s.map(x=>x.toFixed(2)),a]))]},
  cue:it=>{const {Ls,h}=P(it);return h===9?`The hundredths digit of ${Ls} is 9. Remember: 10 hundredths make 1 tenth.`:`Add one hundredth, 0.01, to ${Ls}: the hundredths digit goes up 1.`},
- why:WHYS(K,[['Why does 0.10 come after 0.09?','9 hundredths and 1 more make 10 hundredths, which is 1 tenth',['Because you add a 0 to the end','Because 0.09 and 0.10 are the same'],'10 hundredths make 1 tenth, so the hundredths digit goes back to 0 and the tenths digit goes up to 1: 0.10.'],
+ why:WHYS(K,[['Why does 0.10 come after 0.09?','10 hundredths make 1 tenth',['You add a 0 to the end','0.09 and 0.10 are the same'],'10 hundredths make 1 tenth. So the hundredths digit goes back to 0. The tenths digit goes up to 1. That is 0.10.'],
   ['What is one hundredth as a decimal?','0.01',['0.1','1.00'],'One hundredth is 1 out of 100 equal parts. Hundredths are the second place after the point: 0.01.'],
   ['What comes after 0.39 when you count in hundredths?','0.40',['0.310','0.49'],'0.39 + 0.01: 9 hundredths and 1 more make 10 hundredths, which is 1 more tenth. 3 tenths become 4 tenths: 0.40.']])});}
 
@@ -113,8 +113,8 @@ const fix=(name,spec)=>T.fix('L:f-fr:'+name,spec);
   b(`Now ${vb} just the top numbers: ${a} ${op} ${c}.`),
   rv(`${a} ${op} ${c} = ${r}, so the answer is ${r}/${d}.`,V.frac(r,d))]},
  cue:it=>{const {d,plus}=P(it);return `The parts are all ${pln(d)}, so keep the bottom number. ${plus?'Add':'Take away'} just the tops.`},
- why:WHYS(K,[['When you add 1/5 + 2/5, why does the 5 stay the same?','The parts stay the same size: they are still fifths',['Because 5 is odd','You add the bottoms too'],'The bottom number tells you the size of the parts. Adding more fifths does not change their size: 1 fifth and 2 fifths is 3 fifths.'],
-  ['Ben says 2/7 + 3/7 = 5/14. What went wrong?','He added the bottoms. The parts are still sevenths, so it is 5/7.',['Nothing, he is right','He should have taken away'],'2 sevenths and 3 sevenths make 5 sevenths. The parts are the same size, so the bottom stays 7.'],
+ why:WHYS(K,[['1/5 + 2/5: why does the 5 stay the same?','The parts stay the same size: they are still fifths',['5 is odd','You add the bottoms too'],'The bottom number tells you the size of the parts. Adding more fifths does not change their size: 1 fifth and 2 fifths is 3 fifths.'],
+  ['Ben says 2/7 + 3/7 = 5/14. What went wrong?','He added the bottoms',['Nothing, he is right','He should have taken away'],'2 sevenths and 3 sevenths make 5 sevenths. The parts are the same size. So the bottom stays 7.'],
   ['What is 6/8 − 2/8?','4/8',['4/0','4/16'],'6 eighths take away 2 eighths leaves 4 eighths. Only the tops change.']])});}
 
 /* ================= Tenths and hundredths as decimals (Year 4) ================= */
@@ -123,7 +123,7 @@ const fix=(name,spec)=>T.fix('L:f-fr:'+name,spec);
  fix('Tenths and hundredths as decimals',{
  lesson:LES(K,(ex,q)=>{const t0=other(q,[7,4],x=>x+'/10');const h0=other(q,[47,38],x=>x+'/100');return[
   b('The first place after the decimal point is tenths. The second place is hundredths.',V.table([['ones','.','tenths','hundredths'],['0','.','4','7']],{head:true})),
-  b(`${t0}/10 is ${t0} tenths. Tenths go in the first place after the point, and there are no whole ones, so write 0 before the point: 0.${t0}.`),
+  b(`${t0}/10 is ${t0} tenths. Tenths go just after the point. There are no whole ones. So write 0 before the point: 0.${t0}.`),
   b('9/100 is 9 hundredths. Hundredths go in the second place, so the tenths place gets a 0: 0.09.'),
   b(`${h0}/100 is ${h0} hundredths: that is ${Math.floor(h0/10)} tenths and ${h0%10} hundredths, 0.${h0}. And 30/100 is 0.30, which is the same as 0.3.`),
   b('If the bottom is not 10 or 100, make it 100. 1/5: 5 × 20 = 100, so 1 × 20 = 20. 1/5 = 20/100 = 0.20, the same as 0.2.')]}),
@@ -134,7 +134,7 @@ const fix=(name,spec)=>T.fix('L:f-fr:'+name,spec);
   const k=100/d;return[b(`The bottom is ${d}. Make it 100: what do you multiply ${d} by to get 100?`),b('Multiply the top by the same number. Then write those hundredths after the point.'),
    rv(`${d} × ${k} = 100, and ${n} × ${k} = ${n*k}. So ${n}/${d} = ${n*k}/100 = ${(n*k/100).toFixed(2)}${(n*k/100).toFixed(2)!==a?`, which is the same as ${a}`:''}.`)]},
  cue:it=>{const {d}=P(it);return d===10?'Tenths go in the first place after the point.':d===100?'Hundredths fill two places after the point.':`Make the bottom 100: what do you multiply ${d} by? Do the same to the top.`},
- why:WHYS(K,[['Why is 0.7 the same as 7/10?','The first place after the point is tenths, so 0.7 is 7 tenths',['Because 7 + 10 = 17','Because 0.7 is 7 hundredths'],'In 0.7 the 7 is in the first place after the point, the tenths place. So 0.7 means 7 tenths, 7/10.'],
+ why:WHYS(K,[['Why is 0.7 the same as 7/10?','The 7 is in the tenths place',['7 + 10 = 17','0.7 is 7 hundredths'],'The first place after the point is for tenths. So 0.7 means 7 tenths, 7/10.'],
   ['Is 0.07 the same as 7/10?','No: 0.07 is 7 hundredths',['Yes, both have a 7','Yes, the 0 does not matter'],'In 0.07 the 7 is in the second place, the hundredths place. 7/10 is 0.7.'],
   ['Why is 1/4 the same as 0.25?','1/4 = 25/100, and 25 hundredths is 0.25',['Because 1 and 4 make 1.4','Because a quarter is 0.4'],'Make the bottom 100: 4 × 25 = 100, so 1 × 25 = 25. 25/100 is 25 hundredths: 0.25.']])});}
 
@@ -155,7 +155,7 @@ const fix=(name,spec)=>T.fix('L:f-fr:'+name,spec);
   b('Work out where each digit lands. If the ones place is empty, write 0 before the point. If a place between the point and a digit is empty, fill it with 0.'),
   rv(`${moves(x,k)} ${x} ÷ ${m} = ${A(it)}.`,pvt(+A(it)))]},
  cue:it=>{const {m,k}=P(it);return `Dividing by ${m} moves every digit ${k===1?'one place':'two places'} to the right. Fill empty places up to the point with 0.`},
- why:WHYS(K,[['Why does 35 ÷ 10 = 3.5?','Each digit moves 1 place right: 3 tens become 3 ones, 5 ones become 5 tenths',['You take the 5 off the end','You put the point anywhere'],'Dividing by 10 makes every digit worth 10 times less, so each digit moves one place to the right.'],
+ why:WHYS(K,[['Why does 35 ÷ 10 = 3.5?','Each digit moves 1 place right',['You take the 5 off the end','You put the point anywhere'],'Dividing by 10 makes every digit worth 10 times less. So 3 tens become 3 ones. 5 ones become 5 tenths.'],
   ['What is 4 ÷ 100?','0.04',['0.4','400'],'4 ones move 2 places right and become 4 hundredths. The ones and tenths places are empty, so they get a 0: 0.04.'],
   ['Dividing by 100 moves each digit how many places?','2 places to the right',['1 place to the right','2 places to the left'],'100 is 10 × 10, so dividing by 100 is like dividing by 10 twice: 2 places to the right.']])});}
 
@@ -164,7 +164,7 @@ const fix=(name,spec)=>T.fix('L:f-fr:'+name,spec);
  const P=it=>{const xs=strip(it.big).match(/\d+\.\d/)[0];const [ip,fp]=xs.split('.');return{xs,lo:+ip,t:+fp}};
  fix('Round decimals to a whole number',{
  lesson:LES(K,(ex,q)=>{const w=other(q,[12,17],x=>x+'.');const c=other(q,[19,29],x=>x+'.6');return[
-  b('To round to the nearest whole number, look at the tenths digit, the first digit after the point. 5 or more: round up to the next whole number. Less than 5: round down, and the whole number stays.'),
+  b('To round to a whole number, look at the tenths digit. It is just after the point. 5 or more: round up. Less than 5: round down, and the whole number stays.'),
   b(`${w}.3 is between ${w} and ${w+1}. The tenths digit is 3, less than 5, so it is nearer ${w}: round down to ${w}.`,V.nl(w,w+1,[],{marks:[w+.3],step:.1})),
   b(`${w}.7: the tenths digit is 7, which is 5 or more, so it is nearer ${w+1}: round up to ${w+1}.`,V.nl(w,w+1,[],{marks:[w+.7],step:.1})),
   b(`${w}.5 is exactly halfway. The rule is that 5 rounds up, so ${w}.5 rounds to ${w+1}.`),
@@ -176,7 +176,7 @@ const fix=(name,spec)=>T.fix('L:f-fr:'+name,spec);
  cue:'Look at the tenths digit. 5 or more rounds up; less than 5 rounds down.',
  why:WHYS(K,[['Why does 68.4 round to 68?','68.4 is nearer to 68 than to 69',['Because you always round down','Because 4 is an even number'],'The tenths digit is 4, less than 5, so 68.4 is less than halfway to 69. It is nearer 68.'],
   ['What does 6.5 round to, to the nearest whole number?','7',['6','6.5'],'6.5 is exactly halfway between 6 and 7. The rule is that 5 rounds up, so it rounds to 7.'],
-  ['Which digit tells you how to round to the nearest whole number?','The tenths digit',['The tens digit','The ones digit'],'The tenths digit, just after the point, shows whether the number is past halfway to the next whole number.']])});}
+  ['Which digit tells you how to round to the nearest whole number?','The tenths digit',['The tens digit','The ones digit'],'The tenths digit shows if we are past halfway to the next whole number.']])});}
 
 /* ================= Compare decimals (Year 4) and Thousandths and three decimal places (Year 5) ================= */
 const PLC=['tenths','hundredths','thousandths'];
@@ -222,7 +222,7 @@ const cmpWalk=th=>it=>{const ss=strip(it.big).match(/\d+\.\d+/g);const dp=Math.m
   b('To compare fractions, make the bottom numbers the same. Then the parts are the same size, so the bigger top means the bigger fraction.'),
   b(...e1),
   b('Are 2/5 and 4/10 equal? 5 × 2 = 10, so 2/5 = 4/10. The tops match, so yes, they are equal.'),
-  b('To put fractions in order, change them all to the same bottom, then order the tops. 1/2, 3/8, 3/4: in eighths they are 4/8, 3/8, 6/8. Smallest first: 3/8, 1/2, 3/4.')]}),
+  b('Make the bottoms match. Then order the tops. Put 1/2, 3/8, 3/4 into eighths. We get 4/8, 3/8, 6/8. In order: 3/8, 1/2, 3/4.')]}),
  walk:it=>{const {f,L,eq,ord}=P(it);const need=f.filter(([,d])=>d!==L);const cv=need.map(x=>conv(x,L));const tops=f.map(([n,d])=>n*L/d);
   const pre=[b(`The bottom numbers are not all the same. Make them all ${L}: ${pln(L)}.`),
    b(`${need.map(([n,d])=>`${d} × ${L/d} = ${L}, so multiply the top of ${n}/${d} by ${L/d} as well`).join('. ')}. Then compare the tops. Careful: a bigger bottom number does not mean a bigger fraction.`)];
@@ -249,7 +249,7 @@ const cmpWalk=th=>it=>{const ss=strip(it.big).match(/\d+\.\d+/g);const dp=Math.m
   const {imp,d}=p;const q=Math.floor(imp/d);return[
    b(`How many whole ${d}s fit into ${imp}? Use the ${d} times table: find the biggest multiple of ${d} that is not more than ${imp}.`),
    b(`Whatever is left over is the top of the fraction. The bottom stays ${d}.`),
-   rv(`${q} × ${d} = ${q*d}, so ${q} wholes fit. ${imp} − ${q*d} = ${imp-q*d} left over. So ${imp}/${d} = ${A(it)}.`)]},
+   rv(`${q} × ${d} = ${q*d}, so ${q} whole${q>1?"s":""} fit${q>1?"":"s"}. ${imp} − ${q*d} = ${imp-q*d} left over. So ${imp}/${d} = ${A(it)}.`)]},
  cue:it=>{const p=P(it);return p.mix?`Each whole is ${p.d} ${pln(p.d)}. Multiply the wholes by ${p.d}, then add the ${p.n}.`:`How many whole ${p.d}s fit into ${p.imp}? What is left over?`},
  why:WHYS(K,[['Why is 1 3/4 the same as 7/4?','1 whole is 4 quarters, and 3 more quarters makes 7 quarters',['Because 1 + 3 + 4 = 8','Because 3 + 4 = 7, so the 1 does not count'],'One whole cut into quarters is 4 quarters. Add the 3 quarters: 4 + 3 = 7 quarters, 7/4.'],
   ['To change 17/5 into a mixed number, what do you ask first?','How many whole 5s fit into 17?',['What is 17 + 5?','What is 17 × 5?'],'3 fives make 15, with 2 left over. So 17/5 = 3 2/5.'],
@@ -260,17 +260,17 @@ const cmpWalk=th=>it=>{const ss=strip(it.big).match(/\d+\.\d+/g);const dp=Math.m
  const P=it=>{const [[a,h],[c,d]]=fracs(it.big);return{a,h,c,d,k:d/h}};
  fix('Add fractions with related denominators',{
  lesson:LES(K,()=>[
-  b('You can only add parts that are the same size. When one bottom number goes into the other, change the fraction with the SMALLER bottom so both bottoms match. Then add the tops.'),
+  b('You can only add parts that are the same size. So make both bottoms match. Change the fraction with the SMALLER bottom. Then add the tops.'),
   b('1/3 + 5/9: 3 goes into 9, because 3 × 3 = 9. So change 1/3 into ninths: multiply the top and the bottom by 3. 1 × 3 = 3, so 1/3 = 3/9.',V.frac(1,3)+V.frac(3,9)),
   b('5/9 is already in ninths, so it stays. Now add the tops: 3/9 + 5/9 = 8/9.',V.frac(8,9))]),
  walk:it=>{const {a,h,c,d,k}=P(it);return[
   b(`${h} goes into ${d}: ${h} × ${k} = ${d}. So change ${a}/${h} into ${pln(d)}: multiply its top by ${k} as well.`,V.frac(a,h)),
   b(`${c}/${d} is already in ${pln(d)}, so it stays. Then add the tops; the bottom stays ${d}. Careful: never add the bottoms.`),
-  rv(`${a} × ${k} = ${a*k}, so ${a}/${h} = ${a*k}/${d}. ${a*k} + ${c} = ${a*k+c}. So the answer is ${A(it)}${gcd(a*k+c,d)>1?`, which can also be written as ${frs(a*k+c,d)}`:''}.`,V.frac(a*k+c,d))]},
+  rv(`${a} × ${k} = ${a*k}. So ${a}/${h} = ${a*k}/${d}. ${a*k} + ${c} = ${a*k+c}. The answer is ${A(it)}${gcd(a*k+c,d)>1?`. That is the same as ${frs(a*k+c,d)}`:''}.`,V.frac(a*k+c,d))]},
  cue:it=>{const {a,h,d}=P(it);return `Change ${a}/${h} into ${pln(d)} first, then add the tops.`},
  why:WHYS(K,[['Why must you change 1/2 into quarters before adding 1/4?','You can only add parts that are the same size',['Because quarters are smaller','Because you must always change both fractions'],'Halves and quarters are different sizes. 1/2 = 2/4, and then 2 quarters + 1 quarter = 3 quarters.'],
   ['Which fraction do you change in 2/3 + 1/6?','2/3, into sixths',['1/6, into thirds','Both, into ninths'],'3 goes into 6, so change the fraction with the smaller bottom: 2/3 = 4/6. 1/6 stays.'],
-  ['Ben says 1/4 + 3/8 = 4/12. What went wrong?','He added the bottoms. 1/4 = 2/8, so it is 5/8.',['Nothing, he is right','He should have taken away'],'Change 1/4 into eighths: 2/8. Then 2/8 + 3/8 = 5/8. The bottoms are never added.']])});}
+  ['Ben says 1/4 + 3/8 = 4/12. What went wrong?','He added the bottoms. It is 5/8.',['Nothing, he is right','He should have taken away'],'Change 1/4 into eighths: 2/8. Then 2/8 + 3/8 = 5/8. We never add the bottoms.']])});}
 
 /* ================= Multiply fractions by whole numbers (Year 5) ================= */
 {const K='L:f-fr:Multiply fractions by whole numbers';
@@ -318,7 +318,7 @@ const cmpWalk=th=>it=>{const ss=strip(it.big).match(/\d+\.\d+/g);const dp=Math.m
  walk:it=>{const {xs,one,ip,fp}=P(it);const dg=one?+fp[1]:+fp[0];const lo=one?`${ip}.${fp[0]}`:ip;const hi=one?(+lo+0.1).toFixed(1):String(+ip+1);const up=dg>=5;
   return[b(`Rounding to ${one?'one decimal place: keep the tenths, and look at the hundredths digit':'the nearest whole number: look at the tenths digit'}, the digit just after the place you keep.`),
    b('If that digit is 5 or more, round up. If it is less than 5, round down. Careful: look at one digit only, the next one along.'),
-   rv(`${xs} is between ${lo} and ${hi}. The ${one?'hundredths':'tenths'} digit is ${dg}: ${up?'5 or more, so round up':'less than 5, so round down'}.${one&&up&&fp[0]==='9'?' 9 tenths and 1 more tenth make a whole, so the ones go up and the tenths become 0.':''} ${xs} rounds to ${A(it)}.`)]},
+   rv(`${xs} is between ${lo} and ${hi}. The ${one?'hundredths':'tenths'} digit is ${dg}. ${up?'5 or more: round up':'Less than 5: round down'}.${one&&up&&fp[0]==='9'?' 10 tenths make a whole. So the ones go up and the tenths become 0.':''} ${xs} rounds to ${A(it)}.`)]},
  cue:it=>P(it).one?'One decimal place: keep the tenths and look at the hundredths digit. 5 or more rounds up.':'Nearest whole number: look at the tenths digit. 5 or more rounds up.',
  why:WHYS(K,[['Why does 37.42 round to 37.4 to one decimal place?','The hundredths digit is 2, so it is nearer 37.4 than 37.5',['Because you always round down','Because 37.42 has two 4s'],'37.42 is between 37.4 and 37.5. 2 hundredths is less than halfway (5 hundredths), so it rounds down to 37.4.'],
   ['To round to one decimal place, which digit do you look at?','The hundredths digit',['The tenths digit','The ones digit'],'You keep the tenths, so you look at the next digit to the right: the hundredths.'],
@@ -374,10 +374,10 @@ const cmpWalk=th=>it=>{const ss=strip(it.big).match(/\d+\.\d+/g);const dp=Math.m
  walk:it=>{const {a,c,e,f,L,plus,A1,B1,r}=P(it);const vb=plus?'add':'take away',op=plus?'+':'−';
   let tail;const ans=A(it);
   if(r===0)tail=`${A1} − ${B1} = 0, so the answer is 0: the two fractions are the same size.`;
-  else if(r>=L){const w=Math.floor(r/L),m=r%L;tail=`${A1} ${op} ${B1} = ${r}, so ${r}/${L}. Make wholes: ${L} ${pln(L)} make 1 whole${m?`, so ${r}/${L} = ${w} ${m}/${L}${gcd(m,L)>1?`, and ${m}/${L} simplifies to ${frs(m,L)}`:''}`:''}. So the answer is ${ans}.`}
-  else tail=`${A1} ${op} ${B1} = ${r}, so ${r}/${L}. ${gcd(r,L)>1?`Simplify: divide the top and bottom by ${gcd(r,L)}.`:`${r}/${L} cannot be simplified.`} So the answer is ${ans}.`;
+  else if(r>=L){const w=Math.floor(r/L),m=r%L;tail=`${A1} ${op} ${B1} = ${r}. ${r}/${L} is ${m?'more than ':''}${w} whole${w>1?'s':''}.${m?` It is ${w} ${m}/${L}.${gcd(m,L)>1?` ${m}/${L} simplifies to ${frs(m,L)}.`:''}`:''} So the answer is ${ans}.`}
+  else tail=`${A1} ${op} ${B1} = ${r}. So it is ${r}/${L}. ${gcd(r,L)>1?`Simplify: divide the top and bottom by ${gcd(r,L)}.`:`${r}/${L} cannot be simplified.`} The answer is ${ans}.`;
   return[b(`Find the smallest number both ${c} and ${f} go into: count up in ${Math.max(c,f)}s until ${Math.min(c,f)} goes in too. It is ${L}.`),
-   b(`Change both fractions into ${pln(L)}: ${[[a,c],[e,f]].map(([x,y])=>y===L?`${x}/${y} is already in ${pln(L)}`:`multiply the top and bottom of ${x}/${y} by ${L/y}`).join(', and ')}. Then ${vb} just the tops. Careful: never ${vb} the bottoms.`),
+   b(`Change both fractions into ${pln(L)}. ${[[a,c],[e,f]].map(([x,y])=>y===L?`${x}/${y} is already in ${pln(L)}`:`For ${x}/${y}, multiply the top and bottom by ${L/y}`).join('. ')}. Then ${vb} just the tops. Never ${vb} the bottoms.`),
    rv(`${[[a,c,A1],[e,f,B1]].filter(([,y])=>y!==L).map(([x,y,z])=>`${x}/${y} = ${z}/${L}`).join(' and ')}. ${tail}`)]},
  cue:it=>{const {c,f}=P(it);return `Find the smallest number both ${c} and ${f} go into. Change both fractions, then work with the tops.`},
  why:WHYS(K,[['Why must the bottom numbers match before you add?','You can only add parts that are the same size',['Because the tops must match too','Because the answer must be in twelfths'],'Quarters and sixths are different sizes. Change both to twelfths, the same size, and then the tops can be added.'],
@@ -405,7 +405,7 @@ const cmpWalk=th=>it=>{const ss=strip(it.big).match(/\d+\.\d+/g);const dp=Math.m
  fix('Divide fractions by whole numbers',{
  lesson:LES(K,()=>[
   b('1/3 ÷ 2: share one third between 2. Cut each third into 2 equal pieces: the whole is now 6 pieces, so each piece is 1/6. So 1/3 ÷ 2 = 1/6.',V.frac(1,3)+V.frac(1,6)),
-  b('Dividing by a whole number cuts every part into that many pieces, so each piece is a fraction of the size. Multiply the BOTTOM by the number. The top stays the same. Then simplify.'),
+  b('Divide a fraction by a whole number, and every part is cut into that many pieces. So multiply the BOTTOM by the number. The top stays the same. Then simplify.'),
   b('2/9 ÷ 3: 9 × 3 = 27, so 2/27. And 4/9 ÷ 2: 9 × 2 = 18, so 4/18, which simplifies to 2/9.')]),
  walk:it=>{const [[a,c]]=fracs(it.big);const k=N(it.big).pop();const B=c*k,g=gcd(a,B);return[
   b(`Dividing by ${k} cuts every ${sng(c)} into ${k} equal pieces, so each piece is ${k===2?'half the size':'a '+sng(k)+' of the size'}.`),
@@ -422,7 +422,7 @@ const cmpWalk=th=>it=>{const ss=strip(it.big).match(/\d+\.\d+/g);const dp=Math.m
  lesson:LES(K,(ex,q)=>{const dv=other(q,['1/8','5/8'],x=>x);const n0=+dv[0];const r1=n0*10%8,r2=r1*10%8;return[
   b('A decimal is a fraction with a bottom of 10, 100 or 1000. So make the bottom 10, 100 or 1000, then write it as a decimal.'),
   b('7/20: 20 × 5 = 100, so multiply the top by 5 too: 7 × 5 = 35. 7/20 = 35/100 = 0.35.'),
-  b(`Or divide the top by the bottom. ${dv} means ${n0} ÷ 8. Write ${n0} as ${n0}.000 and use short division: ${n0*10} tenths ÷ 8 = ${Math.floor(n0*10/8)} remainder ${r1}, then ${r1*10} hundredths ÷ 8 = ${Math.floor(r1*10/8)} remainder ${r2}, then ${r2*10} thousandths ÷ 8 = ${r2*10/8}.`),
+  b(`Or divide the top by the bottom. ${dv} means ${n0} ÷ 8. Write ${n0} as ${n0}.000. ${n0*10} tenths ÷ 8 = ${Math.floor(n0*10/8)} remainder ${r1}. ${r1*10} hundredths ÷ 8 = ${Math.floor(r1*10/8)} remainder ${r2}. ${r2*10} thousandths ÷ 8 = ${r2*10/8}.`),
   b(`So ${dv} = ${(n0/8).toFixed(3)}. It works the other way too: 8 × 125 = 1000, so ${dv} = ${n0*125}/1000.`)]}),
  walk:it=>{const [[n,d]]=fracs(it.big);const B=d<=10&&10%d===0?10:100%d===0?100:1000;const k=B/d;return[
   b(`Make the bottom ${B}: what do you multiply ${d} by to get ${B}?`),
@@ -447,7 +447,7 @@ const cmpWalk=th=>it=>{const ss=strip(it.big).match(/\d+\.\d+/g);const dp=Math.m
   b(`${xs} has ${dp} decimal place${s}, so the answer must have ${dp} decimal place${s} too. Count ${dp} digit${s} from the right and put the point back. Careful: do not just copy where the point was.`),
   rv(`${W} × ${k} = ${W*k}. Put ${dp} decimal place${s} back: ${raw}${raw!==a?`, which is the same as ${a}`:''}. So ${xs} × ${k} = ${a}.`)]},
  cue:it=>{const {xs,dp}=P(it);return `Multiply without the point first, then give the answer ${dp} decimal place${dp===1?'':'s'}, like ${xs}.`},
- why:WHYS(K,[['Why is 0.4 × 8 equal to 3.2 and not 32?','0.4 is less than 1, so 8 lots of it is less than 8',['Because you always move the point','Because 4 × 8 = 32'],'4 tenths × 8 = 32 tenths, which is 3.2. Counting the decimal places keeps the answer the right size.'],
+ why:WHYS(K,[['Why is 0.4 × 8 equal to 3.2 and not 32?','0.4 is less than 1',['Because you always move the point','Because 4 × 8 = 32'],'4 tenths × 8 = 32 tenths, which is 3.2. Count the decimal places to keep the right size.'],
   ['How many decimal places does the answer to 1.25 × 3 have?','2, the same as 1.25',['1','3'],'1.25 has 2 decimal places, so the answer has 2: 125 × 3 = 375, so 3.75.'],
   ['2.6 × 4 is about how much?','About 12, because 2.6 is about 3',['About 100','About 1'],'Round 2.6 to 3: 3 × 4 = 12. The real answer, 10.4, is close, so it makes sense.']])});}
 
@@ -476,13 +476,13 @@ const cmpWalk=th=>it=>{const ss=strip(it.big).match(/\d+\.\d+/g);const dp=Math.m
  const PIC=[1,2,5,10,20,50,100,200];
  T.patch(K,{
  lesson:ex=>{ex=freshEx(K,ex);const out=[
-  b('Every coin and note shows how much it is worth. In our pictures, each one has its value written on it: 1p, 2p, 5p, 10p, 20p, 50p, £1, £2, and the notes £5 and £10.',`<div class="tv-row">${PIC.map(v=>coin(v)).join('')}${[500,1000].map(v=>note(v)).join('')}</div>`),
-  b('Coins look different too. The 1p and 2p are copper-coloured. The 20p and 50p have 7 flat sides. The £1 coin has 12 sides and two colours.'),
-  b('On real coins the value is often written in words, like TWO PENCE. Read it, and look at the colour and the shape.')];
+  b('Every coin tells you how much it is worth. Look for the number.',`<div class="tv-row">${PIC.map(v=>coin(v)).join('')}${[500,1000].map(v=>note(v)).join('')}</div>`),
+  b('Look at the shape and colour. The 1p and 2p are brown. The 20p has 7 sides.'),
+  b('Some coins use words, like two pence. Read the word.')];
   if(ex)out.push(tapOn(ex,`Your turn! Read each one. Which one is the ${val(ex)}?`,{pic:true}));return out},
  walk:it=>[b('Look at each coin or note. Read what it says, out loud.'),b(`We want ${val(it)}. Which one says ${val(it)}?`),T.pickRv(it,`This one says ${val(it)}.`)],
  cue:it=>`Read each one. Find the one that says ${val(it)}.`,
- why:MCS([['How can you tell a 2p coin from a 20p coin?','The 2p is round and copper-coloured. The 20p is silver with 7 flat sides.',['They look just the same','The 20p is always bigger'],'Read what it says, and look at the colour and the shape. The 2p is round and copper-coloured; the 20p is silver with 7 flat sides.'],
-  ['Is a bigger coin always worth more?','No. A 2p coin is bigger than a 10p coin, but it is worth less.',['Yes, bigger coins are worth more','Yes, but only silver ones'],'A coin is worth what it says on it, not how big it is. 2p is less than 10p.'],
-  ['Which is worth more, a £1 coin or a 50p coin?','The £1 coin',['The 50p coin, because 50 is a bigger number','They are worth the same'],'£1 is 100p, and 100p is more than 50p.']])});}
+ why:MCS([['Which coin is round and brown?','2p',['20p','50p'],'The 2p is round and brown. The 20p is silver with 7 sides.'],
+  ['Is a big coin always worth more?','No',['Yes'],'A 2p is bigger than a 10p. But it is worth less.'],
+  ['Which is worth more, £1 or 50p?','£1',['50p','The same'],'£1 is 100p. 100 is more than 50.']])});}
 })();

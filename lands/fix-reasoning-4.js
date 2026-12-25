@@ -30,14 +30,14 @@ const gen=key=>{const g=T.genFor(key);for(let i=0;i<30;i++){const x=g();if(x&&!x
   return[b(same?`The question asks for a word that means nearly the SAME as "${w}": a synonym, not the opposite.`:`The question asks for the OPPOSITE of "${w}": an antonym, not a word that means the same.`),
    b(`Put "${w}" in its sentence: "${put(w)}" Now swap in each choice. Which sentence ${same?'still means the same':'now says the opposite'}?`,card(...T.choices(it).map(x=>esc(put(x))))),
    b(same?`Watch out: one choice means the opposite of "${w}". It fits the sentence, but it is the trap.`:`Watch out: one choice means the same as "${w}". It fits the sentence, but it is the trap.`),
-   rv(same?`"${put0(ans)}" means the same as "${put0(w)}"${gl?`: ${w} means ${gl}, and so does ${ans}.`:'.'}${trap?` ${cap(trap)} is the opposite, so it is the trap.`:''} The answer is ${ans}.`
-    :`"${put0(ans)}" says the opposite of "${put0(w)}"${gl?`: ${w} means ${gl}, and ${ans} means the opposite.`:'.'}${trap?` ${cap(trap)} means the same, so it is the trap.`:''} The answer is ${ans}.`)]};
+   rv(same?`${cap(ans)} means the same as ${w}.${gl?` They both mean ${gl}.`:''}${trap?` ${cap(trap)} is the opposite. That is the trap.`:''} The answer is ${ans}.`
+    :`${cap(ans)} is the opposite of ${w}.${gl?` ${cap(w)} means ${gl}.`:''}${trap?` ${cap(trap)} means the same. That is the trap.`:''} The answer is ${ans}.`)]};
  const lesson=[b('Synonyms are words that mean nearly the SAME. Antonyms are words that mean the OPPOSITE.',C(['glad = happy (synonyms)','glad ↔ sad (antonyms)'])),
   b('Worked example: which word means the OPPOSITE of "shallow"? The choices are deep, narrow, wet and sandy.',C(['deep','narrow','wet','sandy'])),
   b('Step 1: say what the word means. Shallow water is not deep: you can stand up in it.'),
   b('Step 2: put each choice in a sentence. They all make sense, so making sense is not enough.',card('The pond is deep.','The pond is narrow.','The pond is wet.','The pond is sandy.')),
   b('Step 3: ask which one flips the meaning. Narrow, wet and sandy tell us other things about the pond. Only deep says the opposite of shallow, so the answer is deep.',C(['shallow ↔ deep ✓'])),
-  b('The trap: when the question asks for the SAME, one choice is usually the opposite, and when it asks for the OPPOSITE, one choice usually means the same. Read the word in capitals first.'),
+  b('Read the word in capitals first. If it says SAME, one choice is usually the opposite. If it says OPPOSITE, one choice usually means the same. That is the trap!'),
   tap('Your turn. Which word means nearly the SAME as "gigantic"? Try each one in "The giant had ___ boots."',big('Which word means nearly the SAME as "gigantic"?<br><i>The giant had ___ boots.</i>'),['tiny','massive','muddy','new'],'massive','Not that one. Which word keeps the meaning of "gigantic boots"?')];
  const why=T.mcs([['What is an antonym?','A word with the opposite meaning',['A word with the same meaning','A word that rhymes'],'An antonym has the opposite meaning, like hot and cold. A word with the same meaning is a synonym, and rhyming is about sound, not meaning.'],
   ['How can you test if two words are synonyms?','Swap one for the other in a sentence and see if the meaning stays',['See if they start with the same letter','Count their letters'],'"The pond is shallow" and "The pond is not deep" mean the same thing. If the meaning stays the same when you swap, the words are synonyms.'],
@@ -68,17 +68,17 @@ const gen=key=>{const g=T.genFor(key);for(let i=0;i<30;i++){const x=g();if(x&&!x
  const items=((LK.LANDS['a-rsn']||{}).BANK||{}).r5dice||[];const because=Object.fromEntries(items.map(i=>[i[0],i[4]]));
  const SOL={cube:['cube','square',4,'prism'],'square-based pyramid':['square-based pyramid','square',4,'pyramid'],'triangular prism':['triangular prism','triangle',3,'prism'],
   'pentagonal prism':['pentagonal prism','pentagon',5,'prism'],'hexagonal prism':['hexagonal prism','hexagon',6,'prism']};
- const DEF='A face is a flat surface, an edge is where two faces meet, and a vertex is a corner.';
+ const DEF='A face is a flat surface. An edge is where two faces meet. A vertex is a corner.';
  const steps=q=>{let m;
   if((m=q.match(/What is opposite (\d)\?/))){const n=+m[1];return{pre:[`Opposite faces of a dice always add up to 7. So ask: ${n} plus what makes 7?`],cue:`Opposite faces add up to 7. What goes with ${n} to make 7?`}}
-  if(/Two dice/.test(q))return{pre:['The bottom face is opposite the top face, so each bottom face is 7 take away its top face.','Work out the bottom face of each dice, then add the two bottoms. Careful: do not add the tops.'],cue:'Each bottom face is 7 take away its top face. Then add the two bottoms.'};
+  if(/Two dice/.test(q))return{pre:['The bottom face is opposite the top face. So take the top number away from 7.','Work out the bottom face of each dice, then add the two bottoms. Careful: do not add the tops.'],cue:'Each bottom face is 7 take away its top face. Then add the two bottoms.'};
   if(/four side faces/.test(q))return{pre:['All six faces of a dice add up to 1 + 2 + 3 + 4 + 5 + 6 = 21.','The top and bottom faces are opposite, so together they make 7. Take them away from 21.'],cue:'All six faces make 21. Take away the top and bottom pair.'};
   if((m=q.match(/How many (faces|edges|vertices)[^?]* does an? ([a-z -]+?) have\?/))){const what=m[1],[nm,pg,,kind]=SOL[m[2]]||SOL.cube;const pre=[DEF];let cue;
    if(nm==='cube'){if(what==='faces'){pre.push('Count the top and the bottom, then the faces round the sides.');cue='Count the top and bottom, then the sides.'}
     else if(what==='edges'){pre.push('Count the edges round the top, then round the bottom, then the edges going up the sides. Do not forget the hidden ones at the back.');cue='Count the edges in groups: top, bottom, then up the sides.'}
     else{pre.push('Count the corners on the top, then the corners on the bottom.');cue='Count the corners on top, then on the bottom.'}}
    else if(kind==='prism'){if(what==='faces'){pre.push(`A ${nm} has 2 ${pg} ends. Count them, then count the rectangle faces round the sides: one for each side of the ${pg}.`);cue='Count the two ends, then one side face for each side of an end.'}
-    else if(what==='edges'){pre.push(`Count the edges round one ${pg} end, then round the other end, then the edges joining the two ends.`);cue='Count the edges round each end, then the edges joining the ends.'}
+    else if(what==='edges'){pre.push(`Count the edges round one ${pg} end. Then count round the other end. Then count the edges joining the two ends.`);cue='Count the edges round each end, then the edges joining the ends.'}
     else{pre.push(`Count the corners on one ${pg} end, then on the other end.`);cue='Count the corners on each end.'}}
    else{if(what==='faces'){pre.push(`A ${nm} has 1 ${pg} base. Then it has one triangle face for each side of the base.`);cue='Count the base, then one triangle for each side of the base.'}
     else if(what==='edges'){pre.push('Count the edges round the base, then the edges sloping up to the top point.');cue='Count the edges round the base, then the sloping edges.'}
@@ -87,9 +87,9 @@ const gen=key=>{const g=T.genFor(key);for(let i=0;i<30;i++){const x=g();if(x&&!x
    return{pre,cue}}
   if(/half turn\. Where is its top edge/.test(q))return{pre:['A half turn is two quarter turns. Picture the top edge moving round a quarter turn to the side, then another quarter turn.'],cue:'A half turn is two quarter turns. Follow the top edge round.'};
   if((m=q.match(/clock hand at (\d+) turns a quarter turn/)))return{pre:[`A quarter turn is a quarter of the way round the clock: three hours. Count on clockwise from ${m[1]}, one hour at a time.`],cue:'Count on a quarter of the way round the clock, clockwise.'};
-  if((m=q.match(/clock hand at (\d+) turns three quarters/)))return{pre:[`A three-quarter turn is three quarter turns, and each quarter turn is three hours. Count on from ${m[1]}, one quarter turn at a time.`,'Careful: clockwise is the way the hands go round, so the numbers go up until you go past the top of the clock.'],cue:'Count on one quarter turn (3 hours) at a time, clockwise.'};
+  if((m=q.match(/clock hand at (\d+) turns three quarters/)))return{pre:[`A three-quarter turn is three quarter turns, and each quarter turn is three hours. Count on from ${m[1]}, one quarter turn at a time.`,'Clockwise is the way the hands go round. So the numbers go up until you go past the top of the clock.'],cue:'Count on one quarter turn (3 hours) at a time, clockwise.'};
   if((m=q.match(/clock hand at (\d+) turns 180°/)))return{pre:[`180° is a half turn, which is 6 hours on a clock. Count on 6 hours clockwise from ${m[1]}.`],cue:`A half turn is 6 hours on a clock. Count on from ${m[1]}.`};
-  if(/degrees .* three-quarter turn/.test(q))return{pre:['A whole turn is 360°, so a quarter turn is 360° ÷ 4 = 90°.','A three-quarter turn is 3 quarter turns. Add up three lots of 90°.'],cue:'A quarter turn is 90°. Add three of them.'};
+  if(/degrees .* three-quarter turn/.test(q))return{pre:['A whole turn is 360°. 360° ÷ 4 = 90°.','A three-quarter turn is 3 quarter turns. Add up three lots of 90°.'],cue:'A quarter turn is 90°. Add three of them.'};
   if(/looks the same after a half turn/.test(q))return{pre:['Imagine turning the page round halfway, so the top is at the bottom. Which letter still looks exactly the same?','Careful: a half turn is not a mirror flip. Turn each letter round; do not flip it over.'],cue:'Imagine turning the page round halfway. Which letter still looks the same?'};
   if(/line of symmetry/.test(q))return{pre:['A vertical line of symmetry is a fold line straight down the middle. Both halves must match exactly.','Imagine folding each letter down the middle. Which one has two matching halves?'],cue:'Imagine folding each letter straight down the middle.'};
   return{pre:['Picture the shape in your head and work it out one step at a time.'],cue:''}};
@@ -123,7 +123,7 @@ const gen=key=>{const g=T.genFor(key);for(let i=0;i<30;i++){const x=g();if(x&&!x
   const mp={};a.split('').forEach((c,i)=>mp[c]=code[i]);return{a,code,w,wc,back:!!back,mp}};
  const walk=it=>{const {a,code,w,wc,back,mp}=parts(it);
   const k=bc(`Make a key: write each letter of ${a} with its digit.`,C(a.split('').map((c,i)=>`${c} = ${code[i]}`)));
-  if(back)return[k,bc(`Now read the code ${wc} one digit at a time, and swap each digit for its letter from the key.`),
+  if(back)return[k,bc(`Now read the code ${wc} one digit at a time. Swap each digit for its letter from the key.`),
    bc('Careful: every choice uses the same letters, so check every letter in order, not just the first one.'),
    rc(`${wc.split('').map((d,i)=>`${d} is ${w[i]}`).join(', ')}. So ${wc} spells ${w}.`,C(wc.split('').map((d,i)=>`${d} = ${w[i]}`)))];
   return[k,bc(`Now spell ${w} one letter at a time, and look up each letter in the key.`),
