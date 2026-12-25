@@ -1,6 +1,6 @@
 /* Standalone iPad build only: offline app, grown-up gate, name, backup and restore. Loaded last. */
 (function(){
- var APPV='sm-91026f94b3';window.__APPV=APPV;/* 24 Dec 2026: the play log reads the app version from here (it loads before this file) */
+ var APPV='sm-5e5ddf1e56';window.__APPV=APPV;/* 24 Dec 2026: the play log reads the app version from here (it loads before this file) */
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   navigator.serviceWorker.register('sw.js').catch(function(){})}
 /* 17 Dec 2026 (her play log): iOS kept the app alive in the background overnight. At 06:31 she came back to the lesson card
@@ -19,15 +19,23 @@
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(function(p){persisted=p})}catch(e){}
  try{syncNote='Saved on this iPad.'}catch(e){}
 
- /* grown-up gate: after the hold, a sum a young child can't do yet. Open for 10 minutes once passed. */
+ /* grown-up gate, after the hold. 25 Dec 2026: the old question was a sum like 27 x 31, far too hard to do on the spot, and any
+    easier sum is one this app teaches her. Now it asks for the year the grown-up was born: nothing to set up and nothing to
+    forget. Any year that makes the person 18 to 100 opens it; a child's own birth year does not. The year is never stored or
+    logged. Five wrong years in a row and it rests for a minute, so mashing keys does not get in. Open for 10 minutes once passed. */
  var gateUntil=0,ov=document.createElement('div');ov.id='kgate';ov.hidden=true;document.body.appendChild(ov);
- var st=document.createElement('style');st.textContent='#kgate{position:fixed;inset:0;z-index:9999;background:rgba(20,14,50,.86);display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif}#kgate[hidden]{display:none}#kgate .b{background:#fff;border-radius:22px;padding:26px 30px;max-width:420px;text-align:center;color:#2a2160}#kgate input{font-size:30px;width:160px;text-align:center;padding:8px;border:3px solid #b197fc;border-radius:14px;margin:12px}#kgate button{font:inherit;font-size:20px;padding:10px 20px;margin:6px;border-radius:14px;border:0;background:#6a3fb5;color:#fff}#kgate button.no{background:#ddd;color:#333}.kpwa input[type=text]{font:inherit;font-size:20px;padding:8px;border-radius:10px;border:2px solid #b197fc;width:200px}.kpwa button{margin:4px}';document.head.appendChild(st);
- function gate(ok){var a=12+Math.floor(Math.random()*30),b=13+Math.floor(Math.random()*20);
-  ov.innerHTML='<div class="b"><h2>Grown-ups only</h2><p>What is '+a+' × '+b+'?</p><input id="kga" inputmode="numeric" autocomplete="off"><br><button id="kgo">Open</button><button class="no" id="kgx">Cancel</button><p id="kgm"></p></div>';ov.hidden=false;
-  var i=document.getElementById('kga');setTimeout(function(){i.focus()},50);
+ var st=document.createElement('style');st.textContent='#kgate{position:fixed;inset:0;z-index:9999;background:rgba(20,14,50,.86);display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif}#kgate[hidden]{display:none}#kgate .b{background:#fff;border-radius:22px;padding:26px 30px;max-width:420px;text-align:center;color:#2a2160}#kgate{align-items:flex-start}#kgate .b{margin-top:4vh;width:420px;box-sizing:border-box}#kgate h2{color:#2a2160;text-shadow:none;font-size:32px;margin:0 0 8px}#kgate p{font-size:22px;margin:8px 0}#kgm{min-height:28px}#kgate input{background:#fff;color:#2a2160;color-scheme:light}#kgate input{font-size:30px;width:160px;text-align:center;padding:8px;border:3px solid #b197fc;border-radius:14px;margin:12px}#kgate button{font:inherit;font-size:20px;padding:10px 20px;margin:6px;border-radius:14px;border:0;background:#6a3fb5;color:#fff}#kgate button.no{background:#ddd;color:#333}.kpwa input[type=text]{font:inherit;font-size:20px;padding:8px;border-radius:10px;border:2px solid #b197fc;width:200px}.kpwa button{margin:4px}';document.head.appendChild(st);
+ var gateBad=0,gateRest=0;
+ function gateYear(t){var y=new Date().getFullYear();return /^\d{4}$/.test(t)&&+t<=y-18&&+t>=y-100}
+ function gate(ok){
+  ov.innerHTML='<div class="b"><h2>Grown-ups only</h2><p>Type the year you were born.</p><input id="kga" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Year you were born"><br><button class="no" id="kgx">Cancel</button><p id="kgm" role="status"></p></div>';ov.hidden=false;
+  var i=document.getElementById('kga'),m=document.getElementById('kgm');setTimeout(function(){i.focus()},50);
   document.getElementById('kgx').onclick=function(){ov.hidden=true;ov.innerHTML=''};
-  document.getElementById('kgo').onclick=function(){if(+i.value===a*b){ov.hidden=true;ov.innerHTML='';gateUntil=Date.now()+600000;ok()}else{document.getElementById('kgm').textContent='Not quite. Try again.';i.value=''}}}
- window.__kgate={pass:function(){gateUntil=Date.now()+600000}};
+  i.oninput=function(){var t=i.value.replace(/\D/g,'');if(t!==i.value)i.value=t;if(t.length<4){if(t)m.textContent='';return}
+   if(Date.now()<gateRest){i.value='';m.textContent='Too many tries. Wait a minute.';return}
+   if(gateYear(t)){gateBad=0;ov.hidden=true;ov.innerHTML='';gateUntil=Date.now()+600000;ok();return}
+   i.value='';if(++gateBad>=5){gateBad=0;gateRest=Date.now()+60000;m.textContent='Too many tries. Wait a minute.'}else m.textContent='That year does not open it. Try again.'}}
+ window.__kgate={pass:function(){gateUntil=Date.now()+600000},lock:function(){gateUntil=0;gateBad=0;gateRest=0}};
  var go0=go;go=function(v){var args=arguments,self=this;if(v==='parent'&&VIEW!=='parent'&&Date.now()>gateUntil&&!window.__TEST_NOGATE){gate(function(){go0.apply(self,args)});return}return go0.apply(this,arguments)};
 
  /* backup and restore: every key this app keeps on the iPad */
