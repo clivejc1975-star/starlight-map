@@ -99,7 +99,11 @@ const whyWalk=q=>{const r=strip(q.why||q.help||'');const a=q.opts?strip(q.opts[q
  return[{text:'Look at each answer. Which one tells us why?'},{text:r},{text:`So the answer is: ${a}${/[.!?]$/.test(a)?'':'.'}`,reveal:true}]};
 T.walkFor=(key,item,full)=>{const sp=T.U[key];if(!sp||!sp.walk)return null;let b;try{b=item&&item.__why?whyWalk(item):sp.walk(item)}catch(e){console.warn('walk',key,e);return null}
  if(!b||!b.length)return null;if(full)return b;const pre=b.filter(x=>!x.reveal);return pre.length?pre:null};
-T.cueFor=(key,item,fallback)=>{const sp=T.U[key];if(!sp)return fallback||'';const c=typeof sp.cue==='function'?sp.cue(item):sp.cue;return c||fallback||''};
+/* 26 Dec 2026: a step's cue is a method cue for the step's own questions. An understanding ("why") question is a different
+   question, so it never gets the step's cue (it read it as one of the step's questions: "Jump on in tens from undefined.",
+   and on her iPad the days hint threw). A cue that throws gives no cue; a fallback that is a cue function is not text. */
+T.cueFor=(key,item,fallback)=>{const sp=T.U[key];const fb=typeof fallback==='string'?fallback:'';if(!sp||(item&&item.__why))return item&&item.__why?'':fb;
+ let c='';try{c=typeof sp.cue==='function'?sp.cue(item):sp.cue}catch(e){console.warn('cue',key,e);c=''}return (typeof c==='string'&&c)||fb};
 /* does a text name this question's answer (where the question itself does not)? used by the hint strip and by the teaching overlay */
 T.leaker=(key,item)=>{let ans='',an2='',q='';try{ans=strip(T.A?T.A(item):'').toLowerCase()}catch(e){}if(/^(this|that) one$/.test(ans.trim()))ans='';const sp=T.U[key];try{an2=sp&&sp.ans?strip(String(sp.ans(item))).toLowerCase():''}catch(e){}
  try{q=(strip(T.Q?T.Q(item):'')+' '+(item&&typeof item==='object'?['a','b','c','n','k','t'].map(f=>typeof item[f]==='number'?item[f]:'').join(' '):'')).toLowerCase()}catch(e){}

@@ -136,7 +136,10 @@ function midPlaced(){try{var d=document,n=0;
 var CHOICE='.bub,.lk-opt,.lp-tile,[data-v],[data-i],[data-p],[data-j],.tile,.key,.lk-opts button,#choices button,#lkO button,#pzO button';
 var AREA='#choices,#scene,#lkO,#pzO,.lk-panel,.lk-opts';
 var NOTCHOICE='.cnt,.slot,.lp-slot,.stone,.lk-pill,#lpNext,.hearb,.lk-say,.ear2,[data-say],.hear,.say,.lk-hear,#hear,#tch,#tchBtn,.tch-b,.tch-card-b';
+/* 26 Dec 2026: tapping the answer she just got right again, during the praise, is not a step of a new answer */
+var LASTC=null,LASTCT=0,RIGHTC=null,RIGHTQN=-1;function ckey(c){try{return c.tagName+'|'+(c.getAttribute('data-v')||'')+'|'+(c.textContent||'').trim().slice(0,40)}catch(e){return ''}}
 function accTap(el,t){try{if(!el||!el.closest)return;if(el.closest(NOTCHOICE)||isReplay(el)){CTRLT=t;return}var c=el.closest(CHOICE);if(!c||!c.closest(AREA)){if(hit(el))CTRLT=t;return}var qn=QN;
+ var ck=ckey(c);if(RIGHTC&&ck===RIGHTC&&qn===RIGHTQN){CTRLT=t;return}LASTC=ck;LASTCT=t;
  setTimeout(function(){try{if(JUDGET<t&&QN===qn&&!window.__tch){ACC++;BOOPRUN=0}}catch(x){}},450)}catch(e){}}
 function busy(){syncQ();return {placed:midPlaced(),acc:ACC}}
 var ISNAP=-1;
@@ -148,7 +151,7 @@ function markWrong(src){try{var t=now();JUDGET=t;var own=CARD&&!CARD.sent&&t-CAR
  BOOPRUN++;QWRONG++;if(own){CARD.run=BOOPRUN;CARD.wq=QWRONG}ev('wrong',{q:cut(lastQ,90),tap:LASTTAP,n:QWRONG,run:BOOPRUN,src:src});if(QWRONG===2)snap('wrong2',{q:cut(lastQ,90)})}catch(e){}}
 var LASTRIGHT=0;
 /* a right step (a tile in the right place) is not the end of the question: the question change resets the counts */
-function markRight(src){try{var t=now();JUDGET=t;BOOPRUN=0;if(window.__tch)return;if(t-LASTRIGHT<1500)return;LASTRIGHT=t;ev('right',{q:cut(lastQ,90),n:QWRONG,src:src})}catch(e){}}
+function markRight(src){try{var t=now();JUDGET=t;BOOPRUN=0;if(LASTC&&t-LASTCT<1500){RIGHTC=LASTC;RIGHTQN=QN}if(window.__tch)return;if(t-LASTRIGHT<1500)return;LASTRIGHT=t;ev('right',{q:cut(lastQ,90),n:QWRONG,src:src})}catch(e){}}
 /* teach cards: why each one opened, and what was on screen at that moment */
 function openCard(opt,beats){try{var b=busy(),w=WHY&&now()-WHY.t<2000?WHY:null;WHY=null;var show=now()-SHOWT<6000;
  var c={mode:opt.mode||'lesson',key:cut(opt.key||'',80),why:show?'show':w?w.why:'other',full:w&&w.full?1:undefined,n:beats.length,q:cut(lastQ,90),placed:b.placed,acc:b.acc,
@@ -193,7 +196,7 @@ try{var SI=Storage.prototype.setItem;if(!SI.__pl){Storage.prototype.setItem=func
 var BEAT=now(),BEATH=document.hidden;setInterval(function(){try{var t=now(),gap=t-BEAT;if(!document.hidden&&!BEATH&&gap>4000)ev('stall',{ms:gap,q:cut(lastQ,90),card:CARD?CARD.mode:undefined});BEAT=t;BEATH=document.hidden}catch(e){}},1000);
 /* the question change is checked again whenever something needs it (a card, hint or overlay at the start of a new question
    must not see the last question's steps), and every 700 ms */
-function syncQ(){try{var k=qkey();if(k!==lastQ){lastQ=k;QN++;QWRONG=0;ACC=0;BOOPRUN=0;QT=now();if(k!=='undefined|')ev('q',{q:cut(k,90)});setTimeout(layout,600)}}catch(e){}}
+function syncQ(){try{var k=qkey();if(k!==lastQ){lastQ=k;QN++;RIGHTC=null;QWRONG=0;ACC=0;BOOPRUN=0;QT=now();if(k!=='undefined|')ev('q',{q:cut(k,90)});setTimeout(layout,600)}}catch(e){}}
 setInterval(syncQ,700);
 /* ---------- answers (the app's own sounds: chime = right, boop = wrong). Most questions have 3 choices, so 2 wrong on one question = guessing ---------- */
 try{if(typeof tone==='function'){var tone1=tone;tone=function(fs){try{var s=(fs||[]).join(',');
