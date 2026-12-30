@@ -40,8 +40,9 @@ function progQ(rel){const P=rel?puzzle(4,3,6,1,true):puzzle(4,2,5,0,false)||puzz
  const say=rel?'Get the robot to the flower. It looks the way the yellow arrow points.':'Program the robot to reach the flower. Tap the arrows, then press Go.';
  return{key:(rel?'rel':'abs')+start+goal+[...rocks]+h0,say,html:gridHtml(n,cells,start,null,rel?h0:undefined),selfSpeak:false,
   mount:(box,answer)=>{let prog=[],first=true,busy=false;window.__ans=-1;
-   const draw=()=>{box.innerHTML=`<div class="cprog">${prog.length?prog.map(s=>`<span>${SYM[s]}</span>`).join(''):'<i>Your program</i>'}</div><div class="ckeys">${keys.map(s=>`<button class="lk-opt ck" data-s="${s}" aria-label="${SAYW[s]}">${SYM[s]}</button>`).join('')}<button class="lk-opt ck del" data-s="X" aria-label="Rub out">⌫</button><button class="lk-opt ck go" data-s="GO" aria-label="Go">▶ Go</button></div>`;
-    K.$$('.ck',box).forEach(b=>b.onclick=async()=>{if(busy)return;const s=b.dataset.s;if(s==='X'){prog.pop();return draw()}if(s!=='GO'){if(prog.length<12){prog.push(s);H.say(SAYW[s])}return draw()}
+   const row=()=>prog.length?prog.map(s=>`<span>${SYM[s]}</span>`).join(''):'<i>Your program</i>',paint=()=>{box.querySelector('.cprog').innerHTML=row()};/* 30 Dec 2026: only the program line is redrawn; redrawing the buttons stopped them being read aloud */
+   const draw=()=>{box.innerHTML=`<div class="cprog">${row()}</div><div class="ckeys">${keys.map(s=>`<button class="lk-opt ck" data-s="${s}" aria-label="${SAYW[s]}">${SYM[s]}</button>`).join('')}<button class="lk-opt ck del" data-s="X" aria-label="Rub out">⌫</button><button class="lk-opt ck go" data-s="GO" aria-label="Go">▶ Go</button></div>`;
+    K.$$('.ck',box).forEach(b=>b.onclick=async()=>{if(busy)return;const s=b.dataset.s;if(s==='X'){prog.pop();return paint()}if(s!=='GO'){if(prog.length<12){prog.push(s);H.say(SAYW[s])}return paint()}
      if(!prog.length){H.say('Tap some arrows first.');return}busy=true;const r=rel?runRel(n,start,h0,prog,rocks):runAbs(n,start,prog,rocks);await anim(rel?r.frames:r.path,rel);
      if(!r.bump&&r.p[0]===goal[0]&&r.p[1]===goal[1]){window.__next=null;H.right();answer(first);return}
      first=false;H.wrong();await H.say(r.bump?'Bump! Something is in the way. Fix your program and try again.':'Not at the flower yet. Look where it stopped, fix your program, and press Go again.');

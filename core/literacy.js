@@ -40,7 +40,7 @@ const maxWords=lv=>lv<5?3:lv<11?6:lv<14?9:999;
 const choiceWords=lv=>lv<11?3:maxWords(lv);
 function text(t,lv,practice){const ws=WORDS(t);if(!ws.length)return true;if(ws.length>(practice?maxWords(lv):choiceWords(lv)))return false;return ws.every(w=>word(w,lv))}
 const stages=()=>(typeof RSTG!=='undefined'?RSTG:[]);
-function level(){try{let n=0;const R=stages();while(n<R.length&&rWordsDone(n))n++;return n}catch(e){return 0}}
+function level(){try{let n=0;const R=stages();while(n<R.length&&rSolid(n))n++/* proved, not only completed: a stage finished with misses is still read to her */;return n}catch(e){return 0}}
 const LIT=window.LIT={word,text,level,WORDS,maxWords,choiceWords,
  lv:()=>window.__litLevel!=null?window.__litLevel:level(),
  need:t=>!text(t,LIT.lv())};

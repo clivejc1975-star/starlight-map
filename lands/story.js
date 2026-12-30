@@ -2,7 +2,7 @@
    Year 1: her own sentence about a picture. Year 2: a three-page story (beginning, middle, end) from a story spark.
    The app checks what it can check fairly: capital letters, end marks, spaces between words, i on its own, length, and in Year 2 a joining word and the past tense.
    It cannot judge spelling or ideas, so every piece is saved to her Story Book and listed on the grown-ups page for a grown-up to read with her.
-   A step is passed after 5 sentences (Year 1) or 3 stories (Year 2) that pass the checks, written on at least 2 different days; secure after 10 sentences or 5 stories on 3 or more days. */
+   A step is passed after one sentence (Year 1) or one story (Year 2) that passes the checks (29 Dec: one tile, one go); secure after 10 sentences or 5 stories on 3 or more days. */
 const STO=()=>S.sto||(S.sto={items:[]});
 const stoDay=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 const PICS=[['🦄🌈','a unicorn and a rainbow'],['🐶⚽','a dog with a ball'],['🐱🧶','a cat and some wool'],['🏰👑','a castle and a crown'],['🐸🌧️','a frog in the rain'],['🚀🌙','a rocket and the moon'],['🐝🌻','a bee on a flower'],['🎂🎈','a birthday party'],['🐳🌊','a whale in the sea'],['🦊🌲','a fox in the woods'],['⛄❄️','a snowman'],['🐉🔥','a dragon'],['🧁🍓','cakes and strawberries'],['🐧🧊','a penguin on the ice'],['🦋🌸','a butterfly and a flower'],['🚂🌄','a train in the hills']];
@@ -25,7 +25,7 @@ function stoChecks(t,y2){const out=[],ss=sents(t),wds=t.trim().split(/\s+/).filt
  return out}
 const stoN=(kind)=>STO().items.filter(x=>x.k===kind&&x.ok);
 const stoDays=(kind)=>new Set(stoN(kind).map(x=>x.d)).size;
-const stoPas=kind=>kind==='s'?stoN('s').length>=5&&stoDays('s')>=2:stoN('st').length>=3&&stoDays('st')>=2;
+const stoPas=kind=>kind==='s'?stoN('s').length>=1:stoN('st').length>=1;
 const stoSec=kind=>kind==='s'?stoN('s').length>=10&&stoDays('s')>=3:stoN('st').length>=5&&stoDays('st')>=3;
 const storyUnits=()=>[{y:1,name:'Write own sentences (Story Studio)',pas:stoPas('s'),sec:stoSec('s'),go:{t:'S',kind:'s'}},{y:2,name:'Write a short story (Story Studio)',pas:stoPas('st'),sec:stoSec('st'),go:{t:'S',kind:'st'}}];
 /* the big alphabet keyboard: one-shot capital key, space, marks, rub out */
@@ -43,7 +43,7 @@ function stoHome(){window.scrollTo(0,0);setGround('base');VIEW='sto';document.bo
  <button class="tile" style="--c:#2fc79c" id="sto3"><span class="emo">📚</span><span class="nm">My Story Book</span><span class="nm" style="font-size:16px;opacity:.8">${STO().items.length} pieces</span></button></div>
  <div class="row" style="margin-top:22px"><button class="pill" id="bkf">${ico('back')} Back to Bee Garden</button></div></section>`;
  $('#bkf').onclick=()=>go('bee');$('#sto1').onclick=()=>stoPick();$('#sto3').onclick=()=>stoBook();
- $('#sto2').onclick=()=>{if($('#sto2').classList.contains('lock')){say('Write five of your own sentences first, on two different days!');return}stoSpark()}}
+ $('#sto2').onclick=()=>{if($('#sto2').classList.contains('lock')){say('Finish the one before first!');return}stoSpark()}}
 function stoPick(){const ps=shuffle(PICS).slice(0,3);app.innerHTML=`<section class="band"><h2>Pick a picture</h2><p class="lede">What would you like to write about?</p><div class="tiles">${ps.map((p,i)=>`<button class="tile" style="--c:${RB[i*2]}" data-i="${i}"><span class="emo" style="font-size:80px">${p[0]}</span></button>`).join('')}</div></section>`;
  say('Pick a picture to write about.');app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>stoWrite({k:'s',pic:ps[+b.dataset.i]}))}
 function stoSpark(){const sp={hero:pick(HERO),place:pick(PLACE),prob:pick(PROB)};

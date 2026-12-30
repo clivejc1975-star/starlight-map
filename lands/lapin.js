@@ -86,11 +86,12 @@ G['e-words']=()=>{const[w,p,art]=pick(SPELL);const ls=[...w],extra=shuffle([...'
     if(c===ls[pos]){K.$('#lps'+pos,box).textContent=c;b.disabled=true;b.classList.add('gone');pos++;if(pos>=ls.length){window.__tile=-1;window.__next=null;H.right();fr(w);answer(first)}else setAns()}
     else{b.classList.add('no');setTimeout(()=>{b.className='lk-opt word lp-tile'},400);H.wrong();first=false;const g=K.$$('.lp-tile',box)[window.__tile];g&&g.classList.add('glow')}})}}};
 
-/* plan: words first for each topic; a topic's chats join once its words are passed (9 of the last 10) */
+/* plan: words first for each topic; a topic's chats join once its words are passed (PROVE, core/util.js). Topics take turns, so the same kind of question never comes three times running (29 Dec) */
 function plan(si){const step=L.STEPS[si];if(step.id==='frw')return K.plan(L.id,step.skills,6);const out=[];const topics=[...new Set(step.skills.map(id=>id.slice(2)))];
- const due=step.skills.filter(id=>K.checkDue(L.id,id));due.slice(0,1).forEach(id=>{for(let i=0;i<3;i++)out.push({id,check:true})});
+ const due=L.STEPS.flatMap(s=>s.skills).filter(id=>K.checkDue(L.id,id)).sort((a,b)=>(K.sk(L.id,b).chk.weak||0)-(K.sk(L.id,a).chk.weak||0));due.slice(0,1).forEach(id=>{for(let i=0;i<3;i++)out.push({id,check:true})});
  const passed=t=>{const s=K.sk(L.id,'w-'+t);return s.done||!!s.chk};
- topics.forEach(t=>{const w='w-'+t,c='c-'+t;if(!passed(t)){out.push({id:w},{id:w},{id:w})}else{if(!K.sk(L.id,c).done)out.push({id:c},{id:c});if(!K.sk(L.id,w).done)out.push({id:w})}});
+ const per=topics.map(t=>{const w='w-'+t,c='c-'+t,q=[];if(!passed(t))q.push({id:w},{id:w},{id:w});else{if(!K.skPassed(L.id,c))q.push({id:c},{id:c},{id:c});else if(!K.sk(L.id,c).done)q.push({id:c});if(!K.sk(L.id,w).done)q.push({id:w})}return q});
+ for(let i=0;i<3;i++)per.forEach(q=>q[i]&&out.push(q[i]));
  if(out.length<5)topics.forEach(t=>out.push({id:'c-'+t}));return out.slice(0,6).map(x=>({check:false,...x}))}
 
 const css=`.lp-ask{display:flex;align-items:center;gap:18px;justify-content:center}.lp-bun{font-size:110px;line-height:1}
@@ -117,7 +118,7 @@ L.open=app=>{const ci=K.curStep(L);
  K.$('#lpGo').onclick=()=>K.round(app,L,ci,{...cfg(app),G:G2},plan(ci));
  K.$$('.lk-step',app).forEach(b=>b.onclick=()=>{const i=+b.dataset.step;if(!K.stepOpen(L,i)){H.say('Finish the one before first!');return}K.round(app,L,i,{...cfg(app),G:G2},plan(i))});
  H.say('Lapin is waiting to chat with you!').then(()=>fr('Bonjour {KID} !'))};
-L.G=G2;L.SKN=NAME;L.plan=plan;
+L.G=G2;L.SKN=NAME;L.plan=plan;L.canAsk=id=>id[0]!=='c'||!L.STEPS.some(s=>s.skills.includes('w-'+id.slice(2)))||K.skPassed(L.id,'w-'+id.slice(2));/* a topic's chats wait for its words */
 L.demo=(app,id)=>K.round(app,L,0,{...cfg(app),G:G2},[{id,check:false}]);
 K.register(L);K.feed(L);
 })();

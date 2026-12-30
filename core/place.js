@@ -1,7 +1,7 @@
 /* ---------- PLACEMENT CHECK (6 Dec 2026) ----------
    A short check a grown-up starts, so a fresh start does not make her redo what she already knows.
    Competency only (the parent's rule): a step opens only when she proves it here, never by age, year or date.
-   Standard (stricter per guess than 9 of 10):
+   Standard (3 now, 3 more later):
      ladders and French: 3 right first time now opens the step "placed"; 3 more right first time in her next rounds
      confirm it; any miss before that takes the credit back and she does the step the normal way.
      reading: 6 right first time across the stage's words (no later check exists for reading stages).
@@ -40,7 +40,7 @@ PL.ladStep=first=>{const P=R.place,x=R.items[R.q],L=LADS[P.w];if(P.end||!x)retur
  if(first){P.k++;if(P.k>=NEED){if(PL.credit(P.w,x.s))P.cred.push(x.s);P.k=0;P.miss=0;P.s=firstOpen(P.w,x.s+1);if(P.s<L.length)P.tried.push(P.s)}}
  else{P.miss++;P.k=0}
  if(P.miss>=2){P.end='miss';return}if(P.s>=L.length){P.end='top';return}if(P.asked>=MAXQ){P.end='max';return}
- R.items.push({s:P.s,it:L[P.s].gen(),tag:'place'});R.len++};
+ R.items.push({s:P.s,it:freshQ(P.w,P.s,setKeys(),semKey(x.it)),tag:'place'});R.len++};
 const _lvlRec=lvlRec;lvlRec=function(w,first,q){if(R&&R.place)return;return _lvlRec.apply(this,arguments)};
 const _eng=engineAfter;engineAfter=function(first){if(R&&R.place)return;return _eng.apply(this,arguments)};
 const _done=done;done=function(first,line){if(R&&R.place){if(R.place.type==='lad')PL.ladStep(first);else if(R.place.type==='tab')PL.tabStep(first)}return _done.apply(this,arguments)};
@@ -75,12 +75,12 @@ PL.lkRun=land=>{const L=LK.LANDS[land];if(!L)return PL.hub('French is not in thi
  if(!todo.length)return PL.hub('All of '+L.name+' is already passed.');
  const P=PL.lk={type:'lk',land,ix:0,todo,k:0,miss:0,asked:0,cred:[]};const app=document.getElementById('app');VIEW='play';document.body.dataset.v='land';setGround('isl');
  const used=new Set();
- const next=()=>{if(PL.lk!==P)return;const id=P.todo[P.ix];const Q=LK.fresh(L,id,L.G,used);window.__lkQ=Q;
+ const next=()=>{if(PL.lk!==P)return;const id=P.todo[P.ix];const Q=LK.fresh(L,id,L.G,used,P.last);P.last=Q.__k;window.__lkQ=Q;
   app.innerHTML=`<div class="lk">${LK.topbar(null,LK.pips(Math.max(P.asked+1,6),P.asked))}<div class="pz-chip lk-chip">✔ Quick check · ${(L.NM&&L.NM[id])||(L.SKN&&L.SKN(id))||id}</div>
    <p class="lk-q">${Q.say}</p>${Q.html?`<div class="lk-panel">${Q.html}</div>`:''}<div class="lk-opts" id="lkO"></div></div>`;
   LK.wireTop(()=>{PL.lk=null;PL.hub()},()=>Q.say);if(!Q.selfSpeak)H.say(Q.say,Q.lang?{lang:Q.lang}:{});
   const answered=async first=>{if(PL.lk!==P)return;LK.rec(land,id,first);P.asked++;if(first){H.addStar(1);P.k++;
-    if(P.k>=NEED){const s=LK.sk(land,id);if(!s.done&&!s.chk){s.chk={due:LK.today(),r:[]};s.pl=1;P.cred.push(id)}P.k=0;P.miss=0;P.ix++}}
+    if(P.k>=NEED){const s=LK.sk(land,id);if(!s.done&&!s.chk){s.chk={due:LK.today(),r:[]};s.pl=1}if(!P.cred.includes(id))P.cred.push(id);P.k=0;P.miss=0;P.ix++}}
    else{P.miss++;P.k=0}H.save();
    await Promise.all([H.say(first?'Yes!':(Q.why||'Good try.')),LK.wait(first?1100:1600)]);if(PL.lk!==P)return;
    if(P.miss>=2)P.end='miss';else if(P.ix>=P.todo.length)P.end='top';else if(P.asked>=MAXQ)P.end='max';

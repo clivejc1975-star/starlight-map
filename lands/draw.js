@@ -97,7 +97,7 @@ function guided(app,si,les){const sk=skillOfStep(si);let k=0,first=true,tries=0;
    `<circle cx="${guide[0][0]}" cy="${guide[0][1]}" r="13" fill="#6ee7a8" stroke="#fff" stroke-width="3"/>`};
  const check=()=>{const mine=B.st.strokes.slice(mark);const r=judge(guide,mine);window.__judge=r;
   if(r.ok){if(K.checkDue(L.id,sk))K.recCheck(L.id,sk,first);else K.rec(L.id,sk,first);if(first)H.addStar(1);H.right();k++;
-   if(k>=les.s.length){window.__guide=null;return colour(app,si,les)}H.say(pick(['Lovely!','Beautiful line!','Perfect!','Well done!'])).then(()=>{});setTimeout(show,700)}
+   if(k>=les.s.length){/* 29 Dec 2026: one finished drawing completes the tile */if(!K.skPassed(L.id,sk)){K.sk(L.id,sk).chk={due:K.today(),r:[],weak:1};H.save()}window.__guide=null;return colour(app,si,les)}H.say(pick(['Lovely!','Beautiful line!','Perfect!','Well done!'])).then(()=>{});setTimeout(show,700)}
   else if(mine.length>=3||(mine.length&&r.stray>.6)){first=false;tries++;redo(true)}};
  const redo=(auto)=>{/* wipe just this step's lines */const keep=B.st.strokes.slice(0,mark);B.clear();keep.forEach(s=>{B.st.strokes.push(s);for(let i=1;i<s.length;i++){B.x.strokeStyle='#ff5fa2';B.x.lineWidth=9;B.x.beginPath();B.x.moveTo(...s[i-1]);B.x.lineTo(...s[i]);B.x.stroke()}});
   if(auto)H.say('Let\'s try that one again. Follow the dots from the green spot.')};

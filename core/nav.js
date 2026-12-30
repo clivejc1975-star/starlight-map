@@ -30,8 +30,8 @@ function home(){setGround(null);const p=piecesDone();
 
 function world(w){if(w==='wri')return wLand();if(w==='rea')return rLand();if(w==='fair')return fairWorld();if(w==='bee')return beeWorld();const FW=w.startsWith('f-')?STALLS.find(f=>'f-'+f.id===w):null;setGround(FW?'base':w);const W=FW?{what:FW.what,sign:'✦',name:FW.name}:WORLDS[w];let tiles='';
  if(LADS[w]){const L=LADS[w];
-  tiles=L.map((l,i)=>{const open=stepOpen(w,i),s=ST(w,i),done=!!s.p,c=RB[i%7],ok=s.h.slice(-10).reduce((a,b)=>a+b,0);
-   return `<button class="tile ${open?'':'lock'}" style="--c:${c}" data-i="${i}">${done?spr('crown','sp cr'):''}${open?'':`<svg class="lk"><use href="#i-lock"/></svg>`}<span class="num">${i+1}</span><span class="nm">${l.name}</span><span class="meter"><i style="width:${done?100:ok/9*100}%"></i></span></button>`}).join('')}
+  tiles=L.map((l,i)=>{const open=stepOpen(w,i),s=ST(w,i),done=!!s.p,c=RB[i%7];
+   return `<button class="tile ${open?'':'lock'}" style="--c:${c}" data-i="${i}">${done?spr('crown','sp cr'):''}${open?'':`<svg class="lk"><use href="#i-lock"/></svg>`}<span class="num">${i+1}</span><span class="nm">${l.name}</span><span class="meter"><i style="width:${done?100:PROVE.frac(s.h,PROVE.LAD)*100}%"></i></span></button>`}).join('')}
  else{const st=w==='mul'?MSTG:DSTG;
   tiles=ORDER.map((k,i)=>{const open=tableOpen(w,k),t=TB(w,k),c=RB[i%7];
    return `<button class="tile ${open?'':'lock'}" style="--c:${c}" data-k="${k}">${t.done>=st.length?spr('crown','sp cr'):''}${open?'':`<svg class="lk"><use href="#i-lock"/></svg>`}<span class="num">${k}</span><span class="nm">${NAMES[k]}</span><span class="pips">${st.map((_,s)=>`<i class="${s<t.done?'on':''}"></i>`).join('')}</span></button>`}).join('')}

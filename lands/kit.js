@@ -17,21 +17,21 @@ K.register=L=>{K.LANDS[L.id]=L};
 
 /* ---------- progress and mastery ----------
    Every land has STEPS: [{id,name,yr,skills:[ids]}]. A skill is mastered when
-   9 of her last 10 first-try answers are right AND she then gets a 3-question check right on a later day. */
+   she gets a run of 4 right first time, or 5 of her last 6 (PROVE in core/util.js), AND she then gets a 3-question check right on a later day. */
 K.st=land=>{const S=H.S;S.lands=S.lands||{};return S.lands[land]||(S.lands[land]={sk:{},seen:{}})};
 K.sk=(land,id)=>{const L=K.st(land);return L.sk[id]||(L.sk[id]={h:[],done:false,chk:null,n:0})};
-K.rec=(land,id,ok)=>{const s=K.sk(land,id);s.n++;s.h.push(ok?1:0);if(s.h.length>10)s.h.shift();
- if(!s.done&&!s.chk&&s.h.length>=10&&s.h.reduce((a,b)=>a+b,0)>=9){const d=new Date(window.__today||Date.now());d.setDate(d.getDate()+1);s.chk={due:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),r:[]}}
+K.rec=(land,id,ok,run)=>{const s=K.sk(land,id);s.n++;s.h.push(ok?1:0);if(s.h.length>10)s.h.shift();
+ if(!s.done&&!s.chk&&PROVE.ok(s.h,run||PROVE.ISL)){const d=new Date(window.__today||Date.now());d.setDate(d.getDate()+1);s.chk={due:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),r:[]}}
  H.save()};
 K.checkDue=(land,id)=>{const s=K.sk(land,id);return !s.done&&s.chk&&K.today()>=s.chk.due};
 K.recCheck=(land,id,ok)=>{const s=K.sk(land,id);if(!s.chk)return;s.chk.r.push(ok?1:0);
- if(!ok){s.chk=null;s.h=s.h.slice(-5)} // missed the later-day check: earn it again
+ if(!ok){if(s.pl){s.chk=null;s.h=[]}else{s.chk.r=[];s.chk.weak=1}} // missed the check: it keeps coming back until 3 right in a row; the finished tile stays finished (a placement credit is still taken back)
  else if(s.chk.r.length>=3){s.done=true;s.chk=null}
  H.save()};
 K.stepDone=(L,i)=>L.STEPS[i].skills.every(id=>K.sk(L.id,id).done);
 /* 6 Dec: a step she has already started stays open when a new step is slotted in before it */
 /* parent rule 6 Dec 2026: content opens on competency only, never on age, school year or the calendar. The next step opens as soon as
-   every skill of this one is PASSED (9 of the last 10 right first time), the same rule as the maths ladders. The later-day check still
+   every skill of this one is PASSED (PROVE, core/util.js), the same rule as the maths ladders. The later-day check still
    comes, to make a skill secure, but it no longer holds the next step back. */
 K.skPassed=(land,id)=>{const k=K.sk(land,id);return !!(k.done||k.chk)};
 K.stepPassed=(L,i)=>L.STEPS[i].skills.every(id=>K.skPassed(L.id,id));
@@ -105,7 +105,7 @@ K.stepCards=(L,skillNames)=>{const nx=L.STEPS.findIndex((s,i)=>K.stepOpen(L,i)&&
    the round practises THAT skill (a due check of it first). K.focus is set and cleared around one synchronous tap, so it never leaks. */
 K.focusPlan=(land,skills,n)=>{const f=K.focus;if(!f||f.land!==land||!skills.includes(f.id))return null;const out=[];
  if(K.checkDue(land,f.id))for(let i=0;i<3;i++)out.push({id:f.id,check:true});while(out.length<(n||5))out.push({id:f.id,check:false});return out};
-K.plan=(land,skills,n)=>{const fp=K.focusPlan(land,skills,n);if(fp)return fp;const out=[];const L0=K.LANDS[land];const all=L0?[...new Set(skills.concat(L0.STEPS.flatMap(x=>x.skills)))]:skills;/* a check that is due comes up wherever she is in the land */const due=skills.filter(id=>K.checkDue(land,id)).concat(all.filter(id=>!skills.includes(id)&&K.checkDue(land,id)));
+K.plan=(land,skills,n)=>{const fp=K.focusPlan(land,skills,n);if(fp)return fp;const out=[];const L0=K.LANDS[land];const all=L0?[...new Set(skills.concat(L0.STEPS.flatMap(x=>x.skills)))]:skills;/* a check that is due comes up wherever she is in the land */const due=skills.filter(id=>K.checkDue(land,id)).concat(all.filter(id=>!skills.includes(id)&&K.checkDue(land,id))).sort((a,b)=>(K.sk(land,b).chk.weak||0)-(K.sk(land,a).chk.weak||0));
  if(due.length){const id=due[0];for(let i=0;i<3;i++)out.push({id,check:true})}
  const todo=skills.filter(id=>!K.sk(land,id).done&&!K.sk(land,id).chk);const pool=todo.length?todo:skills;
  const sc=id=>{const h=K.sk(land,id).h;return h.length?h.reduce((a,b)=>a+b,0)/h.length:0};
@@ -120,23 +120,41 @@ K.plan=(land,skills,n)=>{const fp=K.focusPlan(land,skills,n);if(fp)return fp;con
 /* no repeats: an item is never asked twice in a round, and the items asked in her last rounds are avoided until the pool runs out.
    Only an item she got wrong comes back, three questions later, with its answers shuffled. */
 K.qkey=Q=>{const t=(Q.key||((Q.say||'')+'#'+(Q.html||'')+'#'+(Q.opts&&Q.opts[Q.ans]!=null?Q.opts[Q.ans]:'')));let h=5381;for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36)};
-K.fresh=(L,id,G,used)=>{const st=K.st(L.id),rec=st.recent||(st.recent=[]);let best=null,bs=Infinity;
- for(let i=0;i<40;i++){const Q=G[id](),k=K.qkey(Q);const sc=used.has(k)?1e9:rec.lastIndexOf(k);if(sc<bs){best=Q;best.__k=k;bs=sc}if(sc<0)break}
- best.__dup=bs===1e9;used.add(best.__k);rec.push(best.__k);if(rec.length>40)rec.splice(0,rec.length-40);return best};
+K.fresh=(L,id,G,used,last)=>{const st=K.st(L.id),rec=st.recent||(st.recent=[]);let best=null,bs=Infinity;
+ for(let i=0;i<40;i++){const Q=G[id](),k=K.qkey(Q);const sc=k===last?2e9:used.has(k)?1e9:rec.lastIndexOf(k);if(sc<bs){best=Q;best.__k=k;bs=sc}if(sc<0)break}
+ best.__dup=bs>=1e9;used.add(best.__k);rec.push(best.__k);if(rec.length>40)rec.splice(0,rec.length-40);return best};
 /* audit 5 Dec: the speaker buttons (hear) are shuffled WITH the cards (they used to say another card's name); a mount that renders from `this` can be reshuffled too */
 K.again=Q=>{if(!Q.opts||(Q.mount&&!Q.reshuffle))return null;const idx=K.shuffle(Q.opts.map((_,i)=>i));return Object.assign({},Q,{opts:idx.map(i=>Q.opts[i]),hear:Array.isArray(Q.hear)?idx.map(i=>Q.hear[i]):Q.hear,ans:idx.indexOf(Q.ans)})};
-K.round=(app,L,si,cfg,force)=>{const step=L.STEPS[si];const plan=(K.focusPlan(L.id,step.skills,cfg.n||(force&&force.length)||5)||force||K.plan(L.id,step.skills,cfg.n||5)).slice();const R={q:0,got:0,plan,line:'',used:new Set()};L.R=R;
- const next=()=>{if(L.R!==R)return;if(R.q>=R.plan.length)return finish();const it=R.plan[R.q];let Q=it.again||K.fresh(L,it.id,cfg.G,R.used);
+/* 29 Dec 2026, one tile one set (core/util.js): the round asks every skill of the step she has not passed, a few times each and taking
+   turns, drops a skill once it is proved, asks up to 2 more when that would prove it, and K.close completes the step at the end.
+   A skill that was not proved gets its check straight away: K.plan puts it at the start of her next rounds in this land until it is right.
+   K.proof and K.fit run after each answer, before R.q moves on. */
+K.need=n=>n<=1?PROVE.ISL:n===2?3:2;
+K.proof=(L,it,first,R)=>{if(it.check)K.recCheck(L.id,it.id,first);else if(!(it.again&&first))K.rec(L.id,it.id,first,R.tgt&&R.tgt.includes(it.id)?R.need:0)/* the retry of a question just missed is practice, not proof */};
+K.fitStart=(L,si,R)=>{const f=K.focus,skills=L.STEPS[si].skills,foc=f&&f.land===L.id&&skills.includes(f.id)?[f.id]:null;const tgt=(foc||skills).filter(x=>!K.skPassed(L.id,x));
+ if(!tgt.length||R.plan.length<2){R.tgt=null;return}
+ const ready=x=>!L.canAsk||L.canAsk(x),need=K.need(tgt.length),own=[];for(const part of[tgt.filter(ready),tgt.filter(x=>!ready(x))])for(let i=0;i<need;i++)part.forEach(id=>own.push({id,check:false}));
+ R.tgt=tgt;R.need=need;R.n={};R.plan=R.plan.filter(x=>x.check||!skills.includes(x.id)).concat(own)};
+K.fit=(L,R,it)=>{const id=it.id;if(R.tgt&&R.plan.slice(0,R.q+1).filter(x=>!x.check).length>=14){R.plan=R.plan.slice(0,R.q+1);return}/* a hard set stops at 14; what is left comes back later */if(!R.tgt||it.check||it.again||!R.tgt.includes(id))return;R.n[id]=(R.n[id]||0)+1;const head=R.plan.slice(0,R.q+1);let rest=R.plan.slice(R.q+1);
+ if(K.skPassed(L.id,id))rest=rest.filter(x=>x.check||x.id!==id);
+ else if(!rest.some(x=>x.id===id&&!x.check&&!x.again)&&PROVE.left(K.sk(L.id,id).h,R.need)<=R.need+2-R.n[id])rest.push({id,check:false});
+ R.plan=head.concat(rest)};
+K.close=(L,R)=>{if(!R.tgt)return;R.tgt.forEach(id=>{if(!K.skPassed(L.id,id))K.sk(L.id,id).chk={due:K.today(),r:[],weak:1}});R.tgt=null;H.save()};
+/* 29 Dec 2026: a missed question comes back later, never straight away. When the set has run out of others, the retry moves back one place, or is dropped. */
+K.turn=R=>{const it=R.plan[R.q];if(it&&it.again&&it.again.__k===R.last){if(R.q+1<R.plan.length)R.plan.splice(R.q,2,R.plan[R.q+1],it);else R.plan.length=R.q}return R.plan[R.q]};
+K.round=(app,L,si,cfg,force)=>{const step=L.STEPS[si];const plan=(K.focusPlan(L.id,step.skills,cfg.n||(force&&force.length)||5)||force||K.plan(L.id,step.skills,cfg.n||5)).slice();const R={q:0,got:0,plan,line:'',used:new Set()};L.R=R;K.fitStart(L,si,R);
+ const next=()=>{if(L.R!==R)return;const it=K.turn(R);if(!it)return finish();let Q=it.again||K.fresh(L,it.id,cfg.G,R.used,R.last);
   /* audit: if this skill has no unused question left, practise another skill of the step instead of asking the same thing again */
-  if(!it.again&&Q.__dup){for(const o of K.shuffle(step.skills.filter(x=>x!==it.id&&cfg.G[x]))){const Q2=K.fresh(L,o,cfg.G,R.used);if(!Q2.__dup){Q=Q2;it.id=o;break}}}R.line=Q.sayAs||Q.say;window.__lkQ=Q;
+  if(!it.again&&Q.__dup){for(const o of K.shuffle(step.skills.filter(x=>x!==it.id&&cfg.G[x]))){const Q2=K.fresh(L,o,cfg.G,R.used,R.last);if(!Q2.__dup){Q=Q2;it.id=o;break}}}R.last=Q.__k;R.line=Q.sayAs||Q.say;window.__lkQ=Q;
   app.innerHTML=`<div class="lk ${cfg.cls||''}">${K.topbar(null,K.pips(R.plan.length,R.q))}<div class="pz-chip lk-chip">${it.check?'⭐ Memory check · ':''}${cfg.chip(it.id)}</div>
    <p class="lk-q">${Q.say}</p>${Q.html?`<div class="lk-panel">${Q.html}</div>`:''}<div class="lk-opts" id="lkO"></div></div>`;
   K.wireTop(()=>{L.R=null;cfg.back()},()=>R.line);if(!Q.selfSpeak)H.say(Q.sayAs||Q.say,Q.lang?{lang:Q.lang}:{});
-  const answered=async first=>{if(L.R!==R)return;if(it.check)K.recCheck(L.id,it.id,first);else K.rec(L.id,it.id,first);if(first){R.got++;H.addStar(1)}
+  const answered=async first=>{if(L.R!==R)return;K.proof(L,it,first,R);if(first){R.got++;H.addStar(1)}
    else if(!it.again&&!it.check){const a=K.again(Q);if(a)R.plan.splice(Math.min(R.q+3,R.plan.length),0,{id:it.id,check:false,again:a})}
+   K.fit(L,R,it);
    await Promise.all([H.say(first?(Q.yes||K.pick(cfg.praise||['Brilliant!','Yes!','Clever you!','Spot on!'])):(Q.why||'Now you know!'),first&&cfg.praiseLang?{lang:cfg.praiseLang}:{}),K.wait(first?1300:1800)]);if(!first&&cfg.afterWrong&&L.R===R)await cfg.afterWrong(Q);R.q++;next()};
   if(Q.mount)Q.mount(K.$('#lkO'),answered);else K.ask(K.$('#lkO'),Q,answered)};
- const finish=()=>{H.fanfare();app.innerHTML=`<div class="lk lk-done"><div class="pz-box" style="font-size:130px;line-height:1">${cfg.endIcon||'🏆'}</div><h2>${cfg.endTitle||'Well done!'}</h2><p class="lede">${R.got} of ${R.plan.length} right first time.</p><div class="lk-row"><button class="lk-big" id="lkA">🔁 Play again</button><button class="lk-pill" id="lkB">↩ Back</button></div></div>`;
+ const finish=()=>{K.close(L,R);H.fanfare();app.innerHTML=`<div class="lk lk-done"><div class="pz-box" style="font-size:130px;line-height:1">${cfg.endIcon||'🏆'}</div><h2>${cfg.endTitle||'Well done!'}</h2><p class="lede">${R.got} of ${R.plan.length} right first time.</p><div class="lk-row"><button class="lk-pill" id="lkA">🔁 Play again</button><button class="lk-big" id="lkB">↩ Back</button></div></div>`;
   K.$('#lkA').onclick=()=>K.round(app,L,si,cfg,L.plan?L.plan(si):undefined);/* audit: replay the step she chose, with the land's own plan */K.$('#lkB').onclick=()=>cfg.back();H.say(`${cfg.endTitle||'Well done'}! ${R.got} right first time.`);cfg.onEnd&&cfg.onEnd(R)};
  next()};
 const st=document.createElement('style');st.textContent='.lk-chip{display:inline-block;padding:4px 14px;border-radius:16px;background:#1f2366;border:3px solid #3d4299;color:#ffe48a;font-weight:600;margin-bottom:6px}';document.head.appendChild(st);

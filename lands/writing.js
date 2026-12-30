@@ -128,7 +128,7 @@ function wLand(){setGround('wri');
 function wstage(s){setGround('wri');const g=WSTG[s];
  const tiles=g.items.map((it,i)=>{const open=wItemOpen(s,i),t=S.wri.t[wkey(s,i)],c=RB[i%7];
   return `<button class="tile wtile ${open?'':'lock'}" style="--c:${c}" data-i="${i}" aria-label="${wLabel(it)}">${t&&t.d?spr('crown','sp cr'):''}${open?'':`<svg class="lk"><use href="#i-lock"/></svg>`}${wGlyph(it)}<span class="nm">${wLabel(it)}</span></button>`}).join('');
- app.innerHTML=`<section class="band"><h2>${g.name}</h2><p class="lede">${wDoneN(s)} of ${g.items.length} done. Each one is three goes: watch and join the stars, join them again, then try on your own.</p><div class="tiles">${tiles}</div>
+ app.innerHTML=`<section class="band"><h2>${g.name}</h2><p class="lede">${wDoneN(s)} of ${g.items.length} done. Watch, join the stars, then try on your own.</p><div class="tiles">${tiles}</div>
  <div class="row" style="margin-top:22px"><button class="pill" id="bk">${ico('back')} Back to Star Writing</button></div></section>`;
  $('#bk').onclick=()=>go('world','wri');
  app.querySelectorAll('.wtile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(b.classList.contains('lock')){say('Write the one before first!');b.animate([{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'none'}],300);return}wStart(s,i)})}
@@ -221,7 +221,7 @@ function wRound(){const tok=R,it=R.it,m=R.q;pips();
  R.T=Tracer($('#wbox'),it,m===2?2:1,{done:h=>wRoundDone(h),stroke:()=>tone([700,940],.07),hint:t=>{const n=Date.now();if(!R.lastHint||n-R.lastHint>4000){R.lastHint=n;say(t.replace('Oops! ',''))}}});
  window.__wt=R.T;
  (async()=>{await say(R.line);if(R!==tok)return;if(m===0&&R.q===0&&R.T&&!R.T.on&&R.T.si===0&&R.T.i===0)R.T.playDemo()})()}
-async function wRoundDone(h){const tok=R;R.help+=h;S.stars++;R.got++;R.q++;const t=WT(R.s,R.i);t.r++;t.h+=h;save();hud();pips();chime();
+async function wRoundDone(h){const tok=R;R.help+=h;S.stars++;R.got++;R.q++;const t=WT(R.s,R.i);t.r++;t.h+=h;/* 29 Dec 2026: a first go with no slips goes straight to on your own; a slip still gets the second guided go */if(R.q===1&&h===0)R.q=2;save();hud();pips();chime();
  const g=sv('g',{class:'wpop'},R.T.svg);const vb=R.T.svg.viewBox.baseVal;svUse(wSprite(R.it),vb.x+vb.width-70,110,110,g);
  $('#sub').textContent=praise();await Promise.all([say(praise()),wait(1500)]);if(R!==tok)return;
  if(R.q<R.len)wRound();else wFinish()}

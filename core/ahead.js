@@ -8,8 +8,8 @@ const passed=(w,i)=>!!ST(w,i).p;
 const curStep=w=>{const L=LADS[w];for(let i=0;i<L.length;i++)if(!passed(w,i))return i;return L.length};
 const stepOpen=(w,i)=>(S.unlockAll||i===0||passed(w,i-1)||passed(w,i))&&(!window.LIT||LIT.gateOK(w,i));/* literacy 7 Dec: a step whose answers ARE reading (which spelling is right) also needs her proved reading level */
 const nPassed=w=>LADS[w].reduce((s,_,i)=>s+(passed(w,i)?1:0),0);
-const MASTER=(h)=>h.length>=10&&h.slice(-10).reduce((a,b)=>a+b,0)>=9;
-function toMaster(h){h=h.slice(-10);let n=0;while(!MASTER(h)&&n<12){h.push(1);if(h.length>10)h.shift();n++}return n}
+const MASTER=h=>PROVE.ok(h,PROVE.LAD);
+const toMaster=h=>PROVE.left(h,PROVE.LAD);
 /* a later-day check: 3 right first time on a day after the step was passed */
 function checkRec(s,first){if(!s.p||s.sec&&!s.ref)return;if(s.p>=today()&&!s.ref)return;if(first){s.rc++;if(s.rc>=3){s.sec=true;s.ref=false;s.rc=0}}else{s.rc=0;if(s.sec){s.sec=false;s.ref=true}}}
 function stepRec(w,i,first){const s=ST(w,i);s.h.push(first?1:0);if(s.h.length>10)s.h.shift();
@@ -18,7 +18,7 @@ function stepRec(w,i,first){const s=ST(w,i);s.h.push(first?1:0);if(s.h.length>10
 function reviewRec(w,i,first){const s=ST(w,i);s.rv=Date.now();if(s.p)checkRec(s,first)}
 function reviewPicks(w,cur){const L=LADS[w],due=[],old=[];
  for(let i=0;i<L.length;i++){if(i===cur)continue;const s=ST(w,i);if(!s.p)continue;if(s.ref||(!s.sec&&s.p<today()))due.push(i);else old.push(i)}
- if(due.length){due.sort((a,b)=>ST(w,a).rv-ST(w,b).rv);const out=[];for(let j=0;j<3;j++)out.push(due[j%due.length]);return out}
+ if(due.length){due.sort((a,b)=>(ST(w,b).ref?1:0)-(ST(w,a).ref?1:0)||ST(w,a).rv-ST(w,b).rv);/* steps that need more work first */const out=[];for(let j=0;j<3;j++)out.push(due[j%due.length]);return out}
  if(!old.length)return[];old.sort((a,b)=>ST(w,a).rv-ST(w,b).rv);return[old[0]]}
 /* migrate saved progress from the old 7-level ladder: old levels count as passed, with a quick check due */
 const MIG={add:[[0,1],[2],[4],[7],[8,10],[11,12],[15]],sub:[[0,1],[2],[4],[7],[8,10],[11,12],[15]]};
@@ -63,13 +63,24 @@ function advStart(id,dry){
  return false}
 
 /* ---------- comet challenge and warm-up, inside a round of adding or taking away ---------- */
-function engineAfter(first){const r=R;if(!r||!LADS[r.w])return;const x=r.items[r.q];if(!x)return;
+/* 29 Dec 2026, one tile one set: the set ends as soon as the step is proved (reviews of older steps stay), gets up to 2 more
+   questions when that would prove it, and never runs past 12. finish() then completes the step whatever happened. */
+function roundFit(){const r=R;if(!r||!LADS[r.w]||r.comet!==undefined||r.lvl===undefined)return;const rest=r.items.slice(r.q+1);
+ if((r.newPass||[]).includes(r.lvl)){if(!r.fit){r.fit=true;r.warm=false;r.items=r.items.slice(0,r.q+1).concat(rest.filter(x=>x.tag==='rev'));r.len=r.items.length}return}
+ if(r.q+1>=12&&rest.length){r.items=r.items.slice(0,r.q+1);r.len=r.items.length;return}
+ if(rest.length||r.q+1>=12||passed(r.w,r.lvl))return;const own=r.items.filter(x=>!x.tag&&x.s===r.lvl).length;if(toMaster(ST(r.w,r.lvl).h)>8-own)return;
+ r.items.push({s:r.lvl,it:freshQ(r.w,r.lvl,setKeys(),semKey(r.items[r.q].it))});r.len=r.items.length}
+/* the set is over and the step was not proved: it completes, and comes back in later sets until she gets 3 right first time */
+function stepClose(r){if(r.lvl===undefined||r.place||passed(r.w,r.lvl))return;const s=ST(r.w,r.lvl);s.p=today();s.ref=true;s.rc=0;s.sec=false;(r.newPass=r.newPass||[]).push(r.lvl)}
+const nearQ=r=>[r.items[r.q],r.items[r.q+1]].filter(Boolean).map(i=>semKey(i.it));/* what a warm-up would stand between */
+function engineAfter(first){engineStep(first);roundFit()}
+function engineStep(first){const r=R;if(!r||!LADS[r.w])return;const x=r.items[r.q];if(!x)return;
  if(x.tag==='comet'){r.cometRes.push(first);return}
  if(x.tag==='rev')return;
- if(x.tag==='warm'){r.warmRun=first?r.warmRun+1:0;if(r.warmRun>=3||r.warmN>=5){r.warm=false}else{r.warmN++;r.items.splice(r.q+1,0,{s:x.s,it:LADS[r.w][x.s].gen(),tag:'warm'});r.len++}return}
+ if(x.tag==='warm'){r.warmRun=first?r.warmRun+1:0;if(r.warmRun>=3||r.warmN>=5){r.warm=false}else{r.warmN++;r.items.splice(r.q+1,0,{s:x.s,it:freshQ(r.w,x.s,setKeys(),nearQ(r)),tag:'warm'});r.len++}return}
  const fast=Date.now()-(r.t0||0)<9000;
  if(first){r.wrongRun=0;r.run=fast?r.run+1:0}else{r.run=0;r.wrongRun++}
- if(r.wrongRun>=2&&r.lvl>0&&!r.warm){r.warm=true;r.warmRun=0;r.warmN=1;r.wrongRun=0;r.items.splice(r.q+1,0,{s:r.lvl-1,it:LADS[r.w][r.lvl-1].gen(),tag:'warm'});r.len++;return}
+ if(r.wrongRun>=2&&r.lvl>0&&!r.warm){r.warm=true;r.warmRun=0;r.warmN=1;r.wrongRun=0;r.items.splice(r.q+1,0,{s:r.lvl-1,it:freshQ(r.w,r.lvl-1,setKeys(),nearQ(r)),tag:'warm'});r.len++;return}
  if(r.run>=5&&!r.cometTried){const L=LADS[r.w];let n=r.lvl+1;while(n<L.length&&passed(r.w,n))n++;if(n<L.length)r.offer=n}}
 function cometOffer(){return new Promise(res=>{const o=document.createElement('div');o.className='offer';o.id='comet';
  o.innerHTML=`<div class="cel">${spr('star','sp comet')}<h3>Comet challenge!</h3><p>You're flying, {KID}! Try three bigger ones?</p><div class="row"><button class="big go" id="cyes">${ico('wand')} Yes please!</button><button class="big" id="cno">Not now</button></div></div>`;
@@ -89,11 +100,11 @@ function subjText(s){if(!s.started)return 'Not started yet.';const u=s.u,firstOp
  const secTxt=s.sec>0?`Secure up to ${s.sec%1?'part of ':'the end of '}${yWhere(s.sec%1?s.sec:s.sec-1)}.`:'Nothing secure yet.';
  return `${secTxt} ${firstOpen?`Working on: ${firstOpen.name} (${YNAME[firstOpen.y]}).`:'Everything in the app is done.'}`}
 function ladRows(w){const c=curStep(w);return LADS[w].map((l,i)=>{const s=ST(w,i),k=s.h.slice(-10).reduce((a,b)=>a+b,0);
- const st=s.p?(s.sec?'✔ Secure':s.ref?'Needs a refresh':s.p<today()?'Quick check due':'Passed today, check tomorrow'):stepOpen(w,i)?(s.h.length?`${k} of last ${Math.min(10,s.h.length)} right`:'Open'):'Locked';
+ const st=s.p?(s.sec?'✔ Secure':s.ref?'Needs a refresh':s.p<today()?'Quick check due':'Passed today, check tomorrow'):stepOpen(w,i)?(s.h.length?`${k} of last ${Math.min(10,s.h.length)} right, ${toMaster(s.h)} more to pass`:'Open'):'Locked';
  return `<tr class="${i===c?'now':''}"><td>${i+1}. ${l.name}</td><td>${YNAME[l.y]}</td><td>${st}</td></tr>`}).join('')}
 function aheadHTML(){const sy=schoolYear(),[t0,t1]=target(),subs=subjects();
  return `<h2>How far ahead is {KID}?</h2>
- <p class="who">{KID} is in <b>${YNAME[sy]}</b> (${YAGE[sy]}). Her target is <b>two years ahead: ${YNAME[t0]} to ${YNAME[t1]}</b>. It moves up on its own each September. Every step is gated on mastery: 9 of her last 10 right first time, then 3 right first time on a later day before it counts as secure.</p>
+ <p class="who">{KID} is in <b>${YNAME[sy]}</b> (${YAGE[sy]}). Her target is <b>two years ahead: ${YNAME[t0]} to ${YNAME[t1]}</b>. It moves up on its own each September. One set completes a step. If she did not get 5 in a row right first time (or 6 of 7), it is marked Needs a refresh and comes back inside later sets; every step needs 3 right first time on a later day before it counts as secure.</p>
  <div class="key"><span><i style="background:var(--gold)"></i>Secure</span><span><i style="background:repeating-linear-gradient(90deg,rgba(255,228,138,.65) 0 6px,transparent 6px 10px)"></i>Passed, check due / working on</span><span><i style="border:3px dashed #2fc79c"></i>Her target</span><span><i style="background:#ff5fa2;width:5px"></i>Where school is</span></div>
  ${subs.map(s=>{const v=verdict(s);return `<div class="lad"><div class="hd"><b>${s.n}</b><span class="verdict ${v[0]}">${v[1]}</span></div>${trackHTML(s)}<p>${subjText(s)}</p>${SNOTE[s.id]?`<p class="gap">${SNOTE[s.id]}</p>`:''}</div>`}).join('')}
  <p class="note">Years follow the England National Curriculum (2014) and the Department for Education's ready-to-progress guidance. A new national curriculum is due from September 2028, and the year labels will need checking against it then. The page only rates what the app teaches.</p>`}
@@ -208,7 +219,7 @@ function dashHTML(){const sy=schoolYear(),[t0,t1]=target(),cols=Math.max(7,t1+1)
   const lab=sec===n?'✓ Secure':pas===n?'Passed, check due':pas?`${pas} of ${n} passed`:`0 of ${n}`;
   return `<button class="dc dgo ${sec===n?'done':pas?'part':'zero'} ${cls}" data-y="${y}" aria-label="${r.n}, ${YNAME[y]}: open the lessons"><b>${lab}</b><span class="mb"><i class="s" style="width:${sec/n*100}%"></i><i class="p" style="width:${(pas-sec)/n*100}%"></i></span><small>${st?`teaches ${cov} of ${st.length}`:'ahead of the curriculum'}</small></button>`};
  return `<h2>{KID}'s progress by subject</h2>
- <p class="who">{KID} is in <b>${YNAME[sy]}</b> (${YAGE[sy]}). Her target is <b>${YNAME[t0]} to ${YNAME[t1]}</b>, two years ahead, and it moves up each September. A step is <b>passed</b> at 9 of her last 10 right first time, and <b>secure</b> after 3 more right on a later day. "Teaches 3 of 4" means the app covers 3 of the 4 curriculum topics for that year. Tap a subject to see every topic. Science, geography, history, art, music and reasoning have no two-years-ahead target: they are measured by how widely and deeply she covers the National Curriculum, so Today's adventure never picks them as behind.</p>
+ <p class="who">{KID} is in <b>${YNAME[sy]}</b> (${YAGE[sy]}). Her target is <b>${YNAME[t0]} to ${YNAME[t1]}</b>, two years ahead, and it moves up each September. A step is <b>passed</b> when she finishes one set of it, and <b>secure</b> after 3 more right first time in later sets. What she got wrong comes back inside those sets. "Teaches 3 of 4" means the app covers 3 of the 4 curriculum topics for that year. Tap a subject to see every topic. Science, geography, history, art, music and reasoning have no two-years-ahead target: they are measured by how widely and deeply she covers the National Curriculum, so Today's adventure never picks them as behind.</p>
  <div class="key"><span><i class="k s"></i>Secure</span><span><i class="k p"></i>Passed, check due</span><span><i class="k tg"></i>Her target years</span><span><i class="k sc"></i>Her school year</span><span><i class="k nt"></i>Not yet taught in the app</span></div>
  <div class="dash">${CURR.map(g=>`<div class="dg-g">${g.g}</div>${head}${g.rows.map(r=>{const units=r.src?r.src():null;return `<div class="dg-r" data-r="${r.id}"><button class="dn">${r.n}</button>${range(cols).map(y=>cell(r,y,units)).join('')}</div><div class="dg-x" id="dx-${r.id}" hidden></div>`}).join('')}`).join('')}</div>
  <p class="note">Years follow the England National Curriculum (2014), with the Early Years goals for Reception, summarised per year. A new national curriculum is due from September 2028, so the year labels will need checking then. Off-screen learning isn't recorded here.</p>`}

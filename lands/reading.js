@@ -62,17 +62,18 @@ const STORY=[
  {after:12,whole:true,t:'All About Owls',p:[['Owls are birds that are awake at night and sleep in the day.','🦉🌙','When are owls awake?',['at night','in the morning','at lunchtime'],'retrieve'],['They have very big eyes, which help them to see in the dark.','🦉👀','Why do owls have big eyes?',['to see in the dark','to look pretty','to find water'],'infer'],['An owl can turn its head almost all the way round.','🦉🔄','Can an owl turn its head a long way?',true],['Owls fly very quietly, so mice and voles do not hear them coming.','🦉🐁','Why is it useful for owls to fly quietly?',['so mice do not hear them','so they do not wake up','so they can sing'],'infer'],['A baby owl is called an owlet.','🦉🐣','What is a baby owl called?',['an owlet','a chick','a kitten'],'retrieve']]},
  {after:13,whole:true,t:'The Lost Gold Key',p:[['Old Mrs Badger could not find the gold key to her front door.','🦡🔑🚪','What had Mrs Badger lost?',['her gold key','her money','her hat'],'retrieve'],['She looked behind the clock and under every chair, but it was not there.','🕰️🪑','Where did she look first?',['behind the clock','in the garden','under the bed'],'sequence'],['Poor Mrs Badger sat down on the floor, because she was so tired.','🦡😓','Why did she sit on the floor?',['she was tired','she was hungry','she was happy'],'infer'],['Just then, a kind little mouse popped out of a hole in the wall.','🐭🕳️','Who came to help?',['a kind mouse','a big bear','a fox'],'retrieve'],['"I saw something shiny in the flowerpot," said the mouse.','🐭✨🌷','Where had the mouse seen something shiny?',['in the flowerpot','on the roof','in the river'],'retrieve'],['There was the key! Mrs Badger had put it there after watering the flowers.','🔑🌷','How did the key get into the flowerpot?',['Mrs Badger left it there','the mouse hid it','the wind blew it'],'infer'],['To say thank you, she gave the mouse half of her cheese sandwich.','🦡🥪🐭','What happened at the end?',['she shared her sandwich','she lost the key again','the mouse ran away'],'sequence']]}
 ];
-/* A word is known after 2 first-try answers. On recap stages below her school band, 1 is enough, so she can test out fast. */
+/* A word is known when right first time and never missed; once missed, it needs 2 (29 Dec 2026; it was 2 for every word, 34 answers for a 17-word stage). */
 const BANDS=['','Pink','Red','Yellow','Blue','Green'];
 const BANDOPEN={'':1,Pink:1,Red:3,Yellow:6,Blue:7,Green:8}; // Little Wandle: Pink = Phase 2, Red = Phase 3, Yellow = Phase 4, Blue and up = Phase 5
-const below=s=>s<(BANDOPEN[S.rea.band]??1);
 const rHist=s=>(S.rea.h||(S.rea.h={}))[s]||(S.rea.h[s]=[]);
-/* test-out: on stages below her school band, 9 of her last 10 answers right first time passes the stage */
-const rTested=s=>{if(!below(s))return false;const h=(S.rea.h&&S.rea.h[s]||[]).slice(-10);return h.length>=10&&h.reduce((a,b)=>a+b,0)>=9};
+/* a stage is proved by a run of different words right first time (PROVE in core/util.js): 8, or 12 for tricky words */
+const rRun=s=>Math.min(RSTG[s].items.length,RSTG[s].kind==='tricky'?PROVE.TRICKY:PROVE.READ);
+const rLeft=s=>rWordsDone(s)?0:Math.min(RSTG[s].items.length-rKnownN(s),PROVE.left(S.rea.h&&S.rea.h[s]||[],rRun(s)));
+const rTested=s=>PROVE.ok(S.rea.h&&S.rea.h[s]||[],rRun(s));
 const rkey=(s,i)=>s+'-'+i, RK=(s,i)=>S.rea.k[rkey(s,i)]||(S.rea.k[rkey(s,i)]={ok:0,bad:0});
-const rKnown=(s,i)=>(S.rea.k[rkey(s,i)]?.ok||0)>=2;
+const rKnown=(s,i)=>factOK(S.rea.k[rkey(s,i)]);
 const rKnownN=s=>RSTG[s].items.filter((_,i)=>rKnown(s,i)).length;
-const rWordsDone=s=>rTested(s)||rKnownN(s)>=RSTG[s].items.length||!!(S.rea.pl&&S.rea.pl[s]);/* placement check (core/place.js): 6 right first time on the spot */
+const rSolid=s=>rTested(s)||rKnownN(s)>=RSTG[s].items.length||!!(S.rea.pl&&S.rea.pl[s]);const rWordsDone=s=>rSolid(s)||!!(S.rea.one&&S.rea.one[s]);/* rea.one: one finished set completes a stage (29 Dec 2026) *//* placement check (core/place.js): 6 right first time on the spot */
 const rShown=s=>rWordsDone(s)?RSTG[s].items.length:rKnownN(s);
 const RTOTAL=RSTG.reduce((n,g)=>n+g.items.length,0)+STORY.length;
 const rAllDone=()=>RSTG.reduce((n,_,s)=>n+rShown(s),0)+STORY.filter((_,b)=>S.rea.st[b]).length;
@@ -99,12 +100,19 @@ function rShell(cls=''){setGround('rea');app.innerHTML=`<section class="band pla
  <p class="sub" id="sub"></p><div class="scene" id="scene"></div><div class="choices" id="choices"></div></section>`;
  $('#pback').onclick=()=>go('world','rea');$('#hear').onclick=()=>R&&say(R.line)}
 function rLine(t){$('#sub').textContent=t;R.line=t;return say(t)}
-function rStart(s){const g=RSTG[s],idx=range(g.items.length);const weak=shuffle(idx.filter(i=>!rKnown(s,i))),strong=shuffle(idx.filter(i=>rKnown(s,i)));
- const len=Math.min(6,idx.length),q=weak.slice(0,strong.length?len-1:len);while(q.length<len&&strong.length)q.push(strong.pop());while(q.length<len)q.push(weak[q.length%Math.max(1,weak.length)]??0);
- R={w:'rea',s,kind:g.kind,items:shuffle(q),q:0,got:0,len,again:new Set()};VIEW='play';document.body.dataset.v='play';rShell();rNext()}
-function rNext(){pips();$('#choices').innerHTML='';$('#scene').innerHTML='';const i=R.items[R.q];R.i=i;R.first=true;R.lock=false;({word:rWord,tricky:rTricky,sent:rSent})[R.kind](RSTG[R.s].items[i])}
-function rRec(first){const e=RK(R.s,R.i),h=rHist(R.s);h.push(first?1:0);if(h.length>10)h.shift();if(first)e.ok++;else{e.bad++;noteMiss('Reading: '+rLabel(R.s,R.i))}}
-async function rDone(first,line){const tok=R;rRec(first);if(first){S.stars++;R.got++}else if(!R.again.has(R.i)){R.again.add(R.i);R.items.push(R.i);R.len++}R.q++;save();hud();pips();
+function rStart(s){const g=RSTG[s],idx=range(g.items.length);const weak=shuffle(idx.filter(i=>!rKnown(s,i))).sort((a,b)=>(S.rea.k[rkey(s,a)]?1:0)-(S.rea.k[rkey(s,b)]?1:0))/* words she hasn't met come first */,strong=shuffle(idx.filter(i=>rKnown(s,i)));
+ const was=rWordsDone(s),len=Math.min(was?6:PROVE.READ,idx.length),q=weak.slice(0,len);while(q.length<len&&strong.length)q.push(strong.pop());while(q.length<len)q.push(weak[q.length%Math.max(1,weak.length)]??0);
+ /* one tile, one set (29 Dec 2026): 8 words complete the stage. Up to 2 words from finished stages come along: ones she missed first, then ones she has not met */
+ const owed=shuffle(range(RSTG.length).filter(j=>j!==s&&rWordsDone(j)).flatMap(j=>range(RSTG[j].items.length).filter(i=>!rKnown(j,i)).map(i=>[j,i]))).sort((a,b)=>(RK0(b)?.bad?1:0)-(RK0(a)?.bad?1:0)).slice(0,2);
+ const set=shuffle(q).map(i=>[s,i]);if(set.length>1&&RLAST===rkey(s,set[0][1]))set.push(set.shift());owed.forEach((x,n)=>set.splice(Math.min(set.length,3+n*4),0,x));
+ R={w:'rea',s,tile:s,kind:g.kind,items:set.map(x=>x[1]),src:set.map(x=>x[0]),q:0,got:0,len:set.length,again:new Set(),was};VIEW='play';document.body.dataset.v='play';rShell();rNext()}
+let RLAST=null;/* the word asked last, so a new set never starts with it */
+const RK0=x=>S.rea.k[rkey(x[0],x[1])];
+function rNext(){if(R.src&&R.src[R.q]!==undefined){R.s=R.src[R.q];R.kind=RSTG[R.s].kind}pips();$('#choices').innerHTML='';$('#scene').innerHTML='';const i=R.items[R.q];R.i=i;RLAST=rkey(R.s,i);R.first=true;R.lock=false;({word:rWord,tricky:rTricky,sent:rSent})[R.kind](RSTG[R.s].items[i])}
+function rRec(first){const e=RK(R.s,R.i),h=rHist(R.s);/* the retry of a word just missed is practice, not proof */if(!(first&&R.again.has(R.s+'-'+R.i))){h.push(first?1:0);if(h.length>14)h.shift()}if(first)e.ok++;else{e.bad++;noteMiss('Reading: '+rLabel(R.s,R.i))}}
+/* the set ends the moment the stage is proved */
+function rFit(){const r=R;if(r.was||r.tile===undefined||r.q<3||!rSolid(r.tile))return;r.items=r.items.slice(0,r.q);r.src=r.src.slice(0,r.q);r.len=r.q}
+async function rDone(first,line){const tok=R;rRec(first);if(first){S.stars++;R.got++}else if(R.q<R.items.length-1/* never the same word straight away: missed last, it comes back in a later stage */&&!R.again.has(R.s+'-'+R.i)&&R.again.size<3){R.again.add(R.s+'-'+R.i);R.items.push(R.i);R.src&&R.src.push(R.s);R.len++}R.q++;rFit();save();hud();pips();
  await Promise.all([say(line),wait(1700)]);if(R!==tok)return;/* 22 Dec 2026 (found by midaudit.js): if she left the reading screen while the praise played, there is no next word to show (finishing still saves) */if(R.q<R.len){if(document.getElementById('pp'))rNext()}else rFinish()}
 function rWrong(b){b.classList.add('no');b.disabled=true;boop();R.first=false}
 
@@ -142,9 +150,9 @@ function rSent(it){window.__ans=it.yes?'yes':'no';
  rLine('Read it. Does the picture match?');
  $('#choices').querySelectorAll('.ryn').forEach(b=>b.onclick=()=>{if(R.lock||b.disabled)return;if(b.dataset.v===window.__ans){R.lock=true;b.classList.add('yes');chime();rDone(R.first,it.yes?`Yes! ${praise()}`:`That's right, it doesn't match! ${praise()}`)}else{rWrong(b);say('Read it again, one word at a time.')}})}
 
-function rFinish(){const r=R,s=r.s;let sticker=null,title='Round done!',line='';const id='r-'+s;
+function rFinish(){const r=R,s=r.tile??r.s;if(!rWordsDone(s)){(S.rea.one||(S.rea.one={}))[s]=today()}let sticker=null,title='Round done!',line='';const id='r-'+s;
  if(rWordsDone(s)&&!S.stickers.includes(id)){sticker=id;S.stickers.push(id);title='New sticker!';const bk=STORY.some(b=>b.after===s);line=`Amazing! You finished ${RSTG[s].name}! ${bk?'Your storybook is open. ':''}${s+1<RSTG.length?'And the next stage is open too!':''}`}
- else{const left=rWordsDone(s)?0:RSTG[s].items.length-rKnownN(s);line=left?`Brilliant! You got ${r.got} stars. ${left} more ${left===1?'word':'words'} to make sparkle.`:`Brilliant! You got ${r.got} stars.`}
+ else{const left=rLeft(s);line=left?`Brilliant! You got ${r.got} stars. ${left} more ${left===1?'word':'words'} to make sparkle.`:`Brilliant! You got ${r.got} stars.`}
  save();celebrate(title,line,sticker,r.got,()=>go('world','rea'))}
 
 /* C: storybooks */

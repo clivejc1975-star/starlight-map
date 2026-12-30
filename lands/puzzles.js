@@ -202,16 +202,17 @@ L.open=app=>{const ci=K.curStep(L);
  K.$$('.lk-step',app).forEach(b=>b.onclick=()=>{const i=+b.dataset.step;if(!K.stepOpen(L,i)){H.say('Finish the one before first!');return}caseRun(app,i)});
  H.say('Welcome to Puzzle Castle! Detective Fox has a new case for you.')};
 
-function caseRun(app,si,force){const step=L.STEPS[si];const plan=(force||K.plan(L.id,step.skills,5)).slice();const R={q:0,got:0,plan,line:'',used:new Set()};L.R=R;
+function caseRun(app,si,force){const step=L.STEPS[si];const plan=(force||K.plan(L.id,step.skills,5)).slice();const R={q:0,got:0,plan,line:'',used:new Set()};L.R=R;K.fitStart(L,si,R);
  /* audit 5 Dec: Puzzle Castle now uses the same no-repeat picker as the other isles, and a missed clue comes back 3 questions later */
- const next=()=>{if(L.R!==R)return;if(R.q>=R.plan.length)return finish();const it=R.plan[R.q];let Q=it.again||K.fresh(L,it.id,G,R.used);
-  if(!it.again&&Q.__dup){for(const o of K.shuffle(step.skills.filter(x=>x!==it.id))){const Q2=K.fresh(L,o,G,R.used);if(!Q2.__dup){Q=Q2;it.id=o;break}}}R.line=Q.say;window.__lkQ=Q;
+ const next=()=>{if(L.R!==R)return;const it=K.turn(R);if(!it)return finish();let Q=it.again||K.fresh(L,it.id,G,R.used,R.last);
+  if(!it.again&&Q.__dup){for(const o of K.shuffle(step.skills.filter(x=>x!==it.id))){const Q2=K.fresh(L,o,G,R.used,R.last);if(!Q2.__dup){Q=Q2;it.id=o;break}}}R.last=Q.__k;R.line=Q.say;window.__lkQ=Q;
   app.innerHTML=`<div class="lk">${K.topbar(null,K.pips(R.plan.length,R.q))}<div class="pz-chip">${it.check?'⭐ Memory check · ':''}${TYPES[typeOf(it.id)].e} ${TYPES[typeOf(it.id)].n}</div>
    <p class="lk-q">${Q.say}</p><div class="lk-panel">${Q.html||'<div style="font-size:30px;color:#c8c6ff;text-align:center">Tap the one that doesn\'t belong</div>'}</div><div class="lk-opts" id="pzO"></div></div>`;
   K.wireTop(()=>{L.R=null;L.open(app)},()=>R.line);H.say(Q.say);
-  K.ask(K.$('#pzO'),Q,async first=>{if(it.check)K.recCheck(L.id,it.id,first);else K.rec(L.id,it.id,first);if(first){R.got++;H.addStar(1)}else if(!it.again&&!it.check){const a=K.again(Q);if(a)R.plan.splice(Math.min(R.q+3,R.plan.length),0,{id:it.id,check:false,again:a})}
+  K.ask(K.$('#pzO'),Q,async first=>{K.proof(L,it,first,R);if(first){R.got++;H.addStar(1)}else if(!it.again&&!it.check){const a=K.again(Q);if(a)R.plan.splice(Math.min(R.q+3,R.plan.length),0,{id:it.id,check:false,again:a})}
+   K.fit(L,R,it);
    await Promise.all([H.say(first?K.pick(['Brilliant detective work!','Case cracked!','Yes! Clever you!','Spot on!']):Q.why),K.wait(1400)]);R.q++;next()})};
- const finish=()=>{H.fanfare();app.innerHTML=`<div class="lk lk-done"><div class="pz-box">🎁</div><h2>Case solved!</h2><p class="lede">${R.got} of ${R.plan.length} clues right first time.</p><div class="lk-row"><button class="lk-big" id="pzA">Another case</button><button class="lk-pill" id="pzB">↩ Puzzle Castle</button></div></div>`;
+ const finish=()=>{K.close(L,R);H.fanfare();app.innerHTML=`<div class="lk lk-done"><div class="pz-box">🎁</div><h2>Case solved!</h2><p class="lede">${R.got} of ${R.plan.length} clues right first time.</p><div class="lk-row"><button class="lk-pill" id="pzA">Another case</button><button class="lk-big" id="pzB">↩ Puzzle Castle</button></div></div>`;
   K.$('#pzA').onclick=()=>caseRun(app,si);K.$('#pzB').onclick=()=>L.open(app);H.say(`Case solved! You got ${R.got} clues right first time.`)};
  next()}
 L.G=G;L.row='reason';L.SKN=id=>({p:'Pebble',b:'Bronze',s:'Silver',g:'Gold'})[id[0]]+': '+TYPES[typeOf(id)].n;L.demo=(app,id)=>caseRun(app,0,[{id,check:false}]);
