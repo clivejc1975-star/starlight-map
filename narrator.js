@@ -56,7 +56,7 @@ function plan(text,lang,IDX,kid){const L=lang==='fr'?'fr':'en',t=canon(text,kid)
  const one=s=>{const r=one0(s);if(r.c||L!=='en')return r;const m=/^([A-Za-z][^:]{1,40}?):\s+(\S.*)$/.exec(s);if(!m)return r;
   const lc=X.s[h(m[1]+':')];if(!lc)return r;let q=one0(m[2]);if(!q.c&&/[.!?]$/.test(m[2]))q=one0(m[2].replace(/[.!?]+$/,''));if(!q.c)return r;return {c:[lc,...q.c],t:s}};
  return sentences(t).map(one);
- function one0(s){const w=X.s[h(s)];if(w)return {c:[w],t:s};
+ function one0(s){const w=X.s[h(s)]||(L==='en'?caseAlt(s):null);if(w)return {c:[w],t:s};
   if(L!=='en'){if(s.indexOf('{KID}')<0)return {c:null,t:s};const sg=segments(s),o=[];
    for(let i=0;i<sg.length;i++){const z=sg[i];if(z.k==='p'){if(!/[A-Za-zÀ-ÿ]/.test(z.t))continue;const c=X.s[h(z.t.trim())];if(!c)return {c:null,t:s};o.push(c)}
     else if(z.k==='n'){const c=IDX.en.n[h(String(kid||'').toLowerCase()+'|'+nameVar(sg,i))];if(!c)return {c:null,t:s};o.push(c)}else return {c:null,t:s}}
@@ -78,7 +78,13 @@ function plan(text,lang,IDX,kid){const L=lang==='fr'?'fr':'en',t=canon(text,kid)
    if(!c&&ctx)return {c:null,t:s};
    if(!c&&x.k==='s'){const ch=compose(xt);if(ch){const cs=ch.map(z=>X.g[h('c:'+z)]);if(cs.every(Boolean)){out.push(...cs);continue}}}
    if(!c)return {c:null,t:s};out.push(c)}
-  return {c:out,t:s}}}
+  return {c:out,t:s}}
+ /* 29 Dec 2026, from her play log: one-word answer cards read aloud ("Fewer", "Behind", "Blue", "Longer") had no recording and
+    were said in the robot voice, though "fewer", "behind", "blue", "longer" were recorded. A short line (up to three words,
+    letters only) with no recording of its own uses the recording of the same words in another letter case or without its
+    full stop: the words sound the same. */
+ function caseAlt(s){if(s.split(/\s+/).length>3||!/^[A-Za-z][A-Za-z' -]{0,40}[.!?]?$/.test(s))return null;const b=s.replace(/[.!?]+$/,'');
+  for(const x of [b,b+'.',b.charAt(0).toLowerCase()+b.slice(1),b.toLowerCase(),b.charAt(0).toUpperCase()+b.slice(1),b.charAt(0).toUpperCase()+b.slice(1).toLowerCase()]){if(x===s)continue;const c=X.s[h(x)];if(c)return c}return null}}
 const API={sentences,segments,shape,canon,h,plan,nameVar,compose};
 if(typeof module!=='undefined'&&module.exports){module.exports=API;return}
 root.NARR=API;

@@ -6,7 +6,7 @@
    LAYOUT: one task per screen: glowing sum on top, scene in the middle, three huge glowing answers on the ground. */
 :root{color-scheme:dark;--ink:#fff7e0;--soft:#c8c6ff;--gold:#ffe48a;--card:#1f2366;--card2:#282d7a;--line:#3d4299;--pink:#ff5fa2;--mint:#2fc79c;--blue:#3d9cff}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation}
 body{margin:0;background:#0b0d30;color:var(--ink);font:18px/1.45 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
 #sky{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 70% 0%,#3b3f99 0%,#1b1e5c 45%,#0b0d30 100%)}
 #sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s infinite alternate}

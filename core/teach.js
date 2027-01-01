@@ -46,10 +46,15 @@ T.fixOld=root=>{if(!root)return;const bgOf=e=>{while(e&&e!==root.parentElement){
 /* 16 Dec 2026 (talk queue, core/talkq.js): the card's own lines are marked, so a line from the screen behind the card
    (the question's key repeat, its card read-out) is not spoken over the lesson. Every way a card closes says the question again. */
 const tsay=(t,...a)=>{window.__tchOwn=(window.__tchOwn||0)+1;try{return typeof t==='function'?t():say(t,...a)}finally{window.__tchOwn--}};
-T.speakBeat=async(b,cap)=>{const c=strip(cap||'');
- if(b.lang==='fr'&&window.H&&/«/.test(c)){const tok=OPEN,cur=window.__tch;const parts=c.split(/(«[^»]*»)/).map(s=>s.trim()).filter(s=>/[a-zà-ÿ]/i.test(s));
-  for(const s of parts){if(OPEN!==tok||window.__tch!==cur)return;if(s.startsWith('«'))await tsay(()=>H.say(s.replace(/[«»]/g,'').trim(),{lang:'fr'}));else await tsay(s.replace(/^[,:.;!?\s]+/,''))}return}
- if(b.lang==='fr'&&window.H)return tsay(()=>H.say(b.say,{lang:'fr'}));return tsay(b.say||c)};
+/* 29 Dec 2026: an English beat with «French» in it ("« ils habitent »: « habit » + e n t") said the French in the English voice:
+   every beat with «...» now says each part in its own language */
+T.speakBeat=async(b,cap)=>{const c0=strip(cap||''),c=b.lang==='fr'?c0:(b.say!=null&&b.say!==''?String(b.say):c0);
+ if(/«[^»]+»/.test(c)){const tok=OPEN,cur=window.__tch;const parts=c.split(/(«[^»]*»)/).map(s=>s.trim()).filter(s=>/[a-zà-ÿ]/i.test(s));
+  for(const s of parts){if(OPEN!==tok||window.__tch!==cur)return;if(s.startsWith('«')){const f=s.replace(/[«»]/g,'').trim();await tsay(()=>typeof frSay==='function'?frSay(f):H.say(f,{lang:'fr'}))}else await tsay(s.replace(/^[,:.;!?\s]+/,''))}return}
+ if(b.lang==='fr'&&window.H)return tsay(()=>H.say(b.say,{lang:'fr'}));
+ /* 30 Dec 2026: an English line in a French land with French words in it ("First find the person: ils") */
+ {const m=T.frAuto(b.say||c);if(m!==(b.say||c)&&/«[^»]+»/.test(m))return T.speakBeat(Object.assign({},b,{say:m,lang:'en'}),m)}
+ return tsay(b.say||c)};
 T.play=(beats,opt={})=>new Promise(res=>{if(!beats||!beats.length)return res(false);
  const o=el();const tok={};OPEN=tok;let i=0;stopTalk();
  const lab=opt.mode==='walk'?(opt.full?'Let me show you':'Let\'s work it out'):opt.mode==='why'?'Why?':'Let\'s learn';
@@ -327,11 +332,38 @@ startStage=function(){return _stage.apply(this,arguments)}; /* its first questio
 
 /* ---------- island lands (kit.js) and the Discovery Academy ---------- */
 const ORIG={};
+/* 29 Dec 2026: in a French land, the French words on a "why" card ("une", "J'adore", "ma fleur", "C'est (it's)") are marked «...»
+   so they are said in the French voice; English words on the card stay English */
+const FRW=/^(?:un|une|le|la|les|l'\S*|mon|ma|mes|ton|ta|tes|son|sa|ses|je|j'\S*|tu|il|elle|nous|vous|ils|elles|on|est|suis|es|sont|ai|as|a|ont|et|de|du|des|d'\S*|au|aux|pas|ne|n'\S*|c'\S*|qu'\S*|aime|adore|bien|voiture|verte?|fleur|chanter|allons|va|vont|parler|ennuyeux|école|bonjour|merci|oui|non|parce|que|avec|chez|très|aller|être|avoir)$/i;
+/* 30 Dec 2026: also French nouns after a French little word ("le chien", "la porte"), French numbers, and English questions in a
+   French land ("Which form of être goes with vous?"); a weak word (a, on, as, est, six...) is French only right beside a French word;
+   punctuation stays outside the marks so the English voice keeps the question's tune */
+/* French words the French lands use that never appear in an English line elsewhere in the app (30 Dec 2026 crawl) */
+const FRVOC=new Set("aime aiment aimer aimes aimez aimons aller allez allons ami amie amis amusant angleterre ans appelle appelles araignées aux avez avoir avons banane bien blanche bleu bleue bleues bleus bonjour bonne bouche brocoli bébé carotte chante chantent chanter chantes chantez chantons chats chaussures cheval chevaux chien chiens chocolat château châteaux cinq citron cochon colère combien contente couleur crayons dans danse dansent danser dansez dansons des deux difficile dix dormir dégoûtant déteste elle elles ennuyeux faim fatiguée feuille fleur fleurs fraise fraises fromage frère glace grande grandes grands grenouille gâteau gâteaux génial habite habitent habiter habites habitez habitons histoire huit ici ils intéressant jambe jardin jardins jaune joli jolie jolies jolis jou joue jouent jouer joues jouez jouons journal journaux lait les licorne licornes lire livre livres maison maisons malade maman mamie mang mange mangent mangeons manger manges marche marchent marcher marchez marchons marron merci mes musique mère nage nagent nageons nager nages nagez natation neuf noir noire noires noirs non nous nuit oiseau oiseaux oncle ont oreilles oui papa papi parce parl parle parlent parler parles parlez parlons partir pas petit petite petites petits plage plages plaît pluie poisson pomme pommes porte portes préfère père quatre que quel quelle qui regarde regardent regarder regardes regardez regardons revoir robe robes rouge sept sommes sont souris suis sœur sœurs tante triste trois très télé tête une vache vais vas vert verte vertes verts veux violette voiture voitures vont voudrais vous voyager vélo yeux âge école écout écoute écoutent écouter écoutes écoutez écoutons écrire étoiles êtes être".split(' '));
+const FRWEAK=/^(?:a|on|son|sa|ta|ton|ma|as|es|est|six|de|que|non)$/i,FRDET=/^(?:le|la|les|un|une|mon|ma|mes|ton|ta|tes|son|sa|ses|du|des|au|aux|l'.+|d'.+)$/i,
+ FRNUM=/^(?:deux|trois|quatre|cinq|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|cent)$/i,
+ ENSTOP=/^(?:or|and|not|is|are|was|has|have|does|do|can|will|be|go|goes|like|but|if|as|the|a|an|to|with|before|after|in|on|of|for|from|at|by|it|its|that|this|these|those|which|what|when|who|why|how|word|words|means?|takes?|shows?|here|there|because|every|more|than|one|two|we|he|she|they|i|me|my|your|our|their|his|her|them|us|then|now|no|yes|up|out|just|only|also|too|very|all|some|any|each|other|another|first|last|next|you|so)$/i;
+T.frMark=(key,t)=>{try{const L=LK.LANDS[String(key).split(':')[1]];if(!L||L.row!=='fre'||typeof t!=='string'||/«/.test(t))return t;
+ const w=t.split(/(\s+)/);const core=x=>x.replace(/^[(“"‘'«]+|[)”"’,.;:!?»…]+$/g,'');const C=w.map(x=>/\S/.test(x)?core(x):'');
+ const wi=[];for(let i=0;i<w.length;i++)if(C[i])wi.push(i);
+ const f=w.map(()=>false);
+ for(const i of wi){const c=C[i];if(!c)continue;if((FRW.test(c)||FRNUM.test(c)||FRVOC.has(c.toLowerCase())||/[éèêëàâçùûôîïœ]/i.test(c))&&!FRWEAK.test(c))f[i]=true}
+ /* a noun after a French little word: "le chien", "la porte" (not "le or la", not "le," at the end of a phrase) */
+ for(let n=0;n<wi.length-1;n++){const i=wi[n],j=wi[n+1];if(FRDET.test(C[i])&&!/[,.;:!?»”"]$/.test(w[i])&&/^[a-zà-ÿœ'-]+$/i.test(C[j])&&!ENSTOP.test(C[j])&&!/^[(“"]/.test(w[j])){if(!FRWEAK.test(C[i])||f[wi[n-1]]||FRDET.test(C[i]))f[i]=true;f[j]=true}}
+ /* weak words only beside a French word */
+ for(let k=0;k<2;k++)for(let n=0;n<wi.length;n++){const i=wi[n];if(f[i]||!(FRW.test(C[i])||FRWEAK.test(C[i])))continue;if((n>0&&f[wi[n-1]])||(n<wi.length-1&&f[wi[n+1]]))f[i]=true}
+ if(!f.some(Boolean))return t;
+ /* build runs of French words; leading quotes and trailing punctuation stay outside the marks; quote marks round French words are dropped (the voice change shows them) */
+ let out='',i=0;while(i<w.length){if(!f[i]){out+=w[i];i++;continue}let j=i;let last=i;while(j<w.length&&(f[j]||(!/\S/.test(w[j])&&f[j+1]))){if(f[j])last=j;j++}
+  const seg=w.slice(i,last+1).join('');const m=seg.match(/^([(“"‘]*)([\s\S]*?)([)”"’,.;:!?…]*)$/);out+=m[1].replace(/[“"‘]/g,'')+'« '+m[2]+' »'+m[3].replace(/[”"’]/g,'');i=last+1}
+ return out}catch(e){return t}};
+/* the same marking for a line said in a French land (questions, praise, walk-through lines) */
+T.frAuto=t=>{try{if(typeof VIEW!=='undefined'&&VIEW==='land'&&typeof ARG!=='undefined'&&LK.LANDS[ARG]&&LK.LANDS[ARG].row==='fre')return T.frMark('K:'+ARG+':',t)}catch(e){}return t};
 const tagG=(landId,G)=>{if(!G||G.__tch)return;Object.defineProperty(G,'__tch',{value:1});
  /* several lands can share one G (Potion Lab + Greenhouse, the four Palace rooms): key each skill by the land whose steps hold it */
  const owner=id=>{const own=Object.values(LK.LANDS).filter(L=>(L.STEPS||[]).some(st=>st.skills.includes(id)));return (own.find(L=>L.id===landId)||own.find(L=>L.G===G)||own[0]||{id:landId}).id};
  for(const id of Object.keys(G)){const g=G[id];if(typeof g!=='function')continue;const key=`K:${owner(id)}:${id}`;ORIG[key]=ORIG[key]||g;
-  G[id]=function(){if(T.on()&&T.U[key]&&T.U[key].why&&Math.random()<0.18){const q=T.whyQ(key);if(q)return Object.assign({key:'why#'+q.say+'#'+q.opts[q.ans],wordy:true,hear:q.opts.map(o=>PHA.optSay(q.say,strip(o)))},q,{opts:q.opts,__tk:key})}
+  G[id]=function(){if(T.on()&&T.U[key]&&T.U[key].why&&Math.random()<0.18){const q=T.whyQ(key);if(q)return Object.assign({key:'why#'+q.say+'#'+q.opts[q.ans],wordy:true,hear:q.opts.map(o=>T.frMark(key,PHA.optSay(q.say,strip(o))))},q,{opts:q.opts,__tk:key})}
    const Q=g.apply(this,arguments);if(Q&&typeof Q==='object'){Q.__tk=key;if(Q.mount&&!Q.mount.__tch){const m=Q.mount;Q.mount=function(box,answer){const self=this;
      const go=()=>{const r=m.call(self,box,(first)=>{T.res(key,first);
       /* 7 Dec: a custom screen that reports a miss without the shared wrong sound (the float-or-sink experiment) still gets the full method walk-through before the next question */

@@ -135,12 +135,13 @@ function midPlaced(){try{var d=document,n=0;
 /* any other game: a tap on an answer control that the game neither marks right nor wrong is a step of a part-done answer */
 var CHOICE='.bub,.lk-opt,.lp-tile,[data-v],[data-i],[data-p],[data-j],.tile,.key,.lk-opts button,#choices button,#lkO button,#pzO button';
 var AREA='#choices,#scene,#lkO,#pzO,.lk-panel,.lk-opts';
-var NOTCHOICE='.cnt,.slot,.lp-slot,.stone,.lk-pill,#lpNext,.hearb,.lk-say,.ear2,[data-say],.hear,.say,.lk-hear,#hear,#tch,#tchBtn,.tch-b,.tch-card-b';
+/* 29 Dec 2026: 'I read it!' and other big go-on buttons are not a step of an answer (they made false interrupts) */
+var NOTCHOICE='#rdone,.big.go,.cnt,.slot,.lp-slot,.stone,.lk-pill,#lpNext,.hearb,.lk-say,.ear2,[data-say],.hear,.say,.lk-hear,#hear,#tch,#tchBtn,.tch-b,.tch-card-b';
 /* 26 Dec 2026: tapping the answer she just got right again, during the praise, is not a step of a new answer */
 var LASTC=null,LASTCT=0,RIGHTC=null,RIGHTQN=-1;function ckey(c){try{return c.tagName+'|'+(c.getAttribute('data-v')||'')+'|'+(c.textContent||'').trim().slice(0,40)}catch(e){return ''}}
 function accTap(el,t){try{if(!el||!el.closest)return;if(el.closest(NOTCHOICE)||isReplay(el)){CTRLT=t;return}var c=el.closest(CHOICE);if(!c||!c.closest(AREA)){if(hit(el))CTRLT=t;return}var qn=QN;
  var ck=ckey(c);if(RIGHTC&&ck===RIGHTC&&qn===RIGHTQN){CTRLT=t;return}LASTC=ck;LASTCT=t;
- setTimeout(function(){try{if(JUDGET<t&&QN===qn&&!window.__tch){ACC++;BOOPRUN=0}}catch(x){}},450)}catch(e){}}
+ setTimeout(function(){try{if(JUDGET<t&&QN===qn&&!window.__tch){ACC++;BOOPRUN=0}}catch(x){}},650)/* a tap core/tapfix.js rescues is judged ~420 ms after the finger lifts */}catch(e){}}
 function busy(){syncQ();return {placed:midPlaced(),acc:ACC}}
 var ISNAP=-1;
 function interrupt(what,o){try{o=o||{};var x={what:what};for(var k in o)if(o[k]!==undefined)x[k]=o[k];ev('interrupt',x);
@@ -232,13 +233,18 @@ addEventListener('pointerup',function(e){try{if(!ON()||!DOWN)return;var d0=DOWN;
  var moved=Math.hypot(e.clientX-d0.x,e.clientY-d0.y);var d=desc(d0.el);
  if(moved>12){ev('stroke',{x:x,y:y,len:Math.round(moved),el:d});return}
  var live=!!hit(d0.el);accTap(d0.el,d0.t);
- ev('tap',{x:x,y:y,el:d,dead:live?undefined:1});
+ ev('tap',{x:x,y:y,el:d,dead:live?undefined:1,ms:now()-d0.t,mv:Math.round(moved)||undefined});
  if(isReplay(d0.el))ev('replay',{el:d});
  TAPS.push({t:now(),x:x,y:y});TAPS=TAPS.filter(function(p){return now()-p.t<2000});
  var near=TAPS.filter(function(p){return Math.abs(p.x-x)<70&&Math.abs(p.y-y)<70});
  /* 25 Dec 2026: counting the bunnies one after another is what they are for, not a burst of frustrated taps */
  if(near.length>=5&&!(d0.el.closest&&d0.el.closest('.cnt,#scene.cntbox'))){ev('rage',{x:x,y:y,el:d,n:near.length});snap('rage',{el:d});TAPS=[]}}catch(x){}},true);
 addEventListener('pointercancel',function(){DOWN=null},true);
+/* 29 Dec 2026: on her iPad some taps on an answer reached the button but never clicked (core/tapfix.js now clicks them).
+   Every rescue ('rescued'), late native click dropped ('late') and tap dropped as the tail of a burst onto a new screen
+   ('ghost') is logged, and so is iOS's double tap, so the log shows how often iOS swallows a tap. */
+document.addEventListener('tapfix',function(e){try{if(!ON())return;var x=e.detail||{};ev('tapfix',{kind:x.kind,el:desc(x.el)})}catch(err){}});
+addEventListener('dblclick',function(e){try{if(ON())ev('dbltap',{el:desc(e.target)})}catch(err){}},true);
 /* ---------- idle: a question left untouched ---------- */
 var idleT=0;
 function idleArm(){clearTimeout(idleT);idleT=setTimeout(function(){try{if(document.hidden||!ON())return;if(!document.querySelector('#choices,#lkO,#pzO'))return;if(speaking)return idleArm();ev('idle',{q:cut(lastQ,90)});snap('idle')}catch(e){}},60000)}

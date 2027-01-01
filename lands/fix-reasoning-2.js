@@ -54,7 +54,8 @@ T.fix('K:puz:s-code',{
    rv(`${ls.join(', ')} spells ${w}! So the picture is ${A(Q)}.`,V.steps(sec.map((x,i)=>`${x} = ${ls[i]}`))+ansH(Q),{say:`${LSAY(ls)} spells ${w}!`})]},
  cue:noWhy(Q=>{const{sec}=codeParse(Q);return `Start with ${sec[0]}: find it in the key and say its letter. Do each picture in order, then read the word.`}),
  why:T.mcs([['You see a picture in the code. Where do you look?','in the key',['in a book','in the sky'],'The key tells you the letter for each picture.']]).concat([
-  ()=>{const opts=['up','pu','uu'].sort(()=>Math.random()-.5);return{say:'The flower is u. The shell is p. What do they spell?',html:keyH([['🌸','u'],['🐚','p']])+secH(['🌸','🐚']),opts,ans:opts.indexOf('up'),why:'First u. Then p. That is up.'}}])});
+  ()=>{const opts=['up','pu','uu'].sort(()=>Math.random()-.5);return{say:'The flower is u. The shell is p. What do they spell?',html:keyH([['🌸','u'],['🐚','p']])+secH(['🌸','🐚']),opts,hear:opts.map(o=>LSAY([...o])),ans:opts.indexOf('up'),why:'First u. Then p. That is up.'}}])});
+/* 29 Dec 2026: its cards were read aloud as words ('pu', 'uu'), which turned "what do they spell?" into "which sounds like a word?". They are now read as letters (U, P), like the walk-through (LSAY). */
 
 /* =================== s-grid: pattern grids (Year 2) =================== */
 const cg=(em,cn,gap)=>{const c=[];em.forEach(e=>cn.forEach(n=>c.push(many(e,n))));if(gap!=null)c[gap]=null;return c};

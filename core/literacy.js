@@ -64,6 +64,13 @@ LIT.strip=strip;
 /* Word Wizards (f-rw): only the word to sound out is practice; its answer cards (real word / alien word, and the meanings
    in Word parts) are not reading practice and are read to her (14 Dec: they were silent at every level) */
 const PRACT={rea:'#choices, .stones, .rtext, .rsent, .rpg',wri:'#scene, #choices','f-rw':'#prompt, #scene'};
+/* 29 Dec 2026, narrowed 1 Jan 2027: a spelling "why" question whose cards are spellings of one sound or word ("Monday",
+   "Munday", "Mondey"; "ch", "c", "sh") is what she is practising: read aloud they sound alike or say the answer. Only those
+   cards stay unread; every other spelling card (Alphabet order: "d", "zebra") is read to her as before (sentest). */
+const lev=(a,b)=>{const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=Array.from({length:n+1},(_,j)=>j);
+ for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+const spellSet=el=>{try{const cs=[...(el.closest('#choices')||document).querySelectorAll('#choices button')].map(b=>(b.innerText||b.textContent||'').trim().toLowerCase());
+ if(cs.length<2||!cs.every(t=>/^[a-z'-]{1,14}$/.test(t)))return false;for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++)if(lev(cs[i],cs[j])>2)return false;return true}catch(e){return false}};
 /* Bee Garden steps whose answer cards differ only in how they are WRITTEN (spelling, capitals, commas, apostrophes, hyphens):
    reading them aloud would sound the same, so they stay as text, and the step opens only once her reading level can decode
    every card (LIT.gateOK). Keyed by step NAME, which is the progress key. */
@@ -74,6 +81,7 @@ const isWritten=(w,i)=>{try{return !!(WRITTEN[w]&&LADS[w][i]&&WRITTEN[w].include
 LIT.practice=el=>{try{if(!el||!el.closest)return false;if(el.closest('[data-lit="practice"]'))return true;
  if(typeof VIEW!=='undefined'&&VIEW==='play'&&typeof R!=='undefined'&&R){if(PRACT[R.w]&&el.closest(PRACT[R.w]))return true;
   if(el.closest('#choices')&&R.items&&R.items[R.q]&&isWritten(R.w,R.items[R.q].s))return true;
+  if(R.w==='f-sp'&&el.closest('#choices')&&R.items&&R.items[R.q]&&(R.items[R.q].__why||(R.items[R.q].it&&R.items[R.q].it.__why))&&spellSet(el))return true;
   const tl=el.closest('.tile-l');if(tl&&!tl.classList.contains('wide'))return true}/* spelling: letter tiles are the phonics she is practising */
  if(window.__lkQ&&window.__lkQ.practice&&el.closest('#lkO'))return true;
  /* French spelling (Lapin: build the French word from letters): the letters are what she is putting in order, and English letter names would mislead */
@@ -119,11 +127,27 @@ LIT.frRound=()=>{const L=LIT.roundL;return !!(L&&L.R&&L.row==='fre'&&document.qu
    a card in a French round in the French voice, anything else in the narrator's voice. Returns when it has been said. */
 const FRV=t=>window.H&&H.say?H.say(t,{lang:'fr'}):(typeof frSay==='function'?frSay(t):say(t));
 LIT.ownSpeaker=b=>b.querySelector('.lk-say,.hearb,.ear2')||(b.parentElement&&b.parentElement.querySelector(':scope > .ear2'));
+/* 30 Dec 2026: a heading or written line with «French» in it ("Lapin says « trois ».", "First find the person: « nous ».")
+   was read whole by the English voice: each part is now said in its own voice */
+LIT.sayMixed=t=>{const m=window.TEACH&&TEACH.frAuto?TEACH.frAuto(t):t;
+ if(!/«[^»]+»/.test(m)){LIT.self=true;try{return say(t)}finally{LIT.self=false}}
+ const parts=m.split(/(«[^»]*»)/).map(x=>x.trim()).filter(x=>/[a-z0-9à-ÿ]/i.test(x));
+ /* counts as one line for readOpts' "did anyone else speak?" check (LIT.n): stops if another line starts */
+ const n0=LIT.n,exp=n0+1;const one=part=>{let p;LIT.self=true;try{p=part.startsWith('«')?FRV(part.replace(/[«»]/g,'').trim()):say(part.replace(/^[,:.;!?\s]+/,''))}finally{LIT.self=false}return p};
+ const p0=one(parts[0]);LIT.n=exp;
+ return (async()=>{try{await p0}catch(e){}for(const part of parts.slice(1)){if(LIT.n!==exp)return;const p=one(part);if(LIT.n===exp+1)LIT.n=exp;try{await p}catch(e){}}})()};
 LIT.sayCard=async b=>{LIT.self=true;let p;try{const own=LIT.ownSpeaker(b);
   if(own){const n=LIT.n;own.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));if(LIT.n!==n)p=LIT.cur}
   if(!p){const t=LIT.hearText(b);
    if(/«[^»]+»/.test(t)){LIT.self=false;for(const part of t.split(/(«[^»]*»)/).map(x=>x.trim()).filter(x=>/[a-zà-ÿ]/i.test(x))){LIT.self=true;try{p=part.startsWith('«')?FRV(part.replace(/[«»]/g,'').trim()):say(part.replace(/^[,:.;!?\s]+/,''))}finally{LIT.self=false}try{await p}catch(e){}}return}
-   p=LIT.frRound()?FRV(t):say(t)}}finally{LIT.self=false}try{await p}catch(e){}};
+   /* 29 Dec 2026: an English card in a French round (the answers to a "why" question: "Know whether the noun is masculine or
+      feminine") was read in the French voice. A card with two English words, or one beside French words, is English with its French words «marked» */
+   const EW=LIT.frRound()?(t.match(/\b(?:the|is|it|and|of|to|you|they|word|words|with|for|not|this|that|what|which|when|your|its|means?|always|every|only|before|after|at|start)\b/gi)||[]).length:0;
+   const m=EW&&window.TEACH&&TEACH.frMark?TEACH.frMark('K:'+((LIT.roundL&&LIT.roundL.id)||'')+':x',t):t;
+   if(EW>=2||(EW===1&&/«/.test(m))){
+    if(/«[^»]+»/.test(m)){for(const part of m.split(/(«[^»]*»)/).map(x=>x.trim()).filter(x=>/[a-zà-ÿ]/i.test(x))){LIT.self=true;try{p=part.startsWith('«')?FRV(part.replace(/[«»]/g,'').trim()):say(part.replace(/^[,:.;!?\s]+/,''))}finally{LIT.self=false}try{await p}catch(e){}}return}
+    p=say(t)}
+   else p=LIT.frRound()?FRV(t):say(t)}}finally{LIT.self=false}try{await p}catch(e){}};
 /* has this card itself been read out since the question (the whole card, or each of its French and English parts)? */
 LIT.heardCard=b=>{const t=LIT.hearText(b),said=LIT.log.slice(QFROM);if(said.includes(t))return true;const parts=t.split(/(«[^»]*»)/).map(x=>x.replace(/[«»]/g,'').trim().replace(/^[,:.;!?\s]+/,'')).filter(x=>/[a-zà-ÿ]/i.test(x));return parts.length>0&&parts.every(x=>said.includes(x))};
 LIT.cardNeeds=b=>{const t=LIT.hearText(b);return !!t&&/[a-z]/i.test(t)&&!LIT.practice(b)&&LIT.need(t)};
@@ -141,9 +165,9 @@ async function readOpts(resume){const gen=++RG;WAITING=true;
  /* headings on screen that the spoken question did not already say (e.g. a number word, a temperature) */
  if(resume){/* after feedback: only cards not yet heard, and never once a card was answered right (the next question is coming) */
   const os=LIT.opts();if(os.some(b=>b.classList.contains('yes'))||document.querySelector('#lkO .yes, #pzO .yes, #choices .yes'))return}
- {const wl=LIT.writtenLine();if(wl&&!(resume&&LIT.log.slice(QFROM).includes(wl))){LIT.self=true;let p;try{p=say(wl)}finally{LIT.self=false}const n=LIT.n;try{await p}catch(e){}if(gen!==RG||LIT.n!==n)return;await sleep(S&&S.voice?200:0)}}
+ {const wl=LIT.writtenLine();if(wl&&!(resume&&LIT.log.slice(QFROM).includes(wl))){let p=LIT.sayMixed(wl);const n=LIT.n;try{await p}catch(e){}if(gen!==RG||LIT.n!==n)return;await sleep(S&&S.voice?200:0)}}
  for(const h of LIT.heads()){const txt=noEmoji(h.innerText||h.textContent||'');if(!txt||LIT.practice(h)||!LIT.need(txt)||LIT.covered(txt,QFROM))continue;
-  LIT.self=true;let p;try{p=say(txt)}finally{LIT.self=false}const n=LIT.n;try{await p}catch(e){}if(gen!==RG||LIT.n!==n)return;await sleep(S&&S.voice?200:0)}
+  let p=LIT.sayMixed(txt);const n=LIT.n;try{await p}catch(e){}if(gen!==RG||LIT.n!==n)return;await sleep(S&&S.voice?200:0)}
  const cards=LIT.opts().filter(LIT.cardNeeds).filter(b=>!resume||!LIT.heardCard(b));
  for(const b of cards){if(gen!==RG||!document.contains(b)||b.disabled||b.classList.contains('gone'))return;
   b.classList.add('lit-glow');const e0=LIT.ext;const p=LIT.sayCard(b);try{await p}catch(e){}b.classList.remove('lit-glow');

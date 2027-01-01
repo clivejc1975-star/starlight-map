@@ -15,7 +15,7 @@ L.SKN=id=>NM[id];
 /* q(en, frSpeak, answer, wrongs) → question whose options say themselves in French */
 const q=(en,speak,a,w,why,html)=>{const o=shuffle([a,...shuffle(w.filter(x=>x!==a)).slice(0,3)]);return{key:en+'|'+speak,say:en,speak,html:html||(speak?`<div class="ac-pic" style="font:700 34px Fredoka,sans-serif;color:#ffd0e4">« ${K.esc(speak)} »</div>`:''),opts:o.map(K.esc),ans:o.indexOf(a),wordy:true,fro:o,why:why||`C'est « ${a} ».`,selfSpeak:true,reshuffle:true,
  mount(box,answer){const me=this;let done=false;H.say(me.say).then(()=>{if(!done&&window.__lkQ===me&&me.speak)fr(me.speak)});K.ask(box,Object.assign({},me,{hear:null}),f=>{done=true;answer(f)});
-  K.$$('.lk-opt',box).forEach((b,i)=>{const s=document.createElement('span');s.className='lk-say';s.textContent='🔊';s.addEventListener('click',e=>{e.stopPropagation();fr(me.fro[i])},true);b.appendChild(s)})}}};
+  K.$$('.lk-opt',box).forEach((b,i)=>{const s=document.createElement('span');s.className='lk-say';s.textContent='🔊';s.addEventListener('click',e=>{e.stopPropagation();/* 30 Dec 2026: "What does this mean?" has English answers ("I am going to play."): they were read in the French voice */me.say==='What does this mean?'?H.say(me.fro[i]):fr(me.fro[i])},true);b.appendChild(s)})}}};
 const NOUN=[['chat','m','cat'],['chien','m','dog'],['maison','f','house'],['pomme','f','apple'],['livre','m','book'],['table','f','table'],['cheval','m','horse'],['fleur','f','flower'],['jardin','m','garden'],['voiture','f','car'],['gâteau','m','cake'],['robe','f','dress'],['lapin','m','rabbit'],['plage','f','beach']];
 const G=L.G;
 /* audit 7 Dec 2026 (french-2): the clue shows the noun with its other little word, so she can tell its gender (the method), and the English voice reads only English */

@@ -20,6 +20,8 @@ const gen=key=>{const g=T.genFor(key);try{return g?g():null}catch(e){return null
 const tapEx=(ex,no)=>({text:`Your turn! ${ex.say} You choose!`,say:`Your turn! ${ex.say} You choose!`,html:ex.html||'',
  tap:{opts:(ex.fro||[]).map(x=>`<span style="font-size:30px">${esc(x)}</span>`),ans:ex.ans,no:no||'Not that one. Look at the steps again.'}});
 
+/* 29 Dec 2026: answers and verb stems in these walk-through lines are marked « » so they are said in the French voice (found by
+   capturing every spoken line: "the answer is une." and "jou + e" were said in the English voice) */
 /* =================== Chats with Lapin: feelings =================== */
 const FEEL=[['contente','happy','😀','Big smile!'],['triste','sad','😢','A little tear.'],['fatiguée','tired','🥱','Big yawn!'],['en colère','angry','😠','Cross face!'],['malade','poorly','🤒','Feeling ill.']];
 const byW=w=>FEEL.find(r=>r[0]===w),byF=f=>FEEL.find(r=>r[2]===f);
@@ -86,7 +88,7 @@ const artWalk=it=>{const o=artOf(it);if(!o.n)return[en('Is the noun masculine or
  return[en(`Look at the clue: « ${o.clue} ${o.n} ». Find « ${o.clue} » in the table. Is it in the masculine row or the feminine row?`,'Look at the clue. Find its little word in the table. Is it in the masculine row, or the feminine row?',ARTT(-1)),
   en(`Now we need "${o.col}". Stay in that row and move to the "${o.col}" column. Careful: « les » and « des » are only for more than one.`,`Now we need the word for ${o.col}. Stay in that row and move to that column. Careful: the bottom row is only for more than one.`,ARTT(-1)),
   b(`« ${o.clue} » is ${GW(o.g)}, so « ${o.n} » is ${GW(o.g)}. The ${GW(o.g)} row, the "${o.col}" column: ${o.a}.`,ARTT(o.g==='m'?0:1),{say:`The clue word is ${GW(o.g)}, so this noun is ${GW(o.g)} too. Go along the ${GW(o.g)} row to the column for ${o.col==='the'?'the word the':'the word a'}.`,reveal:true}),
-  frv(`${o.a} ${o.n}`,big(`« ${o.a} ${esc(o.n)} »`),{text:`« ${o.a} ${o.n} »: the answer is ${o.a}.`})]};
+  frv(`${o.a} ${o.n}`,big(`« ${o.a} ${esc(o.n)} »`),{text:`« ${o.a} ${o.n} »: the answer is « ${o.a} ».`})]};
 const artLesson=ex=>{if(!ex||!ex.fro)ex=gen('K:lapin2:g-art');
  const out=[en('Every French noun is masculine or feminine. The little words for "the" and "a" change to match.','Every French noun is masculine or feminine. The French words that mean the, and a, change to match.',ARTT(-1)),
   fb('le chat, un chat, la maison, une maison',V.chips(['le chat','un chat','la maison','une maison']),{text:'« le chat », « un chat »: masculine. « la maison », « une maison »: feminine.'}),
@@ -180,7 +182,7 @@ const adjWalk=it=>{const o=adjOf(it);if(!o)return[en('Is the noun masculine or f
   en('One, or more than one? « est » means "is": one. « sont » means "are": more than one.','One, or more than one? Look at the verb. Is means one, and are means more than one.',adjT(R,-1,1)),
   en(`Now start from the plain word in the table (masculine, one) and add the endings you need. Careful: feminine and more than one needs both endings, e and s.`,'Now start with the plain word and add the endings you need. Careful: feminine and more than one needs both endings, e and s.',adjT(R,-1,1)),
   b(`« ${sg} ${base} » is ${GW(g)}, and « ${verb} » means ${pl?'more than one':'just one'}: ${R[0]}, ${steps}: « ${a} ».`,adjT(R,idx),{say:`The noun is ${GW(g)}, and there is ${pl?'more than one':'just one'}. So, ${steps}.`,reveal:true}),
-  frv(`${cap1(art)} ${noun} ${verb} ${a}.`,big(`« ${esc(cap1(art))} ${esc(noun)} ${verb} ${a}. »`),{text:`« ${cap1(art)} ${noun} ${verb} ${a}. »: the answer is ${a}.`})]};
+  frv(`${cap1(art)} ${noun} ${verb} ${a}.`,big(`« ${esc(cap1(art))} ${esc(noun)} ${verb} ${a}. »`),{text:`« ${cap1(art)} ${noun} ${verb} ${a}. »: the answer is « ${a} ».`})]};
 const ADJW=[{s:'Les chiens sont grands.',k:'m2',t:'« chien » is masculine (« le chien »), and « sont » means more than one: grand + s = « grands ».',say:'Dog is masculine, and there is more than one, so add an s.'},
  {s:'Le livre est bleu.',k:'m1',t:'« livre » is masculine (« le livre »), and « est » means just one: no ending to add, so it stays « bleu ».',say:'Book is masculine, and there is just one, so we add no ending.'},
  {s:'Les robes sont jolies.',k:'f2',t:'« robe » is feminine (« la robe »): add e. « sont » means more than one: add s. joli + e + s = « jolies ».',say:'Dress is feminine, so add an e. And there is more than one, so add an s as well.'},
@@ -237,7 +239,7 @@ const erWalk=it=>{const o=erOf(it);if(!o)return[en('Chop off -er, then add the e
   en(`Now find the ending for « ${p} » in the table and add it to the stem.${SILENT.includes(p)?' Careful: the endings -e, -es and -ent all sound the same, so choose by the person, not by the sound.':''}`,`Now find the ending for this person in the table, and add it to the stem.${SILENT.includes(p)?' Careful: several endings sound the same, so choose by the person, not by the sound.':''}`,endT(-1))];
  if(soft)out.push(en('Watch out: the stem ends in g, and the ending starts with o. What must go between them to keep the g soft?','Watch out: the stem ends in g, and the ending starts with an o. What must go between them to keep the g sound soft?'));
  if(pr==="j'")out.push(en(`« ${st}… » starts with a vowel sound${/^h/.test(st)?' (the h is silent)':''}, so « je » shortens to « j' ».`,'The verb starts with a vowel sound, so the word for I shortens and takes an apostrophe.'));
- out.push(frv(`${pr}${sp_(pr)}${a}`,big(`${esc(st)} + ${esc(e)} = <b>${esc(a)}</b>`),{text:`« ${pr}${sp_(pr)}${a} »: ${st} + ${e}${soft?' (the e keeps the g soft)':''}. The answer is ${a}.`}));return out};
+ out.push(frv(`${pr}${sp_(pr)}${a}`,big(`${esc(st)} + ${esc(e)} = <b>${esc(a)}</b>`),{text:`« ${pr}${sp_(pr)}${a} »: « ${st} » + ${String(e).replace(/^-/,'').split('').join(' ')}${soft?' (the e keeps the g soft)':''}. The answer is « ${a} ».`}));return out};
 const erLesson=ex=>{if(!ex||!ex.fro||!erOf(ex))ex=gen('K:lapin2:g-er');
  const out=[en('Most French verbs end in -er. Chop off -er to get the stem, then add the ending for the person.','Most French verbs end in e r. Chop that off to get the stem, then add the ending for the person.',endT('')),
   fb('je marche, tu marches, il marche, nous marchons, vous marchez, ils marchent',V.chips(['je marche','tu marches','il marche','nous marchons','vous marchez','ils marchent']),{text:'« marcher » means to walk. Listen: « je marche, tu marches, il marche, nous marchons, vous marchez, ils marchent ». The endings -e, -es and -ent are silent.'}),

@@ -10,7 +10,14 @@ const inLand=()=>VIEW==='lands'||VIEW==='land';
 function frSay(text){return new Promise(res=>{if(!S.voice||!text||!('speechSynthesis' in window))return res();const g=setTimeout(res,2500+text.length*110);
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.85;u.pitch=1.05;if(LVOX.fr)u.voice=LVOX.fr;u.onend=u.onerror=()=>{clearTimeout(g);res()};speechSynthesis.speak(u)}catch(e){clearTimeout(g);res()}})}
 window.H={get S(){return S},save,
- say:(t,o={})=>inLand()?(o.lang==='fr'?frSay(t):say(t)):Promise.resolve(),
+ /* 29 Dec 2026: «French» inside an English line is said in the French voice (French "why" questions and their cards:
+    "Which is right for « la fleur »?", "une", "J'adore" were all said in the English voice) */
+ say:(t,o={})=>{if(!inLand())return Promise.resolve();if(o.lang==='fr')return frSay(t);
+  /* 30 Dec 2026: an English line in a French land with French words in it ("Which form of être goes with vous?") */
+  if(window.TEACH&&TEACH.frAuto&&!/«/.test(String(t||'')))t=TEACH.frAuto(String(t||''));
+  if(/«[^»]+»/.test(String(t||''))){const parts=String(t).split(/(«[^»]*»)/).map(x=>x.trim()).filter(x=>/[a-z0-9à-ÿ]/i.test(x));
+   return parts.reduce((p,x)=>p.then(()=>x.startsWith('«')?frSay(x.replace(/[«»]/g,'').trim()):say(x.replace(/^[,:.;!?\s]+/,''))),Promise.resolve())}
+  return say(t)},
  stop:stopTalk,right:chime,wrong:boop,fanfare,
  addStar(n=1){S.stars+=n;hud();save()},
  home(){go('lands')},
