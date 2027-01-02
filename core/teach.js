@@ -351,10 +351,10 @@ T.frMark=(key,t)=>{try{const L=LK.LANDS[String(key).split(':')[1]];if(!L||L.row!
  /* a noun after a French little word: "le chien", "la porte" (not "le or la", not "le," at the end of a phrase) */
  for(let n=0;n<wi.length-1;n++){const i=wi[n],j=wi[n+1];if(FRDET.test(C[i])&&!/[,.;:!?»”"]$/.test(w[i])&&/^[a-zà-ÿœ'-]+$/i.test(C[j])&&!ENSTOP.test(C[j])&&!/^[(“"]/.test(w[j])){if(!FRWEAK.test(C[i])||f[wi[n-1]]||FRDET.test(C[i]))f[i]=true;f[j]=true}}
  /* weak words only beside a French word */
- for(let k=0;k<2;k++)for(let n=0;n<wi.length;n++){const i=wi[n];if(f[i]||!(FRW.test(C[i])||FRWEAK.test(C[i])))continue;if((n>0&&f[wi[n-1]])||(n<wi.length-1&&f[wi[n+1]]))f[i]=true}
+ for(let k=0;k<2;k++)for(let n=0;n<wi.length;n++){const i=wi[n];if(f[i]||!(FRW.test(C[i])||FRWEAK.test(C[i])))continue;const sp=(x,y)=>!/[),;:.!?]$/.test(w[x])&&!/^\(/.test(w[y]);/* 2 Jan 2027: not across a stop or bracket ("jouer: a form") */if((n>0&&f[wi[n-1]]&&sp(wi[n-1],i))||(n<wi.length-1&&f[wi[n+1]]&&sp(i,wi[n+1])))f[i]=true}
  if(!f.some(Boolean))return t;
  /* build runs of French words; leading quotes and trailing punctuation stay outside the marks; quote marks round French words are dropped (the voice change shows them) */
- let out='',i=0;while(i<w.length){if(!f[i]){out+=w[i];i++;continue}let j=i;let last=i;while(j<w.length&&(f[j]||(!/\S/.test(w[j])&&f[j+1]))){if(f[j])last=j;j++}
+ let out='',i=0;while(i<w.length){if(!f[i]){out+=w[i];i++;continue}let j=i;let last=i;while(j<w.length&&(f[j]||(!/\S/.test(w[j])&&f[j+1]&&!/[),;:.!?]$/.test(w[j-1]||'')&&!/^\(/.test(w[j+1]||'')))){if(f[j])last=j;j++}/* 2 Jan 2027: a run stops at a bracket or a stop: "aller (vais)" was one French run, "aller (vais" */
   const seg=w.slice(i,last+1).join('');const m=seg.match(/^([(“"‘]*)([\s\S]*?)([)”"’,.;:!?…]*)$/);out+=m[1].replace(/[“"‘]/g,'')+'« '+m[2]+' »'+m[3].replace(/[”"’]/g,'');i=last+1}
  return out}catch(e){return t}};
 /* the same marking for a line said in a French land (questions, praise, walk-through lines) */

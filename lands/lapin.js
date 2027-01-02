@@ -60,16 +60,11 @@ function chatMount(box,o,ans,right,answer){box.innerHTML=o.map((r,i)=>`<button c
   if(i!==ans){b.classList.add('no');b.disabled=true;H.wrong();first=false;H.say('Not quite. Listen again.');return}
   lock=true;b.classList.add('yes');H.right();K.$$('.lp-rep',box).forEach(x=>{if(x!==b)x.classList.add('gone')});await fr(right);
   sayIt(box,right,()=>answer(first))})}
-function sayIt(box,line,next){const can=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+function sayIt(box,line,next){/* 2 Jan 2027: no microphone in the app (standing rule): she says it out loud, nothing is recorded */const can=false;
  const p=document.createElement('div');p.className='lp-mic';p.innerHTML=`<div class="lp-line">Your turn! Say: <i>« ${K.esc(line)} »</i></div><div class="lk-row">${can?'<button class="lp-rec" id="lpRec">🎤</button><button class="lk-pill" id="lpPlay" disabled>▶️ Hear me and Lapin</button>':'<span style="font-size:20px">🗣️ Say it out loud to Lapin!</span>'}<button class="lk-pill on" id="lpNext">Next ➡️</button></div>`;
  box.appendChild(p);H.say('Your turn! Say it out loud.');let url=null;
  const nx=()=>{window.__next=null;if(url)URL.revokeObjectURL(url);next()};window.__next=nx;K.$('#lpNext').onclick=nx;
- if(!can)return;
- K.$('#lpRec').onclick=async()=>{const b=K.$('#lpRec');try{H.stop&&H.stop();const s=REC||(REC=await navigator.mediaDevices.getUserMedia({audio:true}));const mr=new MediaRecorder(s);const ch=[];mr.ondataavailable=e=>ch.push(e.data);
-  mr.onstop=()=>{url=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/mp4'}));b.classList.remove('on');b.textContent='🎤';K.$('#lpPlay').disabled=false};
-  b.classList.add('on');b.textContent='⏺️';mr.start();setTimeout(()=>mr.state==='recording'&&mr.stop(),3500)}
-  catch(e){b.replaceWith(Object.assign(document.createElement('span'),{textContent:'🗣️ Say it out loud to Lapin!',style:'font-size:20px'}))}};
- K.$('#lpPlay').onclick=async()=>{if(!url)return;const a=new Audio(url);await new Promise(r=>{a.onended=r;a.onerror=r;a.play().catch(r)});await K.wait(300);await fr(line)}}
+ }
 
 /* ---------- Year 3 read and write (6 Dec 2026): read a written French word and pick its picture (no sound, so she must read it);
    then write a word: see the picture, build the French word from letter tiles. */
@@ -109,7 +104,7 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 const cfg=app=>({G,chip:NAME,back:()=>L.open(app),endTitle:'Bravo !',endIcon:'🐰',praise:['Très bien !','Bravo !','Super !','Parfait !'],praiseLang:'fr',afterWrong:q=>q.speak?fr(q.speak):null,onEnd:()=>fr('Bravo ! À bientôt !')});
 /* French audio for each question: Lapin speaks after the English helper line */
 /* audit 5 Dec: English helper line first, THEN Lapin's French (the old 1.4 s timer cut the English off, and overlapped with the Claude voice). The mount reads `this`, so a reshuffled retry shows its own order. */
-const G2={};Object.keys(G).forEach(k=>{G2[k]=()=>{const q=G[k]();const m=q.mount;q.selfSpeak=true;q.reshuffle=!m;q.mount=function(box,answer){const me=this;let done=false;H.say(me.say).then(()=>{if(!done&&window.__lkQ===me)fr(me.speak)});const re=K.$('#lpRe');if(re)re.onclick=()=>fr(me.speak);
+const G2={};Object.keys(G).forEach(k=>{G2[k]=()=>{const q=G[k]();const m=q.mount;q.selfSpeak=true;q.reshuffle=!m;q.mount=function(box,answer){const me=this;let done=false;H.say(me.say).then(()=>{if(!done&&window.__lkQ===me&&me.speak!=null)fr(me.speak)});const re=K.$('#lpRe');if(re)re.onclick=()=>{if(me.speak!=null)fr(me.speak)};/* 2 Jan 2027: a reading question has nothing to hear: fr(undefined) said "undefined" */
   const ans=f=>{done=true;answer(f)};if(m)m.call(me,box,ans);else K.ask(box,me,ans)};return q}});
 L.open=app=>{const ci=K.curStep(L);
  app.innerHTML=`<div class="lk"><div class="lk-row"><span style="font-size:96px">🐰</span><div><h2>Chats with Lapin</h2><p class="lede" style="margin:0">Lapin only speaks French. Can you understand?</p></div></div>
